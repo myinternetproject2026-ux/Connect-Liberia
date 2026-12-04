@@ -84,4 +84,16 @@ function toggleMute(){muted=!muted;document.getElementById('callStatus').textCon
 function toggleCamera(){camera=!camera;document.getElementById('callStatus').textContent='Camera '+(camera?'on':'off')+' • demo mode'}
 function endCall(){document.getElementById('callStage').classList.add('hidden');document.getElementById('callStatus').textContent='Call ended'}
 function adminPreview(){let el=document.getElementById('adminPosts');el.innerHTML='';posts.forEach(p=>{let d=document.createElement('p');d.textContent=p.owner+': '+p.text;el.appendChild(d)});if(!posts.length)el.textContent='No posts to preview.'}
-</script></body></html>
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = 'https://hojvmimwroulakwyhfin.supabase.co';
+
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_klAQtZshYH6D5eSuPgtcNA_TAHSWrxR';
+
+const supabase = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+</script>
+</body>
+</html>
