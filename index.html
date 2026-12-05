@@ -191,7 +191,7 @@ async function renderMarketplace(){
   if(photos.length>5)return toast('Choose no more than 5 photos.');
   if(photos.some(f=>!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>5*1024*1024))return toast('Photos must be JPG, PNG or WebP and 5 MB or smaller.');
   if(type==='business'&&!proof)return toast('Please upload a business verification document.');
-  if(proof&&(!['image/jpeg','image/png','image/webp','application/pdf'].includes(proof.type)||proof.size>8*1024*1024))return toast('The verification document must be PDF, JPG, PNG or WebP and 8 MB or smaller.');
+  if(proof&&(!['image/jpeg','image/png','application/pdf'].includes(proof.type)||proof.size>8*1024*1024))return toast('The verification document must be PDF, JPG or PNG and 8 MB or smaller.');
   const btn=$('marketSubmit'),msg=$('marketFormMessage');btn.disabled=true;btn.textContent='Submitting…';msg.textContent='';msg.className='message';
   const uploaded=[],stamp=Date.now();
   try{
