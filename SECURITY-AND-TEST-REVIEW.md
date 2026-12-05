@@ -1,0 +1,53 @@
+# Connect Liberia — Security and Runtime Test Review
+
+Last reviewed: 2026-12-05  
+Working branch: `modernization-work-2026-12-05`
+
+## Current verification status
+
+- [x] Latest `index.html` fetched from the development branch.
+- [x] Inline JavaScript parses successfully with the JavaScript `Function` parser.
+- [x] Mobile layout rules are present, including a fixed bottom navigation bar at narrow widths.
+- [x] Email/password registration flow is present; no phone OTP flow is present in the page code.
+- [x] Profile-photo upload flow is present and checks JPEG/PNG/WebP plus a 5 MB limit.
+- [x] Friends, Groups, Messenger, Watch, and Marketplace page handlers are present.
+- [ ] Browser interaction tests against a real authenticated Supabase session.
+- [ ] End-to-end tests for uploads, messaging, group membership, and business review.
+- [ ] Production security sign-off.
+
+A JavaScript syntax pass is not proof that a feature works against the live database. No live database policies or user records were changed during this review.
+
+## Database policy issues from the read-only Supabase audit
+
+These items are based on the audit output supplied during development. They require a carefully reviewed database migration before public launch.
+
+| Priority | Area | Finding | Required remediation |
+|---|---|---|---|
+| Critical | Group membership | The current membership INSERT policy checks only that `user_id = auth.uid()`. That does not itself prevent joining a private group. | Restrict self-join to public groups; implement a separate, verified invitation/owner path for private groups. |
+| Critical | Media storage | A broad authenticated INSERT policy for `liberia-connect-media` checks only the bucket. Permissive storage policies combine with OR, so this can defeat the narrower owner-folder policy. | Remove or replace the broad policy; require the first storage folder segment to equal the authenticated user's UUID. |
+| High | Notifications | Authenticated users can INSERT notifications under a policy with `WITH CHECK true`. | Move notification creation to trusted server-side logic or a narrowly scoped database function/policy. |
+| High | Admin table | The admin SELECT policy queries `admin_users` from a policy on that same table, risking recursive RLS evaluation. | Replace with a carefully secured helper function or another non-recursive authorization design. |
+| High | Identity review | The audit did not show an admin review policy for `identity_verifications`. | Implement a trusted admin review path. Users must never be able to approve their own identity record. |
+| Medium | Privacy | Several profile/social tables are broadly readable by authenticated users. | Confirm the intended privacy model and narrow access where required before launch. |
+
+**Do not treat hiding a control in the website as database security.** RLS must enforce every authorization rule independently of the user interface.
+
+## Feature test checklist
+
+Run these tests only with dedicated test accounts and test content:
+
+1. Register with email/password; verify the confirmation email; sign in and sign out.
+2. Complete a profile and upload a JPEG, PNG, and WebP profile image. Confirm the image persists after refresh and on a second device.
+3. Try an oversized and unsupported profile image; confirm it is rejected before upload.
+4. Publish a text post and an image/video post; refresh and confirm they remain visible.
+5. Follow another test account; confirm the relationship appears in the following list.
+6. Send a private message in both directions; confirm each account sees only its own conversation and received messages can be marked read.
+7. Create a public group, join from a second account, and exchange group messages.
+8. Confirm a non-member cannot read or send group messages by calling the database API directly, not merely by hiding the page.
+9. Submit a business listing and supporting document; confirm the document is private to its owner and authorized reviewers.
+10. Approve/reject a business only with a designated administrator account; confirm a normal account cannot perform either action.
+11. Attempt unauthorized database/storage operations with a normal account and confirm RLS rejects them.
+
+## Safe rollout rule
+
+Keep all changes on `modernization-work-2026-12-05`. Do not merge to `main`, expose private proof documents, or invite public registrations until the database policy findings are remediated and the end-to-end tests pass.
