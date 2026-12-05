@@ -1,0 +1,9 @@
+{
+  "appId": "com.connectliberia.app",
+  "appName": "Connect Liberia",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false
+  }
+}
