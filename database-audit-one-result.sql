@@ -84,4 +84,5 @@ from (
   where table_schema = 'public' and table_name = 'identity_verifications'
 ) x
 
-order by section, details::text;
+-- UNION queries permit ordering by the output column name here.
+order by section;
