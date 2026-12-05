@@ -51,3 +51,12 @@ Run these tests only with dedicated test accounts and test content:
 ## Safe rollout rule
 
 Keep all changes on `modernization-work-2026-12-05`. Do not merge to `main`, expose private proof documents, or invite public registrations until the database policy findings are remediated and the end-to-end tests pass.
+
+## Prepared database hardening proposal
+
+A separate file, `supabase-security-hardening-proposal.sql`, has been added to this development branch. It proposes two narrowly scoped changes based on the supplied read-only audit:
+
+1. Restrict self-service group membership inserts to public groups.
+2. Remove the broad authenticated media-upload policy only after verifying the narrower owner-folder policy exists.
+
+The SQL is a proposal and has **not** been executed against Supabase. Notifications, admin-table recursion, identity-verification review, and privacy-policy findings remain open for separate design and testing. Do not launch based on this proposal alone.
