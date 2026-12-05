@@ -40,6 +40,9 @@ jobs:
       - name: Install app dependencies
         run: npm install
 
+      - name: Validate website JavaScript and app assets
+        run: npm run check:app
+
       - name: Prepare shared website files
         run: npm run build:web
 
