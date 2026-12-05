@@ -48,6 +48,20 @@ Run these tests only with dedicated test accounts and test content:
 10. Approve/reject a business only with a designated administrator account; confirm a normal account cannot perform either action.
 11. Attempt unauthorized database/storage operations with a normal account and confirm RLS rejects them.
 
+## Identity-verification setup proposal
+
+A separate file, `identity-verification-setup-proposal.sql`, has been added. It is **not executed**. It proposes:
+
+1. A dedicated private storage bucket for identity documents, limited to PDF/JPEG/PNG and 10 MB.
+2. A `document_path` column on `identity_verifications`, storing a private object path rather than a public URL.
+3. Owner-folder checks for uploads and private reads; administrators can read documents for review.
+4. A database trigger that forces ordinary users' submissions to `pending`, checks that the document path begins with their own user UUID, and prevents them from updating the verification record.
+5. Separate administrator read/update policies for review.
+
+Before applying, inspect the existing `public.is_connect_liberia_admin()` function definition. The proposal deliberately reuses this shared helper rather than replacing it; it must be a secure, non-recursive SECURITY DEFINER function with a fixed safe search path. Also confirm the existing owner-only INSERT/SELECT policies and test the migration on staging first.
+
+The website's identity-document upload form is intentionally not enabled yet because the live schema has not been migrated and the database rules have not been tested. Supported document choices should include passport, national/government ID card, driver's licence, and other recognized government-issued ID from the user's own country. International users must not be forced to provide a Liberian ID.
+
 ## Safe rollout rule
 
 Keep all changes on `modernization-work-2026-12-05`. Do not merge to `main`, expose private proof documents, or invite public registrations until the database policy findings are remediated and the end-to-end tests pass.
