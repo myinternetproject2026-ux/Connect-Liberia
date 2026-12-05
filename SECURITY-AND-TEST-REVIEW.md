@@ -110,3 +110,11 @@ The debug APK is a test artifact, not a signed Play Store release. Do not publis
 - Artifact: `connect-liberia-debug-apk`, artifact ID `15951600040`, ZIP size 3,725,363 bytes; it contains `app-debug.apk` (4,083,479 bytes). The GitHub artifact expires 2026-12-19.
 - This confirms source syntax and packaging only. It does not establish successful sign-in, email confirmation, real-device camera/gallery access, uploads, push notifications, database authorization, or production readiness.
 - The APK remains a debug build. A release signing key, signed release APK/AAB, Play Console configuration, and real-device acceptance testing are still outstanding.
+
+
+## Marketplace and onboarding source review (2026-12-05)
+
+- Marketplace listing form source review confirms contact phone and contact email are both required HTML fields and are stored with each listing. The listing form includes product/business type, category, title, description, location, optional website, and photo uploads; business submissions also request a supporting document and are marked pending review.
+- Registration source review confirms email/password sign-up with email confirmation redirect and no phone OTP flow in the client page.
+- Identity verification remains an outstanding integration: the current page does not contain an identity-verification submission form. The proposed database setup is not applied, and the identity document upload flow must not be exposed until the schema, private storage bucket, owner/admin RLS policies, and admin review function are validated.
+- Marketplace and registration source inspection does not replace authenticated end-to-end tests. The required contact fields must also be confirmed against the live database constraints and actual listing submission using a dedicated test account.
