@@ -321,10 +321,7 @@ async function renderSavedPosts(){
  if(error){root.textContent='Could not load saved posts: '+error.message;return}
  if(!saves?.length){root.innerHTML='<div class="feature"><b>No saved posts yet</b><p class="muted">Use the Save button on any community post to keep it here.</p><button class="btn btn-light" type="button" onclick="showPage(\'home\')">Explore the feed</button></div>';return}
  const ids=saves.map(x=>x.post_id);
- const [{data:posts,error:postError},{data:profiles}]=await Promise.all([
-  supabaseClient.from('posts').select('*').in('id',ids),
-  supabaseClient.from('profiles').select('id,username,full_name,avatar_url').in('id',[...new Set([])])
- ]);
+ const {data:posts,error:postError}=await supabaseClient.from('posts').select('*').in('id',ids);
  if(postError){root.textContent='Could not load saved posts: '+postError.message;return}
  const rows=posts||[];
  const {data:authors}=rows.length?await supabaseClient.from('profiles').select('id,username,full_name,avatar_url').in('id',[...new Set(rows.map(p=>p.user_id))]):{data:[]};
