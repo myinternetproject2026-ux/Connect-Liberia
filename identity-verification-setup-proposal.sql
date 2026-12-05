@@ -22,18 +22,11 @@ begin
   end if;
 end $$;
 
--- Non-recursive admin lookup. The function owner must be a trusted database
--- owner; FORCE ROW LEVEL SECURITY is not enabled on admin_users per the audit.
-create or replace function public.is_connect_liberia_admin()
-returns boolean
-language sql stable security definer
-set search_path=pg_catalog,public
-set row_security=off
-as $$
-  select exists(select 1 from public.admin_users where user_id=(select auth.uid()));
-$$;
-revoke all on function public.is_connect_liberia_admin() from public;
-grant execute on function public.is_connect_liberia_admin() to authenticated;
+-- Reuse the existing public.is_connect_liberia_admin() helper referenced by
+-- the current application policies. Before applying, inspect its definition:
+-- it must be SECURITY DEFINER, have a fixed safe search_path, and avoid querying
+-- admin_users through caller RLS. This proposal intentionally does not replace
+-- that shared helper function.
 
 -- Users may insert their own pending record, but cannot update it.
 create or replace function public.guard_identity_verification_status()
@@ -45,6 +38,9 @@ as $$
 begin
   if not public.is_connect_liberia_admin() then
     if tg_op='INSERT' then
+      if new.document_path is null or split_part(new.document_path,'/',1) <> (select auth.uid())::text then
+        raise exception 'Identity document path must be inside the submitting user folder.';
+      end if;
       new.verification_status := 'pending';
       new.reviewed_at := null;
     else
