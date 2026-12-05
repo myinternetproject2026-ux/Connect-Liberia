@@ -74,3 +74,17 @@ A separate file, `supabase-security-hardening-proposal.sql`, has been added to t
 2. Remove the broad authenticated media-upload policy only after verifying the narrower owner-folder policy exists.
 
 The SQL is a proposal and has **not** been executed against Supabase. Notifications, admin-table recursion, identity-verification review, and privacy-policy findings remain open for separate design and testing. Do not launch based on this proposal alone.
+
+
+## Installable app foundation (2026-12-05)
+
+The development branch now includes a Progressive Web App (PWA) foundation:
+
+- `manifest.webmanifest` defines Connect Liberia's install name, standalone display, theme colors, start URL and app icon.
+- `connect-liberia-icon.svg` supplies the app identity icon.
+- `service-worker.js` caches only the static app shell for navigation fallback. It does not cache Supabase API calls, authentication responses, private profile data, messages, or uploads.
+- `index.html` links the manifest, registers the service worker on HTTPS, and exposes an Install app button when the browser supports the installation prompt.
+
+This is the first installable-phone-app milestone, not a signed Android APK or Play Store release. The next Android milestone is to package the existing HTML/JavaScript app with a maintained Android WebView wrapper (Capacitor or equivalent), set the app ID/name/icons, configure Android permissions and deep links, build and test a signed APK/AAB, and verify authentication, file uploads, camera/gallery selection, messaging and navigation on real Android devices. Keep the same Supabase project and user accounts. Do not add service-role keys to the client app.
+
+Validation status: repository files were fetched again after commit and the PWA links, install-prompt hooks, red/white/blue theme tokens, navigation-only offline handler, and exclusion of Supabase domains from the service worker were confirmed by source inspection. Browser installation and offline behavior have not yet been tested on a physical Android device.
