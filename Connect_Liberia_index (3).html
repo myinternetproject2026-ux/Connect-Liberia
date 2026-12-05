@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#79c900">
+<title>Connect Liberia — Your world, connected</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--green:#79c900;--green2:#5ea600;--ink:#18202b;--muted:#697586;--line:#e6e9ee;--bg:#f0f2f5;--card:#fff;--soft:#f7f8fa;--shadow:0 2px 12px rgba(20,30,45,.07)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+button,input,textarea{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}
+.topbar{height:66px;background:var(--card);position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:18px;padding:0 22px;border-bottom:1px solid var(--line);box-shadow:0 1px 4px #00000008}
+.brand{display:flex;align-items:center;gap:10px;min-width:230px;font-weight:900;font-size:21px;letter-spacing:-.7px}.brand-mark{width:38px;height:38px;border-radius:13px;background:var(--green);display:grid;place-items:center;color:#fff;font-size:21px;box-shadow:0 5px 12px #79c90045}.brand span{color:var(--green2)}
+.searchbox{max-width:440px;flex:1;position:relative}.searchbox input{width:100%;border:0;border-radius:25px;background:var(--bg);padding:12px 18px 12px 42px;outline:none}.searchbox b{position:absolute;left:16px;top:9px;color:var(--muted);font-size:19px}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:9px}.icon-btn{width:42px;height:42px;border:0;border-radius:50%;background:var(--bg);font-size:18px;position:relative}.icon-btn:hover,.navitem:hover{background:#edf6df}.user-pill{display:flex;align-items:center;gap:8px;border:0;background:transparent;font-weight:700}.avatar{width:38px;height:38px;border-radius:50%;background:#e5f4ce;color:#477900;display:grid;place-items:center;font-weight:800;flex-shrink:0;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}
+.shell{max-width:1500px;margin:20px auto;padding:0 18px;display:grid;grid-template-columns:245px minmax(0,650px) 285px;gap:22px;align-items:start}
+.sidebar{position:sticky;top:84px}.side-card,.card{background:var(--card);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}.side-card{padding:14px;margin-bottom:14px}.side-title{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:800;padding:7px 10px 10px}.navitem{display:flex;align-items:center;gap:12px;padding:11px 10px;border-radius:10px;font-weight:650;color:#303b4b;border:0;background:transparent;width:100%;text-align:left}.navitem .ico{width:24px;text-align:center;font-size:19px}.navitem.active{background:#eff8e3;color:#477900}.main{min-width:0}.card{padding:16px;margin-bottom:15px}.welcome{background:linear-gradient(120deg,#172b13,#416d12 65%,#79c900);color:#fff;border:0;padding:22px}.welcome h1{margin:0 0 7px;font-size:25px;letter-spacing:-.7px}.welcome p{margin:0;color:#e8f4d8}.welcome .tag{display:inline-block;margin-top:13px;padding:6px 10px;border-radius:20px;background:#ffffff20;font-size:12px}
+.auth-wrap{max-width:470px;margin:45px auto;padding:18px}.auth-card{padding:28px}.auth-brand{text-align:center;margin-bottom:20px}.auth-brand .brand-mark{margin:auto;width:52px;height:52px;font-size:26px}.auth-brand h1{font-size:27px;margin:12px 0 3px}.auth-brand p{margin:0;color:var(--muted)}.field{margin:13px 0}.field label{display:block;font-weight:700;font-size:13px;margin-bottom:6px}.field input,.field textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:13px 14px;background:#fff;outline:none}.field input:focus,.field textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #79c90020}.btn{border:0;border-radius:10px;padding:12px 17px;font-weight:800}.btn-primary{background:var(--green);color:#17210c}.btn-primary:hover{background:#8add00}.btn-light{background:var(--soft);color:var(--ink)}.btn-block{width:100%}.btn:disabled{opacity:.6;cursor:wait}.auth-switch{text-align:center;color:var(--muted);margin:17px 0 0}.text-btn{border:0;background:none;color:var(--green2);font-weight:800}.message{font-size:13px;margin:12px 0 0;min-height:18px}.message.error{color:#b42318}.message.success{color:#25803a}.fineprint{text-align:center;color:var(--muted);font-size:12px;margin-top:17px}
+.hidden{display:none!important}
+.stories{display:flex;gap:11px;overflow-x:auto;padding:2px 0 5px}.story{flex:0 0 112px;height:165px;border-radius:13px;position:relative;overflow:hidden;color:#fff;background:linear-gradient(145deg,#314b1c,#a6d84c);display:flex;align-items:flex-end;padding:11px;font-weight:800;box-shadow:inset 0 -60px 40px #0005}.story:nth-child(2){background:linear-gradient(145deg,#295d88,#72b9e8)}.story:nth-child(3){background:linear-gradient(145deg,#7a3f85,#ed9bcb)}.story:nth-child(4){background:linear-gradient(145deg,#b56a22,#f3cb68)}.story:nth-child(5){background:linear-gradient(145deg,#344e8b,#91a8ee)}.story.add{background:#f5faed;color:#4d7c11;align-items:center;justify-content:center;text-align:center;box-shadow:none;border:1px dashed #a8ca7b}
+.composer-top{display:flex;gap:11px;align-items:center}.composer-top input{flex:1;border:0;border-radius:25px;background:var(--bg);padding:13px 17px;outline:none}.composer-actions{display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.composer-actions button{flex:1;min-width:105px;border:0;background:transparent;border-radius:9px;padding:9px;font-weight:700;color:#526071}.composer-actions button:hover{background:var(--soft)}
+.post-head{display:flex;align-items:center;gap:10px}.post-meta{flex:1;min-width:0}.post-meta strong{display:block}.post-meta small{color:var(--muted)}.post-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:14px 0}.post-media{width:100%;max-height:520px;object-fit:cover;border-radius:12px;background:var(--soft)}.post-actions{display:flex;gap:4px;border-top:1px solid var(--line);margin-top:13px;padding-top:8px}.post-actions button{flex:1;border:0;background:transparent;padding:10px 4px;border-radius:8px;color:#5b6675;font-weight:750}.post-actions button:hover{background:var(--soft)}.post-stats{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:10px}
+.suggestion{display:flex;align-items:center;gap:10px;margin:12px 0}.suggestion div:nth-child(2){flex:1}.suggestion small{display:block;color:var(--muted)}.tiny-btn{border:0;border-radius:8px;background:#eff8e3;color:#477900;padding:7px 10px;font-weight:800}
+.trend{padding:10px;border-radius:9px}.trend:hover{background:var(--soft)}.trend small{display:block;color:var(--muted)}.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.section-head h3{margin:0;font-size:17px}
+.page-title{font-size:20px;margin:0 0 13px}.feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.feature{padding:15px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}.feature b{display:block;margin-bottom:5px}.feature small{color:var(--muted)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;padding:12px 17px;border-radius:10px;z-index:50;box-shadow:var(--shadow);max-width:90%;text-align:center}
+.bottomnav{display:none}
+body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b2531;--soft:#222e3c;color:var(--ink)}body.dark .topbar,body.dark .side-card,body.dark .card{background:var(--card)}body.dark .searchbox input,body.dark .composer-top input{background:#263241;color:#fff}body.dark .navitem{color:#dce4ed}body.dark .navitem.active{background:#31451f;color:#c7f28e}body.dark .field input,body.dark .field textarea{background:#202b38;color:#fff}body.dark .story.add{background:#26351b;color:#c7f28e}
+@media(max-width:1120px){.shell{grid-template-columns:205px minmax(0,1fr)}.rightbar{display:none}.brand{min-width:205px}}
+@media(max-width:720px){.topbar{height:58px;padding:0 12px;gap:10px}.brand{min-width:0;font-size:18px}.brand-mark{width:34px;height:34px}.searchbox{display:none}.top-actions{gap:5px}.user-pill span{display:none}.shell{display:block;margin:12px auto;padding:0 10px}.leftbar{display:none}.main{padding-bottom:65px}.card{padding:13px;margin-bottom:11px}.welcome{padding:18px}.welcome h1{font-size:22px}.story{flex-basis:98px;height:145px}.bottomnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);z-index:30;justify-content:space-around;padding:7px 4px calc(7px + env(safe-area-inset-bottom))}.bottomnav button{border:0;background:transparent;color:var(--muted);font-size:11px;display:grid;gap:2px;justify-items:center}.bottomnav b{font-size:20px}.auth-wrap{margin:18px auto;padding:10px}.auth-card{padding:22px}.feature-grid{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:no-preference){.card,.side-card{animation:rise .25s ease both}@keyframes rise{from{opacity:.7;transform:translateY(5px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<div id="authView" class="auth-wrap">
+ <section class="card auth-card">
+  <div class="auth-brand"><div class="brand-mark">C</div><h1>Connect <span style="color:var(--green2)">Liberia</span></h1><p>Your people. Your stories. Your world.</p></div>
+  <form id="authForm">
+   <div class="field"><label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" required></div>
+   <div class="field"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required></div>
+   <button id="authSubmit" class="btn btn-primary btn-block" type="submit">Create account</button>
+  </form>
+  <p id="authMessage" class="message" role="status" aria-live="polite"></p>
+  <p class="auth-switch"><span id="authSwitchText">Already have an account?</span> <button id="authSwitch" class="text-btn" type="button">Log in</button></p>
+  <p style="text-align:center;margin:12px 0 0"><button id="forgotPassword" class="text-btn" type="button">Forgot password?</button></p>
+  <p class="fineprint">Email and password only. No Google sign-in and no phone-number OTP.</p>
+ </section>
+</div>
+
+<div id="appView" class="hidden">
+ <header class="topbar">
+  <a class="brand" href="#" onclick="return showPage('home')"><span class="brand-mark">C</span><span>Connect<span>Liberia</span></span></a>
+  <div class="searchbox"><b>⌕</b><input id="searchInput" placeholder="Search Connect Liberia"></div>
+  <div class="top-actions">
+   <button class="icon-btn" title="Messages" onclick="showPage('messages')">✉</button>
+   <button class="icon-btn" title="Notifications" onclick="toast('Notifications will be connected when the backend is built.')">♧</button>
+   <button class="icon-btn" title="Toggle dark mode" onclick="toggleDark()">☾</button>
+   <button class="user-pill" onclick="showPage('profile')"><span class="avatar" id="topAvatar">CL</span><span id="topName">Member</span></button>
+   <button class="btn btn-light" id="signOutButton">Sign out</button>
+  </div>
+ </header>
+ <div class="shell">
+  <aside class="sidebar leftbar">
+   <div class="side-card">
+    <button class="navitem active" data-page="home" onclick="showPage('home')"><span class="ico">⌂</span>Home</button>
+    <button class="navitem" data-page="profile" onclick="showPage('profile')"><span class="ico">◉</span>My profile</button>
+    <button class="navitem" data-page="friends" onclick="showPage('friends')"><span class="ico">♧</span>Friends</button>
+    <button class="navitem" data-page="groups" onclick="showPage('groups')"><span class="ico">◎</span>Groups</button>
+    <button class="navitem" data-page="watch" onclick="showPage('watch')"><span class="ico">▷</span>Watch & Reels</button>
+    <button class="navitem" data-page="marketplace" onclick="showPage('marketplace')"><span class="ico">▣</span>Marketplace</button>
+    <button class="navitem" data-page="events" onclick="showPage('events')"><span class="ico">▦</span>Events</button>
+    <button class="navitem" data-page="jobs" onclick="showPage('jobs')"><span class="ico">▤</span>Jobs</button>
+    <button class="navitem" data-page="messages" onclick="showPage('messages')"><span class="ico">✉</span>Messages</button>
+   </div>
+   <div class="side-card"><div class="side-title">Your shortcuts</div><div class="muted" style="padding:8px 10px">Your groups and saved pages will appear here as those features are connected.</div></div>
+  </aside>
+
+  <main class="main" id="mainContent">
+   <section id="homePage">
+    <div class="card welcome"><h1 id="welcomeTitle">Welcome to Connect Liberia!</h1><p>Connect with friends, share your moments and discover communities around the world.</p><span class="tag">🇱🇷 Built to connect Liberia with the world</span></div>
+    <div class="card"><div class="section-head"><h3>Stories</h3><small class="muted">Your community moments</small></div><div class="stories"><div class="story add" onclick="toast('Story publishing is coming in a later development stage.')">＋<br>Add story</div><div class="story">Liberia 🇱🇷</div><div class="story">Community</div><div class="story">Friends</div><div class="story">Explore</div></div></div>
+    <div class="card">
+     <div class="composer-top"><div class="avatar" id="composerAvatar">ME</div><input id="postText" placeholder="What's on your mind?"></div>
+     <div class="composer-actions"><button onclick="document.getElementById('postFile').click()">▧ Photo / video</button><button onclick="toast('Live video will be added in a later stage.')">◉ Live video</button><button onclick="toast('Feeling and activity tags are coming soon.')">☺ Feeling / activity</button><input id="postFile" type="file" accept="image/*,video/*" class="hidden"></div>
+     <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn btn-primary" id="publishButton">Share post</button></div>
+     <p class="muted" style="font-size:11px;margin:10px 0 0">Prototype note: posts created here appear in this browser session only. Database publishing is not connected yet.</p>
+    </div>
+    <div id="feed">
+     <article class="card post"><div class="post-head"><div class="avatar">CL</div><div class="post-meta"><strong>Connect Liberia</strong><small>Official community · Welcome</small></div><span class="tiny-btn">Official</span></div><p class="post-text">Welcome to Connect Liberia! 🌍🇱🇷 A new place to connect with friends, share your stories, discover communities and build meaningful relationships around the world.</p><div style="background:linear-gradient(120deg,#193d16,#79c900);border-radius:12px;padding:45px 15px;text-align:center;color:#fff;font-size:25px;font-weight:900;letter-spacing:1px">CONNECT LIBERIA</div><div class="post-stats"><span>💚 Welcome to the community</span><span>Be kind. Stay connected.</span></div><div class="post-actions"><button onclick="likeDemo(this)">♡ Like</button><button onclick="toast('Comments will be connected in the next stage.')">▢ Comment</button><button onclick="shareDemo()">↗ Share</button></div></article>
+    </div>
+   </section>
+   <section id="otherPage" class="hidden"><div class="card"><h2 class="page-title" id="otherTitle">Connect Liberia</h2><p id="otherDescription" class="muted"></p><div class="feature-grid" id="featureGrid"></div></div></section>
+  </main>
+
+  <aside class="sidebar rightbar">
+   <div class="side-card"><div class="section-head"><strong>Trending topics</strong><small class="muted">Explore</small></div><div class="trend"><b>#Liberia</b><small>Community conversations</small></div><div class="trend"><b>#AfricanCreators</b><small>Creative voices</small></div><div class="trend"><b>#SmallBusiness</b><small>Business and ideas</small></div><div class="trend"><b>#Technology</b><small>What's new</small></div></div>
+   <div class="side-card"><strong>People you may know</strong><div class="suggestion"><div class="avatar">A</div><div><b>Community member</b><small>Suggested connection</small></div><button class="tiny-btn" onclick="toast('Friend connections will be connected in a later stage.')">Add</button></div><div class="suggestion"><div class="avatar">L</div><div><b>Liberia community</b><small>Suggested group</small></div><button class="tiny-btn" onclick="showPage('groups')">View</button></div></div>
+   <div class="side-card"><strong>Connect Liberia</strong><p class="muted">Connecting people, empowering communities and bringing the world closer.</p><small class="muted">© 2026 Connect Liberia</small></div>
+  </aside>
+ </div>
+ <nav class="bottomnav"><button onclick="showPage('home')"><b>⌂</b>Home</button><button onclick="showPage('friends')"><b>♧</b>Friends</button><button onclick="showPage('watch')"><b>▷</b>Watch</button><button onclick="showPage('marketplace')"><b>▣</b>Market</button><button onclick="showPage('profile')"><b>◉</b>Profile</button></nav>
+</div>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+/* Existing Connect Liberia Supabase project configuration retained from your saved file. */
+const SUPABASE_URL = 'https://hojvmimwroulakwyhfin.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_klAQtZshYH6D5eSuPgtcNA_TAHSWrxR';
+const REDIRECT_URL = 'https://myinternetproject2026-ux.github.io/Connect-Liberia/';
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+let authMode = 'signup';
+let currentUser = null;
+const $ = id => document.getElementById(id);
+
+function authMessage(message, type=''){ $('authMessage').textContent=message; $('authMessage').className='message '+type; }
+function setAuthMode(mode){
+ authMode=mode; const signup=mode==='signup';
+ $('authSubmit').textContent=signup?'Create account':'Log in';
+ $('authPassword').autocomplete=signup?'new-password':'current-password';
+ $('authSwitchText').textContent=signup?'Already have an account?':"Don't have an account?";
+ $('authSwitch').textContent=signup?'Log in':'Create account';
+ authMessage('');
+}
+$('authSwitch').addEventListener('click',()=>setAuthMode(authMode==='signup'?'login':'signup'));
+$('authForm').addEventListener('submit',async e=>{
+ e.preventDefault(); const email=$('authEmail').value.trim(); const password=$('authPassword').value;
+ if(password.length<8){authMessage('Please use a password with at least 8 characters.','error');return;}
+ $('authSubmit').disabled=true; $('authSubmit').textContent='Please wait…'; authMessage('Connecting securely…');
+ try{
+  if(authMode==='signup'){
+   const {data,error}=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:REDIRECT_URL}});
+   if(error) throw error;
+   if(data.session){authMessage('Account created. You are signed in.','success');}
+   else{authMessage('Registration received. Check your email and click the confirmation link before logging in.','success');$('authForm').reset();}
+  }else{
+   const {error}=await supabaseClient.auth.signInWithPassword({email,password}); if(error)throw error;
+   authMessage('Signed in successfully.','success');
+  }
+ }catch(err){authMessage(err.message||'Unable to continue. Please try again.','error');}
+ finally{$('authSubmit').disabled=false;$('authSubmit').textContent=authMode==='signup'?'Create account':'Log in';}
+});
+$('forgotPassword').addEventListener('click',async()=>{
+ const email=$('authEmail').value.trim(); if(!email){authMessage('Enter your email address first.','error');return;}
+ try{const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:REDIRECT_URL});if(error)throw error;authMessage('If the address is registered, a password reset email will be sent.','success');}
+ catch(err){authMessage(err.message,'error');}
+});
+$('signOutButton').addEventListener('click',async()=>{const {error}=await supabaseClient.auth.signOut();if(error)toast(error.message);});
+async function updateAuth(){
+ const {data,error}=await supabaseClient.auth.getUser(); if(error){console.error(error);return;}
+ currentUser=data.user;
+ $('authView').classList.toggle('hidden',!!currentUser); $('appView').classList.toggle('hidden',!currentUser);
+ if(currentUser){const email=currentUser.email||'Member';const name=(currentUser.user_metadata&&currentUser.user_metadata.display_name)||email.split('@')[0];$('topName').textContent=name;$('welcomeTitle').textContent='Welcome, '+name+'!';$('topAvatar').textContent=name.slice(0,1).toUpperCase();$('composerAvatar').textContent=name.slice(0,1).toUpperCase();}
+}
+supabaseClient.auth.onAuthStateChange(()=>{setTimeout(updateAuth,0);});
+updateAuth();
+
+function toast(message){$('toast').textContent=message;$('toast').classList.remove('hidden');clearTimeout(window._toastTimer);window._toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),3000);}
+function toggleDark(){document.body.classList.toggle('dark');}
+function showPage(page){
+ $('homePage').classList.toggle('hidden',page!=='home');$('otherPage').classList.toggle('hidden',page==='home');
+ document.querySelectorAll('.navitem').forEach(n=>n.classList.toggle('active',n.dataset.page===page));
+ const data={
+ profile:['My profile','Your profile, photos and account details will be connected to your member profile record.',['Profile information','Profile photo','Privacy settings','Identity verification']],
+ friends:['Friends','Find people and manage friend requests. Friend relationships are not connected to the database yet.',['Find friends','Friend requests','Suggested people','Following']],
+ groups:['Groups & communities','Discover and build communities around shared interests. Group creation and membership will be connected in a later stage.',['Discover groups','Create a group','Local communities','School & university groups']],
+ watch:['Watch & Reels','A home for short videos, creator clips and community broadcasts. Video uploads and playback feeds are not connected yet.',['Short videos','Creator videos','Live broadcasts','Saved videos']],
+ marketplace:['Marketplace','Explore local products and services. Listings, payments and seller tools need a secure backend before launch.',['Browse listings','Sell an item','Business storefronts','Saved items']],
+ events:['Events','Discover community events and manage invitations. Event creation and RSVP storage are planned.',['Discover events','Create event','Invitations','Saved events']],
+ jobs:['Jobs','Explore opportunities and connect employers with applicants. Job listings and applications are planned.',['Find a job','Post a vacancy','My applications','Career profile']],
+ messages:['Messages','Private conversations, attachments and real-time delivery require the messaging backend.',['Inbox','New conversation','Group chats','Message requests']]
+ };
+ const item=data[page]||data.profile;$('otherTitle').textContent=item[0];$('otherDescription').textContent=item[1];$('featureGrid').innerHTML='';
+ item[2].forEach((label,i)=>{const d=document.createElement('div');d.className='feature';d.innerHTML='<b>'+label+'</b><small>Planned feature</small>';d.addEventListener('click',()=>toast(label+' will be connected in a later stage.'));$('featureGrid').appendChild(d);});
+ window.scrollTo({top:0,behavior:'smooth'});return false;
+}
+function likeDemo(button){button.textContent=button.textContent.includes('Liked')?'♡ Like':'♥ Liked';}
+async function shareDemo(){if(navigator.share){try{await navigator.share({title:'Connect Liberia',text:'Join Connect Liberia!',url:location.href});}catch(e){}}else{try{await navigator.clipboard.writeText(location.href);toast('Link copied.');}catch(e){toast('Share Connect Liberia with your friends.');}}}
+$('publishButton').addEventListener('click',()=>{
+ const text=$('postText').value.trim();const file=$('postFile').files[0];if(!text&&!file){toast('Write something or choose a photo/video first.');return;}
+ const article=document.createElement('article');article.className='card post';
+ const head=document.createElement('div');head.className='post-head';const avatar=document.createElement('div');avatar.className='avatar';avatar.textContent=($('topName').textContent||'M').slice(0,1).toUpperCase();const meta=document.createElement('div');meta.className='post-meta';const strong=document.createElement('strong');strong.textContent=$('topName').textContent;const small=document.createElement('small');small.textContent='Just now · Only visible in this browser session';meta.append(strong,small);head.append(avatar,meta);article.append(head);
+ if(text){const p=document.createElement('p');p.className='post-text';p.textContent=text;article.append(p);}
+ if(file){const url=URL.createObjectURL(file);let media;if(file.type.startsWith('image/')){media=document.createElement('img');media.className='post-media';media.src=url;media.alt='Post image';}else if(file.type.startsWith('video/')){media=document.createElement('video');media.className='post-media';media.src=url;media.controls=true;}if(media)article.append(media);}
+ const actions=document.createElement('div');actions.className='post-actions';const like=document.createElement('button');like.textContent='♡ Like';like.onclick=()=>likeDemo(like);const comment=document.createElement('button');comment.textContent='▢ Comment';comment.onclick=()=>toast('Comments are not connected yet.');const share=document.createElement('button');share.textContent='↗ Share';share.onclick=shareDemo;actions.append(like,comment,share);article.append(actions);$('feed').prepend(article);$('postText').value='';$('postFile').value='';toast('Preview added. This post is not saved to the server yet.');
+});
+$('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.value.trim())toast('Search will be connected after the content database is ready.');});
+</script>
+</body>
+</html>
