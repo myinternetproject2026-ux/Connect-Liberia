@@ -95,7 +95,7 @@ Validation status: repository files were fetched again after commit and the PWA 
 - Added Capacitor configuration with Android application ID `com.connectliberia.app` and display name `Connect Liberia`.
 - Added a build preparation script that copies the shared website entry point, PWA manifest, static app-shell service worker and icon into the Capacitor web directory.
 - Added a GitHub Actions workflow that generates the Android project, syncs the shared website code, builds a debug APK and uploads it as a short-lived workflow artifact.
-- The Android project generation and website sync steps have succeeded. A debug APK artifact was produced for the earlier source snapshot; each subsequent website change triggers another build.
+- Latest verified workflow run `47563617279` completed successfully, including Android project generation, website sync, debug APK build and artifact upload. The `connect-liberia-debug-apk` artifact was created on 2026-12-05 and is available until 2026-12-19. The APK source snapshot includes the Report Post feature and the existing Saved Posts/feed Save controls. Each subsequent website change triggers another build.
 - Added a Saved Posts page using the existing `saved_posts` table.
 - Added a Report action on feed posts using the existing `reports` table. This is only a submission interface: the supplied database audit did not show an administrator SELECT policy for reports, so a secure review queue is still required before moderation can be considered complete.
 
