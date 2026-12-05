@@ -14,11 +14,12 @@
   --white:#fff;
   --muted:#778196;
   --line:#e6e9ef;
+  --green:#18794e;
 }
 *{box-sizing:border-box}
 body{
  margin:0;
- font-family:Arial, sans-serif;
+ font-family:Arial,sans-serif;
  background:var(--bg);
  color:#172033;
 }
@@ -33,149 +34,89 @@ header{
  top:0;
  z-index:10;
 }
-.logo{
- font-size:23px;
- font-weight:800;
- color:var(--navy);
-}
+.logo{font-size:23px;font-weight:800;color:var(--navy)}
 .logo span{color:var(--red)}
 .search{
- padding:11px;
- border:0;
- background:var(--bg);
- border-radius:25px;
- width:30%;
+ padding:11px;border:0;background:var(--bg);
+ border-radius:25px;width:30%;
 }
-.header-actions{display:flex;gap:10px}
+.header-actions{display:flex;gap:10px;align-items:center}
 .header-actions button{
- border:0;
- padding:10px 14px;
- border-radius:12px;
- background:var(--bg);
- color:var(--navy);
+ border:0;padding:10px 14px;border-radius:12px;
+ background:var(--bg);color:var(--navy);
 }
 .layout{
- max-width:1250px;
- margin:25px auto;
- padding:0 15px;
- display:grid;
- grid-template-columns:220px minmax(0,650px) 260px;
- gap:20px;
+ max-width:1250px;margin:25px auto;padding:0 15px;
+ display:grid;grid-template-columns:220px minmax(0,650px) 260px;gap:20px;
 }
 .panel{
- background:white;
- padding:17px;
- border-radius:15px;
- margin-bottom:16px;
- border:1px solid var(--line);
+ background:white;padding:17px;border-radius:15px;
+ margin-bottom:16px;border:1px solid var(--line);
 }
 .menu-item{
- display:block;
- padding:13px 8px;
- border-radius:9px;
- color:var(--navy);
- font-weight:600;
- cursor:pointer;
+ display:block;padding:13px 8px;border-radius:9px;
+ color:var(--navy);font-weight:600;cursor:pointer;
 }
 .menu-item:hover{background:#edf1f8}
 h2{font-size:19px;margin:0 0 15px}
 .muted{color:var(--muted);font-size:13px}
-.stories{
- display:flex;
- gap:12px;
- overflow-x:auto;
- padding:5px 0;
-}
+.stories{display:flex;gap:12px;overflow-x:auto;padding:5px 0}
 .story{
- min-width:100px;
- height:145px;
- border-radius:14px;
+ min-width:100px;height:145px;border-radius:14px;
  background:linear-gradient(145deg,#102c55,#d62839);
- color:white;
- display:flex;
- align-items:end;
- padding:10px;
- font-size:13px;
- font-weight:bold;
+ color:white;display:flex;align-items:end;padding:10px;
+ font-size:13px;font-weight:bold;
 }
 .story:nth-child(2){background:linear-gradient(145deg,#7b4397,#dc2430)}
 .story:nth-child(3){background:linear-gradient(145deg,#11998e,#38ef7d)}
 .story:nth-child(4){background:linear-gradient(145deg,#396afc,#2948ff)}
 .story:nth-child(5){background:linear-gradient(145deg,#f7971e,#ffd200)}
 input,textarea{
- width:100%;
- padding:12px;
- border:1px solid var(--line);
- border-radius:10px;
- margin:6px 0;
- font:inherit;
+ width:100%;padding:12px;border:1px solid var(--line);
+ border-radius:10px;margin:6px 0;font:inherit;
 }
-button{
- cursor:pointer;
-}
+button{cursor:pointer}
 .primary{
- background:var(--navy);
- color:white;
- border:0;
- padding:11px 17px;
- border-radius:9px;
- font-weight:bold;
+ background:var(--navy);color:white;border:0;padding:11px 17px;
+ border-radius:9px;font-weight:bold;
 }
 .red{background:var(--red)}
 .post{line-height:1.5}
-.post-head{
- display:flex;
- align-items:center;
- gap:10px;
- margin-bottom:12px;
-}
+.post-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .avatar{
- width:43px;
- height:43px;
- border-radius:50%;
- background:#e5eaf3;
- display:grid;
- place-items:center;
- font-weight:bold;
- color:var(--navy);
+ width:43px;height:43px;border-radius:50%;background:#e5eaf3;
+ display:grid;place-items:center;font-weight:bold;color:var(--navy);
 }
 .post-photo{
- width:100%;
- min-height:170px;
- border-radius:12px;
+ width:100%;min-height:170px;border-radius:12px;
  background:linear-gradient(120deg,#102c55,#d62839);
- margin-top:12px;
- display:grid;
- place-items:center;
- color:white;
- font-size:23px;
- font-weight:bold;
+ margin-top:12px;display:grid;place-items:center;color:white;
+ font-size:23px;font-weight:bold;
 }
 .post-actions{
- display:flex;
- justify-content:space-around;
- border-top:1px solid var(--line);
- margin-top:13px;
- padding-top:12px;
+ display:flex;justify-content:space-around;border-top:1px solid var(--line);
+ margin-top:13px;padding-top:12px;
 }
-.post-actions button{
- border:0;
- background:none;
- color:var(--navy);
- font-weight:bold;
-}
+.post-actions button{border:0;background:none;color:var(--navy);font-weight:bold}
 .badge{
- background:#edf2fa;
- color:var(--navy);
- padding:5px 9px;
- border-radius:20px;
- font-size:11px;
+ background:#edf2fa;color:var(--navy);padding:5px 9px;
+ border-radius:20px;font-size:11px;
 }
-footer{
- text-align:center;
- padding:25px;
- color:var(--muted);
+footer{text-align:center;padding:25px;color:var(--muted)}
+.auth-wrap{max-width:560px;margin:22px auto 0;padding:0 15px}
+.auth-panel{margin-bottom:0}
+.auth-panel p{line-height:1.5}
+.auth-buttons{display:flex;gap:9px;flex-wrap:wrap;margin-top:8px}
+.auth-buttons button{flex:1;min-width:120px}
+.auth-switch{
+ border:0;background:none;color:var(--navy);font-weight:bold;
+ text-decoration:underline;padding:10px 0;
 }
+.auth-message{min-height:20px;margin:10px 0 0;font-size:13px}
+.auth-message.error{color:#b42318}
+.auth-message.success{color:var(--green)}
+.account-status{font-size:12px;color:var(--muted);max-width:180px;overflow-wrap:anywhere}
+#signOutButton{display:none}
 @media(max-width:900px){
  .layout{grid-template-columns:190px 1fr}
  .right{display:none}
@@ -187,23 +128,45 @@ footer{
  .left{display:none}
  .logo{font-size:20px}
  .header-actions button{padding:9px}
+ .account-status{max-width:100px}
+ .auth-wrap{margin-top:12px}
 }
 </style>
 </head>
 <body>
 
+<!-- Email registration and login -->
+<section class="auth-wrap">
+ <div class="panel auth-panel" id="authSection">
+  <h2 id="authTitle">Welcome to Connect Liberia 🇱🇷</h2>
+  <p id="authIntro" class="muted">Create an account with your email, or log in to an existing account.</p>
+  <form id="authForm">
+   <label for="authEmail" class="muted">Email address</label>
+   <input type="email" id="authEmail" autocomplete="email" placeholder="you@example.com" required>
+   <label for="authPassword" class="muted">Password</label>
+   <input type="password" id="authPassword" autocomplete="new-password" placeholder="At least 6 characters" minlength="6" required>
+   <div class="auth-buttons">
+    <button class="primary" id="authSubmit" type="submit">Create account</button>
+    <button class="primary red" id="showLogin" type="button">Log in instead</button>
+   </div>
+  </form>
+  <p id="authMessage" class="auth-message" role="status" aria-live="polite"></p>
+  <p class="muted">Email confirmation is required when enabled in your Supabase project. Phone-number OTP is not used here.</p>
+ </div>
+</section>
+
 <header>
  <div class="logo">🇱🇷 Connect<span>Liberia</span></div>
- <input class="search" placeholder="Search people, groups and posts...">
+ <input class="search" placeholder="Search people, groups and posts..." aria-label="Search">
  <div class="header-actions">
-  <button onclick="alert('Messaging will be connected in the next stage.')">💬</button>
-  <button onclick="alert('Notifications will be connected in the next stage.')">🔔</button>
-  <button onclick="alert('Account settings coming soon.')">👤</button>
+  <span id="accountStatus" class="account-status">Not logged in</span>
+  <button id="signOutButton" type="button">Sign out</button>
+  <button type="button" onclick="alert('Messaging will be connected in the next stage.')">💬</button>
+  <button type="button" onclick="alert('Notifications will be connected in the next stage.')">🔔</button>
  </div>
 </header>
 
 <div class="layout">
-
 <aside class="left">
  <div class="panel">
   <h2>Navigation</h2>
@@ -221,50 +184,48 @@ footer{
 </aside>
 
 <main>
-
-<div class="panel">
- <h2>Discover Stories</h2>
- <div class="stories">
-  <div class="story">＋ Add story</div>
-  <div class="story">Liberia</div>
-  <div class="story">Community</div>
-  <div class="story">Friends</div>
-  <div class="story">Trending</div>
+ <div class="panel">
+  <h2>Discover Stories</h2>
+  <div class="stories">
+   <div class="story">＋ Add story</div>
+   <div class="story">Liberia</div>
+   <div class="story">Community</div>
+   <div class="story">Friends</div>
+   <div class="story">Trending</div>
+  </div>
  </div>
-</div>
 
-<div class="panel">
- <h2>Share with the world</h2>
- <textarea id="postText" rows="3"
- placeholder="What's happening in your world?"></textarea>
- <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-  <label class="muted">📷 Photo / Video
-   <input type="file" id="postFile" accept="image/*,video/*">
-  </label>
-  <button class="primary red" onclick="publishPost()">Publish</button>
+ <div class="panel">
+  <h2>Share with the world</h2>
+  <textarea id="postText" rows="3" placeholder="What's happening in your world?"></textarea>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+   <label class="muted">📷 Photo / Video
+    <input type="file" id="postFile" accept="image/*,video/*">
+   </label>
+   <button class="primary red" onclick="publishPost()">Publish</button>
+  </div>
+  <p class="muted">Posting is still a local demonstration; posts are not saved to the database yet.</p>
  </div>
-</div>
 
-<div id="feed">
- <div class="panel post">
-  <div class="post-head">
-   <div class="avatar">CL</div>
-   <div>
-    <strong>Connect Liberia</strong><br>
-    <span class="muted">Welcome to our global community</span>
+ <div id="feed">
+  <div class="panel post">
+   <div class="post-head">
+    <div class="avatar">CL</div>
+    <div>
+     <strong>Connect Liberia</strong><br>
+     <span class="muted">Welcome to our global community</span>
+    </div>
+    <span class="badge">Official</span>
    </div>
-   <span class="badge">Official</span>
-  </div>
-  <p>Welcome to Connect Liberia! Connect with friends, discover communities, share your stories and build meaningful relationships around the world. 🇱🇷</p>
-  <div class="post-photo">CONNECT LIBERIA</div>
-  <div class="post-actions">
-   <button onclick="likePost(this)">👍 Like</button>
-   <button onclick="commentPost()">💬 Comment</button>
-   <button onclick="sharePost()">↗ Share</button>
+   <p>Welcome to Connect Liberia! Connect with friends, discover communities, share your stories and build meaningful relationships around the world. 🇱🇷</p>
+   <div class="post-photo">CONNECT LIBERIA</div>
+   <div class="post-actions">
+    <button onclick="likePost(this)">👍 Like</button>
+    <button onclick="commentPost()">💬 Comment</button>
+    <button onclick="sharePost()">↗ Share</button>
+   </div>
   </div>
  </div>
-</div>
-
 </main>
 
 <aside class="right">
@@ -286,100 +247,190 @@ footer{
   <p class="muted">Connecting people, empowering communities and bringing the world closer.</p>
  </div>
 </aside>
-
 </div>
 
-<footer>
- Connect Liberia © 2026 · Connecting people worldwide
-</footer>
+<footer>Connect Liberia © 2026 · Connecting people worldwide</footer>
 
 <script>
 const SUPABASE_URL = 'https://hojvmimwroulakwyhfin.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_klAQtZshYH6D5eSuPgtcNA_TAHSWrxR';
+const REDIRECT_URL = 'https://myinternetproject2026-ux.github.io/Connect-Liberia/';
 
-const supabase = window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_PUBLISHABLE_KEY
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
 );
 
-function coming(feature){
- alert(feature+' will be developed in the next stage.');
+let authMode = 'signup';
+
+const authForm = document.getElementById('authForm');
+const authTitle = document.getElementById('authTitle');
+const authIntro = document.getElementById('authIntro');
+const authSubmit = document.getElementById('authSubmit');
+const showLogin = document.getElementById('showLogin');
+const authMessage = document.getElementById('authMessage');
+const authPassword = document.getElementById('authPassword');
+const accountStatus = document.getElementById('accountStatus');
+const signOutButton = document.getElementById('signOutButton');
+
+function showAuthMessage(message, type) {
+  authMessage.textContent = message;
+  authMessage.className = 'auth-message ' + (type || '');
 }
 
-function home(){
- window.scrollTo({top:0,behavior:'smooth'});
+function setAuthMode(mode) {
+  authMode = mode;
+  const isSignup = mode === 'signup';
+  authTitle.textContent = isSignup ? 'Create your Connect Liberia account 🇱🇷' : 'Welcome back 🇱🇷';
+  authIntro.textContent = isSignup
+    ? 'Register with your email address and a password.'
+    : 'Log in with the email address and password you registered with.';
+  authSubmit.textContent = isSignup ? 'Create account' : 'Log in';
+  showLogin.textContent = isSignup ? 'I already have an account' : 'Create a new account';
+  authPassword.autocomplete = isSignup ? 'new-password' : 'current-password';
+  showAuthMessage('', '');
 }
 
-function likePost(button){
- if(button.dataset.liked){
-  button.textContent='👍 Like';
-  delete button.dataset.liked;
- }else{
-  button.textContent='👍 Liked';
-  button.dataset.liked='true';
- }
-}
+showLogin.addEventListener('click', function () {
+  setAuthMode(authMode === 'signup' ? 'login' : 'signup');
+});
 
-function commentPost(){
- alert('Comments will be connected in the next stage.');
-}
+authForm.addEventListener('submit', async function (event) {
+  event.preventDefault();
+  const email = document.getElementById('authEmail').value.trim();
+  const password = authPassword.value;
 
-function sharePost(){
- if(navigator.share){
-  navigator.share({title:'Connect Liberia',text:'Join Connect Liberia!'});
- }else{
-  alert('Sharing will be enabled in the next stage.');
- }
-}
+  authSubmit.disabled = true;
+  showLogin.disabled = true;
+  authSubmit.textContent = authMode === 'signup' ? 'Creating account...' : 'Logging in...';
+  showAuthMessage('Please wait...', '');
 
-function publishPost(){
- const text=document.getElementById('postText').value.trim();
- const file=document.getElementById('postFile').files[0];
+  try {
+    if (authMode === 'signup') {
+      const { data, error } = await supabaseClient.auth.signUp({
+        email: email,
+        password: password,
+        options: { emailRedirectTo: REDIRECT_URL }
+      });
+      if (error) throw error;
 
- if(!text&&!file){
-  alert('Write something or select a photo/video.');
-  return;
- }
-
- const card=document.createElement('div');
- card.className='panel post';
-
- const head=document.createElement('div');
- head.className='post-head';
- head.innerHTML='<div class="avatar">ME</div><strong>My post</strong>';
-
- const content=document.createElement('p');
- content.textContent=text;
-
- card.append(head,content);
-
- if(file){
-  const url=URL.createObjectURL(file);
-  if(file.type.startsWith('image/')){
-   const img=document.createElement('img');
-   img.src=url;
-   img.style='width:100%;border-radius:12px';
-   card.appendChild(img);
-  }else if(file.type.startsWith('video/')){
-   const video=document.createElement('video');
-   video.src=url;
-   video.controls=true;
-   video.style='width:100%;border-radius:12px';
-   card.appendChild(video);
+      if (data.session) {
+        showAuthMessage('Your account has been created and you are logged in.', 'success');
+      } else {
+        showAuthMessage('Registration received. Check your email and click the confirmation link to activate your account.', 'success');
+        authForm.reset();
+      }
+    } else {
+      const { error } = await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: password
+      });
+      if (error) throw error;
+      showAuthMessage('You are now logged in.', 'success');
+    }
+  } catch (error) {
+    showAuthMessage(error.message || 'Something went wrong. Please try again.', 'error');
+  } finally {
+    authSubmit.disabled = false;
+    showLogin.disabled = false;
+    authSubmit.textContent = authMode === 'signup' ? 'Create account' : 'Log in';
   }
- }
+});
 
- const actions=document.createElement('div');
- actions.className='post-actions';
- actions.innerHTML='<button>👍 Like</button><button>💬 Comment</button><button>↗ Share</button>';
+async function updateAccountDisplay() {
+  const { data: { user } } = await supabaseClient.auth.getUser();
+  if (user) {
+    accountStatus.textContent = user.email || 'Logged in';
+    signOutButton.style.display = 'inline-block';
+  } else {
+    accountStatus.textContent = 'Not logged in';
+    signOutButton.style.display = 'none';
+  }
+}
 
- card.appendChild(actions);
- document.getElementById('feed').prepend(card);
+signOutButton.addEventListener('click', async function () {
+  signOutButton.disabled = true;
+  const { error } = await supabaseClient.auth.signOut();
+  signOutButton.disabled = false;
+  if (error) {
+    showAuthMessage(error.message, 'error');
+  } else {
+    showAuthMessage('You have signed out.', 'success');
+  }
+});
 
- document.getElementById('postText').value='';
- document.getElementById('postFile').value='';
+supabaseClient.auth.onAuthStateChange(function (_event, _session) {
+  updateAccountDisplay();
+});
+
+updateAccountDisplay();
+
+function coming(feature) {
+  alert(feature + ' will be developed in the next stage.');
+}
+function home() {
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function likePost(button) {
+  if (button.dataset.liked) {
+    button.textContent = '👍 Like';
+    delete button.dataset.liked;
+  } else {
+    button.textContent = '👍 Liked';
+    button.dataset.liked = 'true';
+  }
+}
+function commentPost() {
+  alert('Comments will be connected in the next stage.');
+}
+function sharePost() {
+  if (navigator.share) {
+    navigator.share({title:'Connect Liberia',text:'Join Connect Liberia!'}).catch(function(){});
+  } else {
+    alert('Sharing will be enabled in the next stage.');
+  }
+}
+function publishPost() {
+  const text = document.getElementById('postText').value.trim();
+  const file = document.getElementById('postFile').files[0];
+  if (!text && !file) {
+    alert('Write something or select a photo/video.');
+    return;
+  }
+
+  const card = document.createElement('div');
+  card.className = 'panel post';
+  const head = document.createElement('div');
+  head.className = 'post-head';
+  head.innerHTML = '<div class="avatar">ME</div><strong>My post</strong>';
+  const content = document.createElement('p');
+  content.textContent = text;
+  card.append(head, content);
+
+  if (file) {
+    const url = URL.createObjectURL(file);
+    if (file.type.startsWith('image/')) {
+      const img = document.createElement('img');
+      img.src = url;
+      img.style = 'width:100%;border-radius:12px';
+      card.appendChild(img);
+    } else if (file.type.startsWith('video/')) {
+      const video = document.createElement('video');
+      video.src = url;
+      video.controls = true;
+      video.style = 'width:100%;border-radius:12px';
+      card.appendChild(video);
+    }
+  }
+
+  const actions = document.createElement('div');
+  actions.className = 'post-actions';
+  actions.innerHTML = '<button>👍 Like</button><button>💬 Comment</button><button>↗ Share</button>';
+  card.appendChild(actions);
+  document.getElementById('feed').prepend(card);
+  document.getElementById('postText').value = '';
+  document.getElementById('postFile').value = '';
 }
 </script>
-
 </body>
 </html>
