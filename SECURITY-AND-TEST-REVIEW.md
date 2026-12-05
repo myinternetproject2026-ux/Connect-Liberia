@@ -88,3 +88,15 @@ The development branch now includes a Progressive Web App (PWA) foundation:
 This is the first installable-phone-app milestone, not a signed Android APK or Play Store release. The next Android milestone is to package the existing HTML/JavaScript app with a maintained Android WebView wrapper (Capacitor or equivalent), set the app ID/name/icons, configure Android permissions and deep links, build and test a signed APK/AAB, and verify authentication, file uploads, camera/gallery selection, messaging and navigation on real Android devices. Keep the same Supabase project and user accounts. Do not add service-role keys to the client app.
 
 Validation status: repository files were fetched again after commit and the PWA links, install-prompt hooks, red/white/blue theme tokens, navigation-only offline handler, and exclusion of Supabase domains from the service worker were confirmed by source inspection. Browser installation and offline behavior have not yet been tested on a physical Android device.
+
+
+## Android wrapper and community safety update (2026-12-05)
+
+- Added Capacitor configuration with Android application ID `com.connectliberia.app` and display name `Connect Liberia`.
+- Added a build preparation script that copies the shared website entry point, PWA manifest, static app-shell service worker and icon into the Capacitor web directory.
+- Added a GitHub Actions workflow that generates the Android project, syncs the shared website code, builds a debug APK and uploads it as a short-lived workflow artifact.
+- The Android project generation and website sync steps have succeeded. A debug APK artifact was produced for the earlier source snapshot; each subsequent website change triggers another build.
+- Added a Saved Posts page using the existing `saved_posts` table.
+- Added a Report action on feed posts using the existing `reports` table. This is only a submission interface: the supplied database audit did not show an administrator SELECT policy for reports, so a secure review queue is still required before moderation can be considered complete.
+
+The debug APK is a test artifact, not a signed Play Store release. Do not publish until Android authentication redirects, photo/video selection, uploads, notifications, privacy behavior, navigation and device compatibility have been tested on real devices. The live Supabase schema and RLS policies remain unchanged by this repository work.
