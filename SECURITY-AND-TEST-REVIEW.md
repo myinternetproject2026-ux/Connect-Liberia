@@ -126,3 +126,23 @@ The debug APK is a test artifact, not a signed Play Store release. Do not publis
 - This audit is intended to resolve schema and policy uncertainties before writing a production migration. It performs SELECT-only inspection and does not change the database.
 - The existing identity-verification SQL remains a proposal only. Its assumed column names and the existing admin helper must be confirmed against the live database output before it can safely be applied. No identity upload form has been enabled in the website.
 - The next database work is to design and test a migration for identity review, notification creation, report moderation, admin authorization, group membership and media storage. Do not apply a migration to production until it has been reviewed against the actual audit output and tested with ordinary-user and administrator accounts.
+
+
+## Consolidated live-audit findings and migration proposal (2026-12-05)
+
+The user supplied the successful output from `database-audit-one-result.sql`. Confirmed details:
+
+- `public.is_connect_liberia_admin()` is owned by `postgres`, is `SECURITY DEFINER`, and sets `search_path=public`. Its body checks `public.admin_users` for `auth.uid()`.
+- The existing `admin_users` SELECT policy directly queries `admin_users` from its own policy, so it should be replaced with the helper-based admin check plus an own-record check.
+- The notification INSERT policy for authenticated users has `WITH CHECK (true)`; the consolidated proposal removes it so notification creation can be performed only by trusted server-side code.
+- The broad authenticated media INSERT policy exists alongside the narrower UUID-folder policy. The proposal verifies the narrower policy exists before removing the broad one.
+- The group membership INSERT policy checks only `auth.uid() = user_id`; the proposal restricts self-join to public groups.
+- Reports currently show reporter-only INSERT and SELECT policies; the proposal adds admin SELECT through the helper.
+- `identity_verifications` contains `id`, `user_id`, `document_type`, `document_country`, `verification_status`, `provider_reference`, `submitted_at`, and `reviewed_at`; it does not yet contain `document_path`.
+- Accepted document type constraints already include passport, national ID, driver's licence, and other government ID.
+- No identity-document bucket currently exists. The business proof bucket is private; avatars and social media buckets are public.
+- No non-internal triggers appeared for the inspected tables in the audit output.
+
+A consolidated migration proposal, `security-hardening-migration-proposal.sql`, has been added. It is **not executed**. It covers notification INSERT restriction, public-only group self-join, removal of broad media upload policy (guarded by a check), non-recursive admin_users SELECT policy, admin report visibility, and private identity-document storage/review controls.
+
+Important rollout boundary: this is a production migration proposal, not a claim that the live database is fixed. Test it on a staging copy with ordinary and administrator accounts, verify the notification sender is server-side, and take a backup before any production application. Keep identity upload UI disabled until the private bucket and review flow are tested. No live Supabase changes were made during this work.
