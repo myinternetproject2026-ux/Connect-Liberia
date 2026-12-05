@@ -158,6 +158,32 @@ async function showPage(page){
  else {const notes={events:'Events are not in the current database schema. This section needs an events table.',jobs:'Job listings are not in the current database schema. This section needs a jobs table.'};$('otherDescription').textContent=notes[page]||'This feature is being prepared.'}
  window.scrollTo({top:0,behavior:'smooth'});return false;
 }
+
+async function renderMarketplace(){
+ const root=$('featureGrid');
+ root.innerHTML='<div class="feature" style="grid-column:1/-1">Loading Marketplace…</div>';
+ const q=await supabaseClient.from('marketplace_listings').select('*').eq('status','active').order('created_at',{ascending:false}).limit(100);
+ if(q.error){root.innerHTML='<div class="feature" style="grid-column:1/-1"><h3>Marketplace could not load</h3><p>'+esc(q.error.message)+'</p><p>Please check the Marketplace table permissions in Supabase.</p></div>';return}
+ const listings=q.data||[];
+ const categories=[...new Set(listings.map(x=>x.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ root.innerHTML='<div class="feature" style="grid-column:1/-1"><h3>Discover products and businesses across Liberia</h3><p class="muted">Browse local sellers, services and business listings. Listings are free during testing; payments are arranged directly with the seller.</p><div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-top:14px"><input id="marketSearch" class="input" placeholder="Search products, businesses or location"><select id="marketCategory" class="input"><option value="">All categories</option>'+categories.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('')+'</select></div></div><div id="marketResults" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;grid-column:1/-1"></div>';
+ const results=$('marketResults'),search=$('marketSearch'),category=$('marketCategory');
+ function draw(){
+  const term=search.value.trim().toLowerCase(),cat=category.value;
+  const rows=listings.filter(x=>(!cat||x.category===cat)&&(!term||[x.title,x.description,x.category,x.location,x.contact_phone,x.contact_email].some(v=>String(v||'').toLowerCase().includes(term))));
+  if(!rows.length){results.innerHTML='<div class="feature" style="grid-column:1/-1"><h3>No listings found</h3><p class="muted">'+(listings.length?'Try another search or category.':'There are no active Marketplace listings yet. Be the first to add a listing when listing creation is enabled.')+'</p></div>';return}
+  results.innerHTML=rows.map(x=>{
+   const isBusiness=String(x.listing_type||'').toLowerCase().includes('business');
+   const image=x.image_url?'<img src="'+esc(x.image_url)+'" alt="'+esc(x.title)+'" style="width:100%;height:180px;object-fit:cover;border-radius:10px" loading="lazy">':'<div style="height:130px;border-radius:10px;background:var(--soft,#f1f3f5);display:grid;place-items:center;font-size:42px">'+(isBusiness?'🏢':'🛍️')+'</div>';
+   const price=(!isBusiness&&x.price!==null&&x.price!==undefined)?'<p><b>'+esc(x.currency||'LRD')+' '+esc(Number(x.price).toLocaleString())+'</b></p>':'';
+   const phone=x.contact_phone?'<a href="tel:'+esc(x.contact_phone)+'">Call: '+esc(x.contact_phone)+'</a>':'';
+   const email=x.contact_email?'<a href="mailto:'+esc(x.contact_email)+'">Email: '+esc(x.contact_email)+'</a>':'';
+   const website=x.website_url?'<a href="'+esc(x.website_url)+'" target="_blank" rel="noopener noreferrer">Website</a>':'';
+   return '<article class="feature" style="min-width:0">'+image+'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><span class="tag">'+esc(x.category||'General')+'</span><span class="tag">'+(isBusiness?'Business':'For sale')+'</span></div><h3>'+esc(x.title||'Untitled listing')+'</h3><p>'+esc(x.description||'')+'</p><p class="muted">'+esc(x.location||'Location not provided')+'</p>'+price+'<div style="display:flex;gap:10px;flex-wrap:wrap;font-size:14px">'+[phone,email,website].filter(Boolean).join(' · ')+'</div></article>';
+  }).join('');
+ }
+ search.addEventListener('input',draw);category.addEventListener('change',draw);draw();
+}
 async function renderProfile(){
  const root=$('featureGrid');
  const q=await supabaseClient.from('profiles').select('*').eq('id',currentUser.id).maybeSingle();
