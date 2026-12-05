@@ -118,3 +118,11 @@ The debug APK is a test artifact, not a signed Play Store release. Do not publis
 - Registration source review confirms email/password sign-up with email confirmation redirect and no phone OTP flow in the client page.
 - Identity verification remains an outstanding integration: the current page does not contain an identity-verification submission form. The proposed database setup is not applied, and the identity document upload flow must not be exposed until the schema, private storage bucket, owner/admin RLS policies, and admin review function are validated.
 - Marketplace and registration source inspection does not replace authenticated end-to-end tests. The required contact fields must also be confirmed against the live database constraints and actual listing submission using a dedicated test account.
+
+
+## Next security implementation preparation (2026-12-05)
+
+- Added `database-audit-security-details.sql`, a second read-only Supabase inspection script. It reports the live admin helper definition and security settings, relevant triggers, focused RLS policies, identity-verification columns/constraints/grants, and storage bucket settings.
+- This audit is intended to resolve schema and policy uncertainties before writing a production migration. It performs SELECT-only inspection and does not change the database.
+- The existing identity-verification SQL remains a proposal only. Its assumed column names and the existing admin helper must be confirmed against the live database output before it can safely be applied. No identity upload form has been enabled in the website.
+- The next database work is to design and test a migration for identity review, notification creation, report moderation, admin authorization, group membership and media storage. Do not apply a migration to production until it has been reviewed against the actual audit output and tested with ordinary-user and administrator accounts.
