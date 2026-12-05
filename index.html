@@ -1,99 +1,385 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#c8102e"><title>Connect Liberia</title>
-<link rel="manifest" href="manifest.webmanifest">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102c55">
+<title>Connect Liberia</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--red:#c8102e;--blue:#002868;--ink:#172033;--muted:#667085;--line:#e5e7eb;--bg:#f4f6fa}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:linear-gradient(100deg,var(--red) 0 33%,#fff 33% 66%,var(--blue) 66%);padding:5px 14px}
-.brand{background:#fff;max-width:1100px;margin:auto;padding:12px 16px;border-radius:12px;display:flex;align-items:center;justify-content:space-between}
-.brand strong{font-size:21px;color:var(--blue)}.brand small{color:var(--muted)}
-main{max-width:1100px;margin:20px auto;padding:0 14px}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 3px 14px #1720330a}
-h1,h2,h3{margin:0 0 12px}h1{font-size:25px}h2{font-size:20px}p{line-height:1.5}.muted{color:var(--muted);font-size:14px}
-input,select,textarea{width:100%;padding:12px;border:1px solid #cfd5df;border-radius:10px;margin:5px 0 12px;font:inherit;background:white}
-button{border:0;border-radius:10px;padding:11px 15px;background:var(--blue);color:white;font-weight:650;cursor:pointer;margin:4px 4px 4px 0}
-button.red{background:var(--red)}button.light{background:#eef2f8;color:var(--ink)}button:disabled{opacity:.5}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.nav button{background:#e9eef7;color:#1b2a45}.nav button.active{background:var(--blue);color:white}
-.hidden{display:none!important}.feedpost{border-top:1px solid var(--line);padding:14px 0}.cover{height:130px;background:linear-gradient(120deg,var(--blue),#fff,var(--red));border-radius:12px}.avatar{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#ddd;border:3px solid white;margin-top:-34px}
-.callbox{background:#101a30;color:white;border-radius:16px;padding:22px;text-align:center}.callbox button{background:#fff;color:#101a30}.callbox .end{background:#d92d20;color:#fff}
-.googlebtn{background:#fff;color:#202124;border:1px solid #dadce0;width:100%;margin:10px 0;font-weight:600}.messenger{display:grid;grid-template-columns:minmax(150px,30%) 1fr;min-height:360px;border:1px solid var(--line);border-radius:14px;overflow:hidden}.chatlist{background:#f7f8fb;padding:12px;border-right:1px solid var(--line)}.chatperson{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);margin:6px 0}.chatperson.selected{border-color:var(--blue);background:#edf2ff}.chatarea{padding:14px;display:flex;flex-direction:column;min-width:0}.chatmessages{min-height:180px;max-height:300px;overflow:auto;background:#f8fafc;border-radius:12px;padding:12px;margin:10px 0}.bubble{max-width:85%;padding:9px 12px;border-radius:14px;margin:7px 0;background:#e9edf5;overflow-wrap:anywhere}.bubble.mine{background:#dce8ff;margin-left:auto}.chatcomposer{display:flex;gap:8px;align-items:flex-end}.chatcomposer textarea{margin:0}.tag{display:inline-block;padding:4px 9px;background:#eef2ff;border-radius:20px;font-size:12px;margin:2px}.notice{background:#fff7e6;border:1px solid #f2d18b;padding:12px;border-radius:10px;font-size:13px}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
-@media(max-width:650px){.messenger{grid-template-columns:1fr}.chatlist{border-right:0;border-bottom:1px solid var(--line)}.grid{grid-template-columns:1fr}.brand{align-items:flex-start;gap:8px;flex-direction:column}}
-</style></head>
+:root {
+  --navy:#102c55;
+  --red:#d62839;
+  --bg:#f3f5f9;
+  --white:#fff;
+  --muted:#778196;
+  --line:#e6e9ef;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial, sans-serif;
+ background:var(--bg);
+ color:#172033;
+}
+header{
+ background:var(--white);
+ padding:13px 5%;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ border-bottom:1px solid var(--line);
+ position:sticky;
+ top:0;
+ z-index:10;
+}
+.logo{
+ font-size:23px;
+ font-weight:800;
+ color:var(--navy);
+}
+.logo span{color:var(--red)}
+.search{
+ padding:11px;
+ border:0;
+ background:var(--bg);
+ border-radius:25px;
+ width:30%;
+}
+.header-actions{display:flex;gap:10px}
+.header-actions button{
+ border:0;
+ padding:10px 14px;
+ border-radius:12px;
+ background:var(--bg);
+ color:var(--navy);
+}
+.layout{
+ max-width:1250px;
+ margin:25px auto;
+ padding:0 15px;
+ display:grid;
+ grid-template-columns:220px minmax(0,650px) 260px;
+ gap:20px;
+}
+.panel{
+ background:white;
+ padding:17px;
+ border-radius:15px;
+ margin-bottom:16px;
+ border:1px solid var(--line);
+}
+.menu-item{
+ display:block;
+ padding:13px 8px;
+ border-radius:9px;
+ color:var(--navy);
+ font-weight:600;
+ cursor:pointer;
+}
+.menu-item:hover{background:#edf1f8}
+h2{font-size:19px;margin:0 0 15px}
+.muted{color:var(--muted);font-size:13px}
+.stories{
+ display:flex;
+ gap:12px;
+ overflow-x:auto;
+ padding:5px 0;
+}
+.story{
+ min-width:100px;
+ height:145px;
+ border-radius:14px;
+ background:linear-gradient(145deg,#102c55,#d62839);
+ color:white;
+ display:flex;
+ align-items:end;
+ padding:10px;
+ font-size:13px;
+ font-weight:bold;
+}
+.story:nth-child(2){background:linear-gradient(145deg,#7b4397,#dc2430)}
+.story:nth-child(3){background:linear-gradient(145deg,#11998e,#38ef7d)}
+.story:nth-child(4){background:linear-gradient(145deg,#396afc,#2948ff)}
+.story:nth-child(5){background:linear-gradient(145deg,#f7971e,#ffd200)}
+input,textarea{
+ width:100%;
+ padding:12px;
+ border:1px solid var(--line);
+ border-radius:10px;
+ margin:6px 0;
+ font:inherit;
+}
+button{
+ cursor:pointer;
+}
+.primary{
+ background:var(--navy);
+ color:white;
+ border:0;
+ padding:11px 17px;
+ border-radius:9px;
+ font-weight:bold;
+}
+.red{background:var(--red)}
+.post{line-height:1.5}
+.post-head{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ margin-bottom:12px;
+}
+.avatar{
+ width:43px;
+ height:43px;
+ border-radius:50%;
+ background:#e5eaf3;
+ display:grid;
+ place-items:center;
+ font-weight:bold;
+ color:var(--navy);
+}
+.post-photo{
+ width:100%;
+ min-height:170px;
+ border-radius:12px;
+ background:linear-gradient(120deg,#102c55,#d62839);
+ margin-top:12px;
+ display:grid;
+ place-items:center;
+ color:white;
+ font-size:23px;
+ font-weight:bold;
+}
+.post-actions{
+ display:flex;
+ justify-content:space-around;
+ border-top:1px solid var(--line);
+ margin-top:13px;
+ padding-top:12px;
+}
+.post-actions button{
+ border:0;
+ background:none;
+ color:var(--navy);
+ font-weight:bold;
+}
+.badge{
+ background:#edf2fa;
+ color:var(--navy);
+ padding:5px 9px;
+ border-radius:20px;
+ font-size:11px;
+}
+footer{
+ text-align:center;
+ padding:25px;
+ color:var(--muted);
+}
+@media(max-width:900px){
+ .layout{grid-template-columns:190px 1fr}
+ .right{display:none}
+}
+@media(max-width:600px){
+ header{padding:12px}
+ .search{display:none}
+ .layout{display:block;margin:12px auto}
+ .left{display:none}
+ .logo{font-size:20px}
+ .header-actions button{padding:9px}
+}
+</style>
+</head>
 <body>
-<header><div class="brand"><div><strong>🇱🇷 Connect Liberia</strong><br><small>Connect people. Share stories. Stay close.</small></div><span class="tag">A global community</span></div></header>
+
+<header>
+ <div class="logo">🇱🇷 Connect<span>Liberia</span></div>
+ <input class="search" placeholder="Search people, groups and posts...">
+ <div class="header-actions">
+  <button onclick="alert('Messaging will be connected in the next stage.')">💬</button>
+  <button onclick="alert('Notifications will be connected in the next stage.')">🔔</button>
+  <button onclick="alert('Account settings coming soon.')">👤</button>
+ </div>
+</header>
+
+<div class="layout">
+
+<aside class="left">
+ <div class="panel">
+  <h2>Navigation</h2>
+  <div class="menu-item" onclick="home()">🏠 Home</div>
+  <div class="menu-item" onclick="coming('Friends')">👥 Friends</div>
+  <div class="menu-item" onclick="coming('Messages')">💬 Messages</div>
+  <div class="menu-item" onclick="coming('Watch')">🎬 Watch & Reels</div>
+  <div class="menu-item" onclick="coming('Groups')">🌍 Communities</div>
+  <div class="menu-item" onclick="coming('Marketplace')">🛍 Marketplace</div>
+  <div class="menu-item" onclick="coming('Business')">🏢 Businesses</div>
+  <div class="menu-item" onclick="coming('Jobs')">💼 Jobs</div>
+  <div class="menu-item" onclick="coming('Events')">📅 Events</div>
+  <div class="menu-item" onclick="coming('Settings')">⚙ Settings</div>
+ </div>
+</aside>
+
 <main>
-<section id="auth" class="panel">
-<h1>Welcome to Connect Liberia</h1><p class="muted">Create an account or sign in to join the community.</p>
-<div class="nav"><button class="active" onclick="authMode('register',this)">Create account</button><button onclick="authMode('login',this)">Sign in</button></div>
-<div id="register">
-<div class="grid"><div><label>Full name</label><input id="fullName" placeholder="Your full name"></div><div><label>Username</label><input id="username" placeholder="Choose a username"></div></div>
-<label>Email address</label><input id="email" type="email" placeholder="name@example.com">
-<label>Phone number (include country code)</label><input id="phone" type="tel" placeholder="+231 ...">
-<label>Country where you live</label><select id="country"><option value="">Choose your country</option><option>Liberia</option><option>Ghana</option><option>Nigeria</option><option>United States</option><option>United Kingdom</option><option>Canada</option><option>Other</option></select>
-<div id="idSection" class="hidden"><label>Identity document type</label><select id="idType"><option value="">Choose an accepted document</option><option>Passport</option><option>National / government ID card</option><option>Driver's licence</option><option>Other accepted government-issued ID</option></select><label>Identity document reference (demo only)</label><input id="idRef" placeholder="Do not enter a real ID number in this demo"><p class="muted">For users outside Liberia, identity verification is required in addition to phone verification.</p></div>
-<div class="notice" id="policy">Liberian users: phone-number verification only. No identity document is required by this prototype.</div>
-<label>Password</label><input id="password" type="password" placeholder="Create a password">
-<button class="red" onclick="register()">Create account</button><button class="googlebtn" onclick="googleSignIn()">G&nbsp; Continue with Google</button>
+
+<div class="panel">
+ <h2>Discover Stories</h2>
+ <div class="stories">
+  <div class="story">＋ Add story</div>
+  <div class="story">Liberia</div>
+  <div class="story">Community</div>
+  <div class="story">Friends</div>
+  <div class="story">Trending</div>
+ </div>
 </div>
-<div id="login" class="hidden"><label>Email or username</label><input id="loginName"><label>Password</label><input id="loginPass" type="password"><button onclick="signIn()">Sign in</button><button class="googlebtn" onclick="googleSignIn()">G&nbsp; Continue with Google</button></div>
-<p class="muted">Prototype notice: account and content data are stored only in this browser. Do not use a real password or upload real identity documents.</p>
-</section>
-<section id="app" class="hidden">
-<div class="nav" id="mainNav">
-<button class="active" onclick="showTab('feed',this)">Home</button><button onclick="showTab('profile',this)">My profile</button><button onclick="showTab('messages',this)">Messages</button><button onclick="showTab('calls',this)">Calls</button><button onclick="showTab('deleted',this)">Recently deleted</button><button onclick="logout()">Sign out</button>
+
+<div class="panel">
+ <h2>Share with the world</h2>
+ <textarea id="postText" rows="3"
+ placeholder="What's happening in your world?"></textarea>
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+  <label class="muted">📷 Photo / Video
+   <input type="file" id="postFile" accept="image/*,video/*">
+  </label>
+  <button class="primary red" onclick="publishPost()">Publish</button>
+ </div>
 </div>
-<section id="feed" class="tab panel"><h1>Community feed</h1><textarea id="postText" rows="3" placeholder="What would you like to share?"></textarea><label>Add a photo</label><input id="postPhoto" type="file" accept="image/*"><button class="red" onclick="addPost()">Publish post</button><div id="posts"></div></section>
-<section id="profile" class="tab panel hidden"><h1>My profile</h1><div class="cover" id="cover"></div><img id="avatar" class="avatar" alt="Profile photo"><h2 id="profileName"></h2><p id="profileUser" class="muted"></p><label>Update profile photo</label><input type="file" accept="image/*" onchange="setImage(event,'avatar')"><label>Update cover photo</label><input type="file" accept="image/*" onchange="setCover(event)"><label>About me</label><textarea id="about" placeholder="Tell people about yourself"></textarea><button onclick="saveAbout()">Save profile</button></section>
-<section id="messages" class="tab panel hidden"><h1>Messenger</h1><p class="muted">Private conversations, with photo and video attachment controls. Live delivery needs secure backend integration.</p>
-<div class="messenger"><aside class="chatlist"><h3>Chats</h3><input id="chatTo" placeholder="Search or enter username"><button onclick="openChat()">+ New message</button><div id="chatContacts"><button class="chatperson" onclick="chooseChat('Community Support')">Community Support</button><button class="chatperson" onclick="chooseChat('Welcome Team')">Welcome Team</button></div></aside>
-<div class="chatarea"><h3 id="chatTitle">Choose a conversation</h3><div id="chatLines" class="chatmessages"><p class="muted">Select a conversation or start a new message.</p></div>
-<div class="chatcomposer"><textarea id="chatText" rows="2" placeholder="Write a message..." style="flex:1"></textarea><button onclick="sendMessage()">Send</button></div><label>Attach photo or video</label><input id="chatMedia" type="file" accept="image/*,video/*"></div></div></section>
-<section id="calls" class="tab panel hidden"><h1>Voice & video calls</h1><p class="muted">Start a one-to-one call or create a group video room. Call controls below are demonstration controls; they do not connect to another person yet.</p><div class="grid"><div class="panel"><h2>One-to-one call</h2><label>Username to call</label><input id="callTo" placeholder="Enter username"><button onclick="startCall('voice')">Start voice call</button><button class="red" onclick="startCall('video')">Start video call</button></div><div class="panel"><h2>Group video call</h2><label>Group / room name</label><input id="roomName" placeholder="e.g. Family group"><button class="red" onclick="startGroup()">Create group video room</button><p class="muted">Invite links and multi-person live video will be enabled after backend integration.</p></div></div><div id="callStage" class="callbox hidden"><h2 id="callTitle">Call</h2><p id="callStatus">Connecting…</p><button onclick="toggleMute()">Mute / unmute</button><button onclick="toggleCamera()">Camera on / off</button><button class="end" onclick="endCall()">End call</button></div><h2>Call history</h2><div id="callHistory" class="muted">No calls yet.</div></section>
-<section id="deleted" class="tab panel hidden"><h1>Recently deleted</h1><div id="deletedPosts"></div></section>
-</section>
-<section class="panel"><h2>Admin preview</h2><p class="muted">Preview community posts in this browser prototype. This is not a secure administrator login.</p><button class="light" onclick="adminPreview()">Preview posts</button><div id="adminPosts"></div></section>
-</main><footer>Connect Liberia • Prototype edition</footer>
-<script>
-let currentUser=null, chatUser='', posts=[], deleted=[], muted=false, camera=true;
-function authMode(which,btn){document.getElementById('register').classList.toggle('hidden',which!=='register');document.getElementById('login').classList.toggle('hidden',which!=='login');document.querySelectorAll('#auth .nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active')}
-document.getElementById('country').addEventListener('change',e=>{let liberia=e.target.value==='Liberia';document.getElementById('idSection').classList.toggle('hidden',liberia||!e.target.value);document.getElementById('policy').textContent=liberia?'Liberian users: phone-number verification only. No identity document is required.':'Users outside Liberia: phone-number verification and an accepted government-issued identity document are required.'});
-function googleSignIn(){alert('Google sign-in is shown in this prototype, but is not connected yet. To make it work, Connect Liberia must be registered with Google OAuth and configured with secure backend credentials. Do not enter your Google password into this demo.')}
-function register(){let name=document.getElementById('fullName').value.trim(),user=document.getElementById('username').value.trim(),country=document.getElementById('country').value,phone=document.getElementById('phone').value.trim(),pass=document.getElementById('password').value;
-if(!name||!user||!country||!phone||!pass){alert('Please complete the required fields.');return}
-if(country!=='Liberia'&&(!document.getElementById('idType').value||!document.getElementById('idRef').value.trim())){alert('Users outside Liberia must select and provide an identity document for verification.');return}
-currentUser={name,user,country,phone};enterApp()}
-function signIn(){currentUser={name:document.getElementById('loginName').value||'Member',user:document.getElementById('loginName').value||'member',country:'',phone:''};enterApp()}
-function enterApp(){document.getElementById('auth').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('profileName').textContent=currentUser.name;document.getElementById('profileUser').textContent='@'+currentUser.user;renderPosts()}
-function logout(){currentUser=null;document.getElementById('app').classList.add('hidden');document.getElementById('auth').classList.remove('hidden')}
-function showTab(id,btn){document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('#mainNav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');if(id==='deleted')renderDeleted()}
-function readFile(file,cb){if(!file)return cb('');let r=new FileReader();r.onload=()=>cb(r.result);r.readAsDataURL(file)}
-function addPost(){let t=document.getElementById('postText').value.trim();let f=document.getElementById('postPhoto').files[0];if(!t&&!f){alert('Write something or choose a photo.');return}readFile(f,img=>{posts.unshift({id:Date.now(),text:t,img,owner:currentUser.name,reactions:{}});document.getElementById('postText').value='';document.getElementById('postPhoto').value='';renderPosts()})}
-function renderPosts(){let el=document.getElementById('posts');el.innerHTML='';posts.forEach(p=>{let d=document.createElement('div');d.className='feedpost';d.innerHTML='<b></b><p></p>';d.querySelector('b').textContent=p.owner;d.querySelector('p').textContent=p.text;if(p.img){let im=document.createElement('img');im.src=p.img;im.style='max-width:100%;border-radius:12px';d.appendChild(im)}let reactions=['Like','Love','Haha','Wow','Sad','Angry','Support','Excellent'];reactions.forEach(r=>{let b=document.createElement('button');b.className='light';b.textContent=r+' '+(p.reactions[r]||0);b.onclick=()=>{p.reactions[r]=(p.reactions[r]||0)+1;renderPosts()};d.appendChild(b)});let edit=document.createElement('button');edit.className='light';edit.textContent='Edit';edit.onclick=()=>{let v=prompt('Edit your post',p.text);if(v!==null){p.text=v;renderPosts()}};let del=document.createElement('button');del.className='light';del.textContent='Move to Recently Deleted';del.onclick=()=>{posts=posts.filter(x=>x.id!==p.id);deleted.unshift(p);renderPosts()};d.append(edit,del);el.appendChild(d)})}
-function renderDeleted(){let el=document.getElementById('deletedPosts');el.innerHTML='';deleted.forEach(p=>{let d=document.createElement('div');d.className='feedpost';let s=document.createElement('p');s.textContent=p.text;let r=document.createElement('button');r.textContent='Restore';r.onclick=()=>{deleted=deleted.filter(x=>x.id!==p.id);posts.unshift(p);renderDeleted();renderPosts()};let x=document.createElement('button');x.className='red';x.textContent='Permanently delete';x.onclick=()=>{if(confirm('Permanently delete this post?')){deleted=deleted.filter(y=>y.id!==p.id);renderDeleted()}};d.append(s,r,x);el.appendChild(d)})}
-function setImage(e,id){readFile(e.target.files[0],v=>{if(v)document.getElementById(id).src=v})}function setCover(e){readFile(e.target.files[0],v=>{if(v)document.getElementById('cover').style.backgroundImage='url('+v+')'})}function saveAbout(){alert('Profile saved in this browser prototype.')}
-function chooseChat(name){chatUser=name;document.getElementById('chatTo').value=name;document.getElementById('chatTitle').textContent=name;document.getElementById('chatLines').innerHTML='<p class="muted">This is the beginning of your conversation with '+name+'.</p>';document.querySelectorAll('.chatperson').forEach(b=>b.classList.toggle('selected',b.textContent===name))}
-function openChat(){let name=document.getElementById('chatTo').value.trim();if(!name){alert('Enter a username to start a conversation.');return}chooseChat(name)}
-function sendMessage(){if(!chatUser){alert('Choose a conversation first.');return}let t=document.getElementById('chatText').value.trim();let f=document.getElementById('chatMedia').files[0];if(!t&&!f)return;let line=document.createElement('div');line.className='bubble mine';line.textContent=t+(f?' [Attachment selected: '+f.name+']':'');document.getElementById('chatLines').appendChild(line);document.getElementById('chatText').value='';document.getElementById('chatMedia').value='';document.getElementById('chatLines').scrollTop=document.getElementById('chatLines').scrollHeight}
-function startCall(type){let to=document.getElementById('callTo').value.trim();if(!to){alert('Enter the username to call.');return}showCall((type==='voice'?'Voice call with ':'Video call with ')+to)}
-function startGroup(){let room=document.getElementById('roomName').value.trim();if(!room){alert('Enter a group or room name.');return}showCall('Group video room: '+room)}
-function showCall(title){document.getElementById('callStage').classList.remove('hidden');document.getElementById('callTitle').textContent=title;document.getElementById('callStatus').textContent='Demo call screen — live connection is not enabled yet.';document.getElementById('callHistory').textContent=title+' • just now'}
-function toggleMute(){muted=!muted;document.getElementById('callStatus').textContent='Microphone '+(muted?'muted':'on')+' • demo mode'}
-function toggleCamera(){camera=!camera;document.getElementById('callStatus').textContent='Camera '+(camera?'on':'off')+' • demo mode'}
-function endCall(){document.getElementById('callStage').classList.add('hidden');document.getElementById('callStatus').textContent='Call ended'}
-function adminPreview(){let el=document.getElementById('adminPosts');el.innerHTML='';posts.forEach(p=>{let d=document.createElement('p');d.textContent=p.owner+': '+p.text;el.appendChild(d)});if(!posts.length)el.textContent='No posts to preview.'}
-</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<div id="feed">
+ <div class="panel post">
+  <div class="post-head">
+   <div class="avatar">CL</div>
+   <div>
+    <strong>Connect Liberia</strong><br>
+    <span class="muted">Welcome to our global community</span>
+   </div>
+   <span class="badge">Official</span>
+  </div>
+  <p>Welcome to Connect Liberia! Connect with friends, discover communities, share your stories and build meaningful relationships around the world. 🇱🇷</p>
+  <div class="post-photo">CONNECT LIBERIA</div>
+  <div class="post-actions">
+   <button onclick="likePost(this)">👍 Like</button>
+   <button onclick="commentPost()">💬 Comment</button>
+   <button onclick="sharePost()">↗ Share</button>
+  </div>
+ </div>
+</div>
+
+</main>
+
+<aside class="right">
+ <div class="panel">
+  <h2>Trending</h2>
+  <p>🇱🇷 Liberia</p>
+  <p>🌍 African communities</p>
+  <p>🎬 Entertainment</p>
+  <p>⚽ Sports</p>
+  <p>💼 Business</p>
+ </div>
+ <div class="panel">
+  <h2>Community</h2>
+  <p class="muted">A place to connect, communicate and grow together.</p>
+  <span class="badge">Global community</span>
+ </div>
+ <div class="panel">
+  <h2>Our mission</h2>
+  <p class="muted">Connecting people, empowering communities and bringing the world closer.</p>
+ </div>
+</aside>
+
+</div>
+
+<footer>
+ Connect Liberia © 2026 · Connecting people worldwide
+</footer>
+
 <script>
 const SUPABASE_URL = 'https://hojvmimwroulakwyhfin.supabase.co';
-
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_klAQtZshYH6D5eSuPgtcNA_TAHSWrxR';
 
 const supabase = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_PUBLISHABLE_KEY
+ SUPABASE_URL,
+ SUPABASE_PUBLISHABLE_KEY
 );
+
+function coming(feature){
+ alert(feature+' will be developed in the next stage.');
+}
+
+function home(){
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function likePost(button){
+ if(button.dataset.liked){
+  button.textContent='👍 Like';
+  delete button.dataset.liked;
+ }else{
+  button.textContent='👍 Liked';
+  button.dataset.liked='true';
+ }
+}
+
+function commentPost(){
+ alert('Comments will be connected in the next stage.');
+}
+
+function sharePost(){
+ if(navigator.share){
+  navigator.share({title:'Connect Liberia',text:'Join Connect Liberia!'});
+ }else{
+  alert('Sharing will be enabled in the next stage.');
+ }
+}
+
+function publishPost(){
+ const text=document.getElementById('postText').value.trim();
+ const file=document.getElementById('postFile').files[0];
+
+ if(!text&&!file){
+  alert('Write something or select a photo/video.');
+  return;
+ }
+
+ const card=document.createElement('div');
+ card.className='panel post';
+
+ const head=document.createElement('div');
+ head.className='post-head';
+ head.innerHTML='<div class="avatar">ME</div><strong>My post</strong>';
+
+ const content=document.createElement('p');
+ content.textContent=text;
+
+ card.append(head,content);
+
+ if(file){
+  const url=URL.createObjectURL(file);
+  if(file.type.startsWith('image/')){
+   const img=document.createElement('img');
+   img.src=url;
+   img.style='width:100%;border-radius:12px';
+   card.appendChild(img);
+  }else if(file.type.startsWith('video/')){
+   const video=document.createElement('video');
+   video.src=url;
+   video.controls=true;
+   video.style='width:100%;border-radius:12px';
+   card.appendChild(video);
+  }
+ }
+
+ const actions=document.createElement('div');
+ actions.className='post-actions';
+ actions.innerHTML='<button>👍 Like</button><button>💬 Comment</button><button>↗ Share</button>';
+
+ card.appendChild(actions);
+ document.getElementById('feed').prepend(card);
+
+ document.getElementById('postText').value='';
+ document.getElementById('postFile').value='';
+}
 </script>
+
 </body>
 </html>
