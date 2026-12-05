@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0038a8">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./connect-liberia-icon.svg" type="image/svg+xml">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Connect Liberia — Your world, connected</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -57,6 +62,7 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
   <div class="top-actions">
    <button class="icon-btn" title="Messenger" aria-label="Messenger" onclick="showPage('messages')">✉</button>
    <button class="icon-btn" title="Notifications" onclick="showPage('notifications')">♧</button>
+   <button class="btn btn-light hidden" id="installAppButton" type="button">Install app</button>
    <button class="icon-btn" title="Toggle dark mode" onclick="toggleDark()">☾</button>
    <button class="user-pill" onclick="showPage('profile')"><span class="avatar" id="topAvatar">CL</span><span id="topName">Member</span></button>
    <button class="btn btn-light" id="signOutButton">Sign out</button>
@@ -308,6 +314,31 @@ async function renderProfile(){
 function renderContact(){const root=$('featureGrid');root.innerHTML='<div class="feature" style="grid-column:1/-1"><h3>Connect Liberia Support</h3><p>For account, posting, messaging or other website problems, contact our support team.</p><p><b>Email</b><br><a href="mailto:myinternetproject2026@gmail.com">myinternetproject2026@gmail.com</a></p><p><b>Phone</b><br><a href="tel:+231775553191">+231 (077) 555-3191</a></p><p class="muted">Describe the problem and include a screenshot if possible. Never send your password or verification codes.</p><p><a class="btn btn-primary" href="mailto:myinternetproject2026@gmail.com?subject=Connect%20Liberia%20Support">Email us</a> <a class="btn btn-light" href="tel:+231775553191">Call us</a></p></div>'}
 async function renderNotifications(){const root=$('featureGrid');const {data,error}=await supabaseClient.from('notifications').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(50);if(error){root.textContent=error.message;return}if(!data?.length){root.textContent='No notifications yet.';return}root.innerHTML='';const unread=data.filter(n=>!n.is_read).length;const summary=document.createElement('p');summary.className='muted';summary.textContent=unread?unread+' unread notification'+(unread===1?'':'s'):'You are all caught up.';root.append(summary);for(const n of data){const row=document.createElement('div');row.className='feature';const message=document.createElement('b');message.textContent=n.message||n.notification_type||'Notification';const time=document.createElement('small');time.style.display='block';time.style.color='var(--muted)';time.textContent=n.created_at?new Date(n.created_at).toLocaleString():'';const status=document.createElement('p');status.className='muted';status.textContent=n.is_read?'Read':'Unread';row.append(message,time,status);if(!n.is_read){const button=document.createElement('button');button.type='button';button.className='tiny-btn';button.textContent='Mark as read';button.onclick=async()=>{button.disabled=true;const saved=await supabaseClient.from('notifications').update({is_read:true}).eq('id',n.id).eq('user_id',currentUser.id);if(saved.error){button.disabled=false;return toast('Could not update notification: '+saved.error.message)}status.textContent='Read';button.remove();n.is_read=true;const left=data.filter(item=>!item.is_read).length;summary.textContent=left?left+' unread notification'+(left===1?'':'s'):'You are all caught up.'};row.append(button)}root.append(row)}}
 
+// Register the installable web app shell. Private Supabase data is never cached.
+if('serviceWorker' in navigator && location.protocol==='https:'){
+ navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('App shell registration unavailable:',err));
+}
+let pendingInstallPrompt=null;
+const installButton=$('installAppButton');
+window.addEventListener('beforeinstallprompt',event=>{
+ event.preventDefault();
+ pendingInstallPrompt=event;
+ if(installButton)installButton.classList.remove('hidden');
+});
+if(installButton){
+ installButton.addEventListener('click',async()=>{
+  if(!pendingInstallPrompt)return;
+  pendingInstallPrompt.prompt();
+  await pendingInstallPrompt.userChoice;
+  pendingInstallPrompt=null;
+  installButton.classList.add('hidden');
+ });
+}
+window.addEventListener('appinstalled',()=>{
+ pendingInstallPrompt=null;
+ if(installButton)installButton.classList.add('hidden');
+ toast('Connect Liberia has been installed on this device.');
+});
 updateAuth();
 </script>
 </body>
