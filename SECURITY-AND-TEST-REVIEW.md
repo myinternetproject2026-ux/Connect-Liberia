@@ -100,3 +100,13 @@ Validation status: repository files were fetched again after commit and the PWA 
 - Added a Report action on feed posts using the existing `reports` table. This is only a submission interface: the supplied database audit did not show an administrator SELECT policy for reports, so a secure review queue is still required before moderation can be considered complete.
 
 The debug APK is a test artifact, not a signed Play Store release. Do not publish until Android authentication redirects, photo/video selection, uploads, notifications, privacy behavior, navigation and device compatibility have been tested on real devices. The live Supabase schema and RLS policies remain unchanged by this repository work.
+
+
+## Latest automated Android build and validation (2026-12-05)
+
+- Workflow run `47563983296` completed with conclusion `success`.
+- The workflow's inline JavaScript and app-asset validation step passed.
+- Web bundle preparation, Android project generation, website synchronization, debug APK assembly, and artifact upload all passed.
+- Artifact: `connect-liberia-debug-apk`, artifact ID `15951600040`, ZIP size 3,725,363 bytes; it contains `app-debug.apk` (4,083,479 bytes). The GitHub artifact expires 2026-12-19.
+- This confirms source syntax and packaging only. It does not establish successful sign-in, email confirmation, real-device camera/gallery access, uploads, push notifications, database authorization, or production readiness.
+- The APK remains a debug build. A release signing key, signed release APK/AAB, Play Console configuration, and real-device acceptance testing are still outstanding.
