@@ -1,0 +1,105 @@
+# Connect Liberia — Requested feature implementation plan
+
+Working branch: `modernization-work-2026-12-05`
+
+This document separates interface work that can be safely delivered in the existing static HTML/JavaScript app from features that require database, authentication-provider, native Android, or real-time media infrastructure. No live Supabase schema or policy was changed by this plan.
+
+## Delivered in the website source
+
+- Added a password recovery form that appears after Supabase emits the `PASSWORD_RECOVERY` event. It validates matching passwords and calls `auth.updateUser({ password })`.
+- Kept the recovery screen visible while the recovery session is active.
+- Added a profile Account action to request an email change using `auth.updateUser({ email })`. Supabase must send and verify the new email before the account email changes.
+- Added a Help Assistant page with guided answers for account recovery, profile editing, uploads, marketplace, groups, safety, and app installation. This is a local FAQ assistant, **not a generative AI service**; it does not send profile or message data to an AI provider.
+
+## Required Supabase Auth configuration and tests
+
+Before relying on recovery/email change:
+1. Add the exact production website URL and any approved app deep-link URL to Supabase Auth redirect URL allow-list.
+2. Confirm email confirmations and password recovery email templates are enabled and point to the correct redirect.
+3. Confirm the SMTP/email delivery configuration and rate limits.
+4. Test password reset with a dedicated ordinary test account, including expired and reused links.
+5. Test email change, confirmation of the new address, and rejection of an already-used address.
+6. Test both website and Android app redirects. Do not claim completion based only on JavaScript syntax.
+
+## Business pages and institution showcase
+
+A business/community page must not be created merely because the browser says a document is approved. Authorization must be enforced in PostgreSQL.
+
+Recommended design:
+- Create a dedicated `business_pages` table linked to the owner's authenticated user and the verified marketplace business listing.
+- Store page type: `business`, `media`, `institution`, or `individual_creator`.
+- Store approval state: `pending`, `approved`, `rejected`, or `suspended`.
+- Store a private document object path, not a public URL.
+- Require an approved business-verification record before creating a business page.
+- Allow an administrator to grant a documented local-business exemption. Exemption must be an explicit administrator action with reason, reviewer ID and timestamp; it must not be a user-selected checkbox or an automatic bypass.
+- Media organizations and other institutions must submit proof of authority/registration and be approved by an administrator before receiving live-stream privileges.
+- Add a page-members table with owner/editor/moderator roles and strict RLS.
+- Add a database trigger or secure RPC that checks approved verification and prevents ordinary users from setting their own page to approved.
+- Add admin review, audit history, suspension and appeal handling.
+
+The existing `groups` table is for community groups and does not currently have the business-page approval fields or page membership model needed for this workflow. Do not overload it without a migration.
+
+## Liberia location data
+
+The profile currently has a 15-county selector. The phrase “72 districts” needs clarification: published references distinguish 73 electoral districts from 136 administrative districts; a census-based dataset also reports an updated enumerated administrative count. Do not silently substitute one type for another. Add a district selector only after selecting the intended classification and validating a complete county-to-district dataset. Add a new `district` column to `profile_details` through a reviewed migration before saving it.
+
+## Help assistant and AI
+
+The current help page is a no-cost local FAQ guide. A true generative AI assistant requires:
+- A server-side Edge Function or trusted backend endpoint.
+- A provider key stored only as a server secret, never in browser or Android JavaScript.
+- Rate limits, abuse controls, prompt-injection defenses and a clear privacy notice.
+- Minimal context: do not send private messages, identity documents, passwords, or private profile fields.
+- A budget/usage limit and explicit approval before enabling a paid provider.
+
+The FAQ remains useful if AI is unavailable.
+
+## Optional biometric account protection
+
+Fingerprint should **not** be compulsory. Do not collect, upload, or store fingerprint images/templates in Connect Liberia.
+
+Recommended implementation:
+- Website: optional WebAuthn/passkey sign-in when supported by the browser/device.
+- Android: optional device biometric prompt through Android's secure biometric APIs, with device PIN/password fallback.
+- Keep password/email recovery available if biometrics are unavailable or the user changes devices.
+- Store only a credential identifier/public key and user consent/status on the server; the device/OS retains biometric data.
+- Explain that the feature may use fingerprint, face, or device screen lock depending on the device. Never promise fingerprint support on every phone.
+
+## Audio/video uploads
+
+Current post uploads support image/video only. The existing media bucket allow-list does not include audio types. Before enabling audio:
+- Review bucket MIME allow-list, size limits and storage policies.
+- Add a media type and metadata design for audio duration, file size, MIME type and processing status.
+- Enforce owner-folder paths, quotas, content-type checks and moderation/scanning.
+- Use signed URLs/private storage where content is not public.
+- Add playback UI and accessibility captions/transcripts where practical.
+- Do not make the bucket public or broaden upload policies to make uploads “work”.
+
+## One-to-one audio/video calls
+
+Calls require a real WebRTC implementation, not just buttons:
+- WebRTC offer/answer and ICE candidate signaling via an authenticated Realtime channel or dedicated signaling table.
+- Strict rules so only the two call participants can read/write signaling.
+- Camera/microphone permission handling, call state, ringing, accept/decline, hang-up and reconnect behavior.
+- STUN plus TURN relay configuration for networks where direct peer connections fail. TURN capacity/traffic may incur costs.
+- Abuse reporting, blocking, call invitation limits and consent controls.
+- Test across Android devices, mobile carriers and Wi-Fi networks.
+
+## Live streaming
+
+Individual, business, media and institution live streams need a managed broadcast architecture:
+- Individual accounts can have basic live privileges subject to account standing and safety checks.
+- Business/media/institution channels require administrator approval and proof review.
+- Stream creation, audience permissions, chat moderation, reporting, block/mute, recording/retention settings and takedown controls.
+- A media server/SFU or streaming provider for ingest and fan-out; a normal Supabase database is not a video broadcast server.
+- Capacity, bandwidth, storage, moderation and provider costs must be evaluated before enabling public live streams.
+
+No paid streaming provider or AI provider should be connected without the user's explicit approval.
+
+## Release gates
+
+- Do not merge to `main` until Supabase migrations are reviewed and tested with ordinary and administrator accounts.
+- Keep identity/business proof documents private.
+- Keep notification and admin permissions server-enforced.
+- Build a new debug APK after each meaningful UI change and test on real Android hardware.
+- A successful APK build does not prove calls, uploads, biometric prompts, live streams or account recovery work end to end.
