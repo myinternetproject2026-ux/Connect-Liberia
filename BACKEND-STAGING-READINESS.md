@@ -78,3 +78,12 @@ The proposal references `business_verifications.listing_id`, `owner_id`, and `st
 ## Current limitation
 
 A successful JavaScript check or Android APK build proves packaging and syntax only. It does not prove Supabase permissions, account flows, media access, calls, live streaming, or production readiness. Audio/video calls and live streaming still require secure signaling, TURN/media relay and moderation infrastructure; no paid provider has been connected or approved.
+
+## Latest Android packaging check — 6 December 2026
+
+- Development branch commit tested: `bcab082085f91d1087d01cbae7fecf85adebb4f1`.
+- GitHub Actions run: [47686971849](https://github.com/myinternetproject2026-ux/Connect-Liberia/actions/runs/47686971849).
+- Result: passed. Inline JavaScript syntax, app asset/manifest checks, Capacitor project generation, web asset sync, debug APK build, and artifact upload all completed successfully.
+- Debug APK artifact ID: `16003865203` (`connect-liberia-debug-apk`); artifact expires 20 December 2026.
+- This is a packaging check only. It is not evidence that live Supabase authorization, identity verification, media access, calls, or streaming have passed end-to-end tests.
+- Dependency installation reported one high-severity npm audit finding. It has not been blindly auto-fixed; inspect the exact advisory and dependency path, then choose a compatible targeted update before release.
