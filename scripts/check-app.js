@@ -5,8 +5,8 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const htmlPath = path.join(root, 'index.html');
 const html = fs.readFileSync(htmlPath, 'utf8');
-const inlineScripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script\\s*>/gi)]
-  .filter((match) => !/\\bsrc\\s*=/.test(match[1]))
+const inlineScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)]
+  .filter((match) => !/\bsrc\s*=/.test(match[1]))
   .map((match) => match[2])
   .filter((source) => source.trim());
 
@@ -63,9 +63,9 @@ assert(!html.includes('shareDemo('), 'Remove the demo-only share control before 
 assert(!html.includes('Friend connections will be connected'), 'A fake Add Friend control remains.');
 assert(!html.includes('Comments will be connected in the next stage'), 'A fake comment control remains.');
 
-const countyMap = html.match(/const countyFlagFiles=\\{([^}]+)\\}/);
+const countyMap = html.match(/const countyFlagFiles=\{([^}]+)\}/);
 assert(countyMap, 'County flag mapping is missing.');
-const countyCount = (countyMap[1].match(/'[^']+'\\s*:/g) || []).length;
+const countyCount = (countyMap[1].match(/'[^']+'\s*:/g) || []).length;
 assert(countyCount === 15, 'Expected 15 Liberian county flag entries; found ' + countyCount + '.');
 
 console.log(
