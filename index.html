@@ -355,8 +355,35 @@ async function openConversation(person){
  $('privateMessageForm').onsubmit=async e=>{e.preventDefault();const content=$('privateMessageText').value.trim();if(!content)return;const x=await supabaseClient.from('messages').insert({sender_id:currentUser.id,receiver_id:person.id,content,media_type:'text'});if(x.error)return toast(x.error.message);$('privateMessageText').value='';await load()};
 }
 async function renderWatch(){
- const root=$('featureGrid');root.innerHTML='<div class="feature" style="grid-column:1/-1"><h3>Watch & Reels</h3><p class="muted">Short videos and shared community moments.</p></div><div id="watchFeed" style="grid-column:1/-1;display:grid;gap:12px">Loading videos…</div>';const q=await supabaseClient.from('posts').select('*').eq('media_type','video').order('created_at',{ascending:false}).limit(50);const box=$('watchFeed');if(q.error){box.textContent=q.error.message;return}if(!q.data?.length){box.textContent='No videos yet. Share a video from Home and it will appear here.';return}const ids=[...new Set(q.data.map(x=>x.user_id))];const p=await supabaseClient.from('profiles').select('id,full_name,username,avatar_url').in('id',ids);const map=new Map((p.data||[]).map(x=>[x.id,x]));box.innerHTML='';for(const v of q.data){const profile=map.get(v.user_id)||{};const card=document.createElement('article');card.className='card';card.innerHTML='<b>'+esc(profile.full_name||profile.username||'Member')+'</b><p>'+esc(v.content||'')+'</p><video controls playsinline preload="metadata" style="width:100%;max-height:520px;border-radius:12px;background:#111" src="'+esc(v.media_url||'')+'"></video><small class="muted">'+new Date(v.created_at).toLocaleString()+'</small>';box.append(card)}
+ const root=$('featureGrid');
+ root.innerHTML='<div class="feature" style="grid-column:1/-1"><h3>Watch & Reels</h3><p class="muted">Discover short videos shared by the Connect Liberia community. Videos do not autoplay; press play when you are ready.</p><p class="muted">'+(dataSaverEnabled?'Data Saver is on. Videos stay unloaded until you choose Load video.':'Data Saver is off. Videos load only when you press play.')+'</p></div><div id="watchFeed" style="grid-column:1/-1;display:grid;gap:16px;justify-items:center">Loading videos…</div>';
+ const q=await supabaseClient.from('posts').select('id,user_id,content,media_url,created_at').eq('media_type','video').not('media_url','is',null).order('created_at',{ascending:false}).limit(50);
+ const box=$('watchFeed');if(q.error){box.textContent='Could not load videos: '+q.error.message;return}
+ if(!q.data?.length){box.innerHTML='<div class="feature" style="width:100%"><b>No Reels yet.</b><p class="muted">Share a video from Home and it will appear here.</p><button class="btn btn-primary" type="button" onclick="showPage(\'home\')">Share a video</button></div>';return}
+ const ids=[...new Set(q.data.map(x=>x.user_id))];
+ const p=await supabaseClient.from('profiles').select('id,full_name,username,avatar_url').in('id',ids);
+ const map=new Map((p.data||[]).map(x=>[x.id,x]));
+ box.innerHTML='';
+ for(const v of q.data){
+  const profile=map.get(v.user_id)||{};
+  const card=document.createElement('article');card.className='card';card.style.cssText='width:min(100%,480px);padding:14px';
+  const heading=document.createElement('b');heading.textContent=profile.full_name||profile.username||'Connect Liberia member';card.append(heading);
+  if(v.content){const caption=document.createElement('p');caption.textContent=v.content;caption.style.whiteSpace='pre-wrap';card.append(caption)}
+  const mediaWrap=document.createElement('div');mediaWrap.style.cssText='position:relative;width:100%;max-width:430px;margin:0 auto;background:#080d18;border-radius:14px;overflow:hidden;aspect-ratio:9/16;max-height:72vh';
+  const loadVideo=()=>{
+   if(mediaWrap.querySelector('video'))return;
+   const video=document.createElement('video');video.controls=true;video.playsInline=true;video.preload='none';video.style.cssText='width:100%;height:100%;object-fit:contain;background:#080d18';video.src=v.media_url;mediaWrap.replaceChildren(video);
+  };
+  if(dataSaverEnabled){const load=document.createElement('button');load.type='button';load.className='btn btn-primary';load.textContent='▶ Load video (uses data)';load.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap';load.onclick=loadVideo;mediaWrap.append(load)}
+  else{const video=document.createElement('video');video.controls=true;video.playsInline=true;video.preload='none';video.style.cssText='width:100%;height:100%;object-fit:contain;background:#080d18';video.src=v.media_url;mediaWrap.append(video)}
+  card.append(mediaWrap);
+  const footer=document.createElement('div');footer.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px';
+  const date=document.createElement('small');date.className='muted';date.textContent=new Date(v.created_at).toLocaleString();
+  const share=document.createElement('button');share.type='button';share.className='tiny-btn';share.textContent='↗ Share video';share.onclick=()=>sharePost(v.id);
+  footer.append(date,share);card.append(footer);box.append(card);
+ }
 }
+
 
 async function renderMarketplace(){
  const root=$('featureGrid');
