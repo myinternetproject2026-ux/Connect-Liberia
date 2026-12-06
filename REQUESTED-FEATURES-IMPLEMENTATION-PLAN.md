@@ -46,6 +46,14 @@ The existing `groups` table is for community groups and does not currently have 
 - Added `profile-daily-habits-proposal.sql` with a dedicated `profile_habits` table and owner/public-read RLS. This SQL is a proposal only and has not been executed.
 - The profile UI requires this table to exist before habits can be saved. Until the migration is reviewed and applied, the interface explains that setup is pending. Existing profile fields remain independent.
 
+## Profile personalities and public roles
+
+- Added an optional multi-select profile section with: Political figure, Church leader, Pastor, Imam, Youth advocate, Human rights advocate, Lawyer, Social entrepreneur / social business, and Individual / General public.
+- Users may select up to five roles. The selection is self-declared and is not a credential or identity verification.
+- Public display is a separate opt-in and defaults to private. Users can change or clear their selections.
+- Added `profile-personalities-proposal.sql` with a dedicated table, allowed-role constraint, and owner/public-read RLS. The SQL is a proposal only and has not been executed.
+- The profile UI requires this table to exist before roles can be saved. Existing profile fields remain independent.
+
 ## Liberia location data
 
 The profile currently has a 15-county selector. The phrase “72 districts” needs clarification: published references distinguish 73 electoral districts from 136 administrative districts; a census-based dataset also reports an updated enumerated administrative count. Do not silently substitute one type for another. Add a district selector only after selecting the intended classification and validating a complete county-to-district dataset. Add a new `district` column to `profile_details` through a reviewed migration before saving it.
