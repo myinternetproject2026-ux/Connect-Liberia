@@ -46,6 +46,13 @@ The existing `groups` table is for community groups and does not currently have 
 - Added `profile-daily-habits-proposal.sql` with a dedicated `profile_habits` table and owner/public-read RLS. This SQL is a proposal only and has not been executed.
 - The profile UI requires this table to exist before habits can be saved. Until the migration is reviewed and applied, the interface explains that setup is pending. Existing profile fields remain independent.
 
+## Public member profiles
+
+- Added a View profile action to member search results.
+- Public member profiles show only the existing public profile fields (display name, username, avatar and bio), plus daily habits and personality/public roles only when the owner has explicitly enabled public display.
+- Private habits and roles are not rendered. The profile view does not expose address, phone number, religion, identity documents or other private profile_details fields.
+- Profile habits and personality tables must be installed with their reviewed SQL proposals before optional sections can be read and saved.
+
 ## Profile personalities and public roles
 
 - Added an optional multi-select profile section with: Political figure, Church leader, Pastor, Imam, Youth advocate, Human rights advocate, Lawyer, Social entrepreneur / social business, and Individual / General public.
