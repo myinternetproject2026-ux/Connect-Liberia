@@ -80,9 +80,9 @@ assert(html.includes('normal mobile data charges may still apply'), 'The carrier
 
 
 const callSql = fs.readFileSync(path.join(root, 'realtime-call-signaling-setup.sql'), 'utf8');
-assert(/on realtime\\.messages/i.test(callSql), 'Call signaling SQL must apply policies to Supabase Realtime messages.');
+assert(/on realtime\.messages/i.test(callSql), 'Call signaling SQL must apply policies to Supabase Realtime messages.');
 assert(/for select/i.test(callSql) && /for insert/i.test(callSql), 'Call signaling SQL must authorize both receiving and sending.');
-assert(/auth\\.uid\\(\\)::text/i.test(callSql), 'Call signaling policies must restrict access to authenticated participants.');
+assert(/auth\.uid\(\)::text/i.test(callSql), 'Call signaling policies must restrict access to authenticated participants.');
 assert(/TURN relay/i.test(html), 'The call UI must disclose that TURN is needed for reliable connectivity.');
 
 const countyMap = html.match(/const countyFlagFiles=\{([^}]+)\}/);
