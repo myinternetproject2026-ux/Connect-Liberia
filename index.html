@@ -474,6 +474,32 @@ async function renderMarketplace(){
  listings=q.data||[];
  if(listings.length){const offerQuery=await supabaseClient.from('marketplace_offers').select('*').in('listing_id',listings.map(x=>x.id)).eq('status','active').order('created_at',{ascending:false});if(offerQuery.error){console.warn('Offer details are not set up yet:',offerQuery.error.message);results.insertAdjacentHTML('beforebegin','<div class="feature" style="grid-column:1/-1"><b>Offer and booking setup is pending.</b><p class="muted">The business listings remain visible. Detailed room, service and booking requests will appear after the Marketplace Offers setup is applied in Supabase.</p></div>')}else{for(const o of offerQuery.data||[]){if(!offersByListing.has(o.listing_id))offersByListing.set(o.listing_id,[]);offersByListing.get(o.listing_id).push(o)}}}
  draw();
+ const bookingSection=document.createElement('section');bookingSection.className='feature';bookingSection.style.gridColumn='1/-1';bookingSection.innerHTML='<h3 style="margin-top:0">My booking requests</h3><p class="muted" style="font-size:13px">Track requests you have sent and respond to customers who want to book your offers.</p><div id="marketBookingList" class="muted">Loading booking requests…</div>';root.insertBefore(bookingSection,results);
+ async function loadMyBookings(){
+  const box=$('marketBookingList');if(!box)return;
+  const [mine,theirs]=await Promise.all([supabaseClient.from('marketplace_bookings').select('*').eq('customer_id',currentUser.id).order('created_at',{ascending:false}).limit(50),supabaseClient.from('marketplace_bookings').select('*').eq('business_owner_id',currentUser.id).order('created_at',{ascending:false}).limit(50)]);
+  if(mine.error||theirs.error){box.textContent='Booking requests will appear after the Marketplace Offers and Bookings setup is applied.';return}
+  const all=[...(mine.data||[]),...(theirs.data||[])].filter((v,i,a)=>a.findIndex(x=>x.id===v.id)===i).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+  if(!all.length){box.textContent='No booking requests yet. Customer requests will appear here.';return}
+  const offerIds=[...new Set(all.map(x=>x.offer_id))],listingIds=[...new Set(all.map(x=>x.listing_id))];
+  const [os,ls]=await Promise.all([supabaseClient.from('marketplace_offers').select('id,title,offer_type').in('id',offerIds),supabaseClient.from('marketplace_listings').select('id,title').in('id',listingIds)]);
+  const offerMap=new Map((os.data||[]).map(x=>[x.id,x])),listingMap=new Map((ls.data||[]).map(x=>[x.id,x]));
+  box.innerHTML='';
+  for(const booking of all){
+   const row=document.createElement('div');row.className='feature';row.style.margin='9px 0';
+   const offer=offerMap.get(booking.offer_id),listing=listingMap.get(booking.listing_id),isOwner=booking.business_owner_id===currentUser.id;
+   const heading=document.createElement('b');heading.textContent=(offer?.title||'Offer')+' · '+(listing?.title||'Business');row.append(heading);
+   const info=document.createElement('p');info.className='muted';info.textContent=(isOwner?'Customer request':'Your request')+' · '+booking.requested_start+(booking.requested_end?' to '+booking.requested_end:'')+' · Quantity / guests: '+booking.quantity+' · Status: '+booking.status;row.append(info);
+   if(booking.customer_message){const note=document.createElement('p');note.textContent=booking.customer_message;row.append(note)}
+   if(booking.business_reply){const reply=document.createElement('p');reply.className='muted';reply.textContent='Business reply: '+booking.business_reply;row.append(reply)}
+   if(isOwner&&booking.status==='pending'){
+    const replyInput=document.createElement('input');replyInput.className='input';replyInput.placeholder='Optional reply to customer';replyInput.maxLength=500;replyInput.style.width='100%';row.append(replyInput);
+    for(const state of ['confirmed','declined']){const action=document.createElement('button');action.type='button';action.className=state==='confirmed'?'btn btn-primary':'btn btn-light';action.style.margin='8px 8px 0 0';action.textContent=state==='confirmed'?'Confirm request':'Decline';action.onclick=async()=>{action.disabled=true;const saved=await supabaseClient.from('marketplace_bookings').update({status:state,business_reply:replyInput.value.trim(),updated_at:new Date().toISOString()}).eq('id',booking.id).eq('business_owner_id',currentUser.id);if(saved.error){action.disabled=false;toast('Could not update request: '+saved.error.message);return}toast('Booking request '+state+'.');loadMyBookings()};row.append(action)}
+   }
+   box.append(row);
+  }
+ }
+ await loadMyBookings();
  form.onsubmit=async e=>{
   e.preventDefault();if(!currentUser)return toast('Please log in before creating a listing.');
   const type=$('mlType').value,photos=Array.from($('mlPhotos').files||[]),proof=$('mlBusinessProof').files[0];
