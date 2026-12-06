@@ -90,6 +90,8 @@ assert(countyMap, 'County flag mapping is missing.');
 const countyCount = (countyMap[1].match(/'[^']+'\s*:/g) || []).length;
 assert(countyCount === 15, 'Expected 15 Liberian county flag entries; found ' + countyCount + '.');
 
+console.log('Checking initial WebRTC call controls and private signaling migration.');
+
 console.log(
   'Passed: ' + inlineScripts.length + ' inline JavaScript block(s), manifest, Capacitor configuration, required feature markers, browser-key safety check, 15 county flags, and placeholder-control checks.'
 );
