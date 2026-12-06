@@ -8,10 +8,7 @@ create table if not exists public.profile_habits (
   is_public boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  constraint profile_habits_max_items check (cardinality(habits) <= 20),
-  constraint profile_habits_item_length check (
-    not exists (select 1 from unnest(habits) h where length(trim(h)) = 0 or length(h) > 60)
-  )
+  constraint profile_habits_max_items check (cardinality(habits) <= 20)
 );
 
 alter table public.profile_habits enable row level security;
