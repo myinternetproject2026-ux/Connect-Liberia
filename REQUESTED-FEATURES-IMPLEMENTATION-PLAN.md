@@ -90,6 +90,13 @@ Current post uploads support image/video only. The existing media bucket allow-l
 - Add playback UI and accessibility captions/transcripts where practical.
 - Do not make the bucket public or broaden upload policies to make uploads “work”.
 
+## Messenger backgrounds and Liberia county flags
+
+- Added Messenger background choices (classic, blue, rose, green and dark). The selected background is saved in the current browser/device storage for each conversation; it is not yet synchronized across devices.
+- Added the Liberian national flag marker and a county-flag preview beside the county selector for all 15 counties.
+- County flag image references use the Commons file names listed in the Wikimedia Commons county-flag collection. Confirm image licensing/attribution and availability before production packaging; provide a text-only county fallback if an image cannot load.
+- The national flag is shown as a small 🇱🇷 marker alongside the selected county.
+
 ## One-to-one audio/video calls
 
 Calls require a real WebRTC implementation, not just buttons:
