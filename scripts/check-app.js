@@ -87,6 +87,7 @@ assert(callSql.includes('auth.uid()::text'), 'Call signaling policies must restr
 assert(html.includes('TURN relay'), 'The call UI must disclose that TURN is needed for reliable connectivity.');
 assert(html.includes('window.__connectLiberiaAttachCallControls=attach'), 'Call controls must be exposed for the actual Messenger conversation renderer.');
 assert(html.includes("await window.__connectLiberiaAttachCallControls(person)"), 'Messenger must attach call handlers after rendering a conversation.');
+assert(html.includes('channelReady=false'), 'Call signaling must recover cleanly after a failed channel subscription.');
 
 
 const countyMap = html.match(/const countyFlagFiles=\{([^}]+)\}/);
