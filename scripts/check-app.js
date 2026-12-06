@@ -79,11 +79,14 @@ assert(!html.includes('Comments will be connected in the next stage'), 'A fake c
 assert(html.includes('normal mobile data charges may still apply'), 'The carrier zero-rating limitation must be clear to members.');
 
 
-const callSql = fs.readFileSync(path.join(root, 'realtime-call-signaling-setup.sql'), 'utf8');
-assert(/on realtime\.messages/i.test(callSql), 'Call signaling SQL must apply policies to Supabase Realtime messages.');
-assert(/for select/i.test(callSql) && /for insert/i.test(callSql), 'Call signaling SQL must authorize both receiving and sending.');
-assert(/auth\.uid\(\)::text/i.test(callSql), 'Call signaling policies must restrict access to authenticated participants.');
-assert(/TURN relay/i.test(html), 'The call UI must disclose that TURN is needed for reliable connectivity.');
+const callSql = fs.readFileSync(path.join(root, 'realtime-call-signaling-setup.sql'), 'utf8').toLowerCase();
+assert(callSql.includes('on realtime.messages'), 'Call signaling SQL must apply policies to Supabase Realtime messages.');
+assert(callSql.includes('for select') && callSql.includes('for insert'), 'Call signaling SQL must authorize both receiving and sending.');
+assert(callSql.includes('auth.uid()::text'), 'Call signaling policies must restrict access to authenticated participants.');
+assert(html.includes('TURN relay'), 'The call UI must disclose that TURN is needed for reliable connectivity.');
+assert(html.includes('window.__connectLiberiaAttachCallControls=attach'), 'Call controls must be exposed for the actual Messenger conversation renderer.');
+assert(html.includes("await window.__connectLiberiaAttachCallControls(person)"), 'Messenger must attach call handlers after rendering a conversation.');
+
 
 const countyMap = html.match(/const countyFlagFiles=\{([^}]+)\}/);
 assert(countyMap, 'County flag mapping is missing.');
