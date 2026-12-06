@@ -146,3 +146,13 @@ The user supplied the successful output from `database-audit-one-result.sql`. Co
 A consolidated migration proposal, `security-hardening-migration-proposal.sql`, has been added. It is **not executed**. It covers notification INSERT restriction, public-only group self-join, removal of broad media upload policy (guarded by a check), non-recursive admin_users SELECT policy, admin report visibility, and private identity-document storage/review controls.
 
 Important rollout boundary: this is a production migration proposal, not a claim that the live database is fixed. Test it on a staging copy with ordinary and administrator accounts, verify the notification sender is server-side, and take a backup before any production application. Keep identity upload UI disabled until the private bucket and review flow are tested. No live Supabase changes were made during this work.
+
+
+## Account recovery and help assistant update (2026-12-06)
+
+- Added a password-recovery form that responds to Supabase's `PASSWORD_RECOVERY` auth event and updates the password through Supabase Auth.
+- Added a profile email-change request using Supabase Auth. The new address is not active until the user confirms the email sent by Supabase.
+- Added a local guided Help Assistant page for account, profile, upload, marketplace, group, safety and app questions. It is a built-in FAQ guide, not a generative AI service.
+- These source changes require Supabase Auth redirect allow-list/email-template checks and real account tests. They have not yet been tested against a recovery email or email-change confirmation.
+- Detailed backend and rollout requirements for business pages, local-business exemptions, district data, optional biometrics, audio/video uploads, WebRTC calling, and live streaming are documented in `REQUESTED-FEATURES-IMPLEMENTATION-PLAN.md`.
+- No production database policies, schema, storage buckets, AI provider, or paid media service were changed or connected.
