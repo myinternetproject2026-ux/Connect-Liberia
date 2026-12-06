@@ -5,10 +5,14 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const htmlPath = path.join(root, 'index.html');
 const html = fs.readFileSync(htmlPath, 'utf8');
-const inlineScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)]
-  .filter((match) => !/\bsrc\s*=/.test(match[1]))
+const inlineScripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script\\s*>/gi)]
+  .filter((match) => !/\\bsrc\\s*=/.test(match[1]))
   .map((match) => match[2])
   .filter((source) => source.trim());
+
+function assert(condition, message) {
+  if (!condition) throw new Error(message);
+}
 
 if (!inlineScripts.length) {
   throw new Error('No inline application JavaScript was found in index.html.');
@@ -26,4 +30,44 @@ for (const file of ['service-worker.js', 'connect-liberia-icon.svg']) {
   }
 }
 
-console.log('Passed: ' + inlineScripts.length + ' inline JavaScript block(s), app manifest JSON, and required app assets.');
+const capacitor = JSON.parse(fs.readFileSync(path.join(root, 'capacitor.config.json'), 'utf8'));
+assert(capacitor.appId === 'com.connectliberia.app', 'Unexpected Capacitor app ID.');
+assert(capacitor.appName === 'Connect Liberia', 'Unexpected Capacitor app name.');
+assert(capacitor.webDir === 'www', 'Capacitor webDir must be www.');
+
+const requiredFeatures = [
+  ['Liberia red/white/blue theme', '--green:#0038a8'],
+  ['Liberia national flag branding', '🇱🇷'],
+  ['County selector and flag mapping', 'countyFlagFiles'],
+  ['Profile photo upload', 'uploadAvatarBtn'],
+  ['Messenger', 'openConversation'],
+  ['Daily habits profile feature', 'profile_habits'],
+  ['Public role/personality profile feature', 'profile_personalities'],
+  ['Member public profile view', 'renderMemberProfile'],
+  ['Marketplace business contact email', 'contact_email'],
+  ['Password recovery', 'PASSWORD_RECOVERY'],
+  ['Email change confirmation', 'Send email-change confirmation']
+];
+
+for (const [label, marker] of requiredFeatures) {
+  assert(html.includes(marker), 'Missing expected feature marker: ' + label);
+}
+
+// Prevent accidental publication of privileged Supabase credentials in browser code.
+// The anon/publishable key is expected here; service-role and secret keys are not.
+assert(!/service_role|sb_secret_[A-Za-z0-9_-]+/i.test(html), 'A privileged Supabase key marker was found in browser HTML.');
+
+// Features that are not implemented must not be presented as working controls.
+assert(!html.includes('likeDemo('), 'Remove the demo-only like control before release.');
+assert(!html.includes('shareDemo('), 'Remove the demo-only share control before release.');
+assert(!html.includes('Friend connections will be connected'), 'A fake Add Friend control remains.');
+assert(!html.includes('Comments will be connected in the next stage'), 'A fake comment control remains.');
+
+const countyMap = html.match(/const countyFlagFiles=\\{([^}]+)\\}/);
+assert(countyMap, 'County flag mapping is missing.');
+const countyCount = (countyMap[1].match(/'[^']+'\\s*:/g) || []).length;
+assert(countyCount === 15, 'Expected 15 Liberian county flag entries; found ' + countyCount + '.');
+
+console.log(
+  'Passed: ' + inlineScripts.length + ' inline JavaScript block(s), manifest, Capacitor configuration, required feature markers, browser-key safety check, 15 county flags, and placeholder-control checks.'
+);
