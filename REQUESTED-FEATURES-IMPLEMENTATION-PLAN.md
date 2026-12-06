@@ -140,3 +140,16 @@ No paid streaming provider or AI provider should be connected without the user's
 - Added [BACKEND-STAGING-READINESS.md](./BACKEND-STAGING-READINESS.md), which records the current frontend's actual Supabase table usage, the schema assumptions that still need confirmation, and a safe staging migration/test order.
 - The review identified that the existing admin helper definition must be hardened and tested before the security proposal is run. It also confirms the current frontend reads/marks notifications but does not insert them directly.
 - This review is documentation only. No SQL was executed and no live Supabase policies, tables, buckets or records were changed.
+
+## Free communication — no user payment plans
+
+This is a standing product requirement:
+- Audio calls and video calls must be free to use.
+- Private texting, Messenger conversations and group messaging must be free.
+- Recording, uploading, sharing and watching videos must be free.
+- Live streaming must not introduce user-facing subscription, per-minute, per-message, per-video, or pay-per-use charges.
+- Do not add communication subscriptions, premium communication tiers, wallet deductions, or payment prompts.
+- Any future monetization proposal must keep these communication features free unless the user explicitly changes this requirement.
+
+“Free to users” does not mean the network or infrastructure has no cost. Mobile carriers may still charge users for their ordinary internet data, and hosting, TURN relay, media delivery and storage can create operating costs. Prefer free/open-source and low-cost architecture during development, set abuse controls and capacity limits, and obtain explicit approval before committing Connect Liberia to paid infrastructure. Never promise unlimited calling or video capacity until it has been funded and load-tested.
+
