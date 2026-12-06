@@ -60,7 +60,7 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
 
 <div id="appView" class="hidden">
  <header class="topbar">
-  <a class="brand" href="#" onclick="return showPage('home')"><span class="brand-mark">C</span><span>Connect<span>Liberia</span></span></a>
+  <a class="brand" href="#" onclick="return showPage('home')"><span class="brand-mark" aria-label="Liberia flag">🇱🇷</span><span>Connect<span>Liberia</span></span></a>
   <div class="searchbox"><b>⌕</b><input id="searchInput" placeholder="Search Connect Liberia"></div>
   <div class="top-actions">
    <button class="icon-btn" title="Messenger" aria-label="Messenger" onclick="showPage('messages')">✉</button>
@@ -321,7 +321,7 @@ async function renderProfile(){
  $('saveDailyHabitsBtn').onclick=async()=>{const selected=[...document.querySelectorAll('.daily-habit-choice:checked')].map(el=>el.value);const custom=$('customDailyHabit').value.trim();if(custom&&!selected.includes(custom))selected.push(custom);if(selected.length>20)return toast('Please select no more than 20 habits.');const btn=$('saveDailyHabitsBtn');btn.disabled=true;btn.textContent='Saving…';try{const result=await supabaseClient.from('profile_habits').upsert({user_id:currentUser.id,habits:selected,is_public:$('dailyHabitsPublic').checked,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(result.error)throw result.error;$('dailyHabitsNotice').textContent='Your daily habits have been saved.';toast('Daily habits saved.');}catch(e){$('dailyHabitsNotice').textContent='Daily habits are not saved yet. The profile_habits database migration must be applied by an administrator.';toast('Could not save daily habits: '+e.message)}finally{btn.disabled=false;btn.textContent='Save daily habits'}};
  $('profileCountry').onchange=()=>{const liberia=$('profileCountry').value==='Liberia';$('profileCounty').disabled=!liberia;if(!liberia)$('profileCounty').value=''};
  $('profileCountry').dispatchEvent(new Event('change'));
- const updateCountyFlag=()=>{const county=$('profileCounty').value,preview=$('countyFlagPreview');if(!county||!countyFlagFiles[county]){preview.innerHTML='';return}const src='https://commons.wikimedia.org/wiki/Special:FilePath/'+countyFlagFiles[county];preview.innerHTML='<img src="'+src+'" alt="'+esc(county)+' County flag" loading="lazy"><span>🇱🇷 '+esc(county)+' County</span>'};
+ const updateCountyFlag=()=>{const county=$('profileCounty').value,preview=$('countyFlagPreview');if(!county||!countyFlagFiles[county]){preview.innerHTML='';return}const src='https://commons.wikimedia.org/wiki/Special:FilePath/'+countyFlagFiles[county];preview.innerHTML='<img src="'+src+'" alt="'+esc(county)+' County flag" loading="lazy"><span>🇱🇷 '+esc(county)+' County</span>';const flagImage=preview.querySelector('img');flagImage.onerror=()=>{preview.innerHTML='<span>🇱🇷 '+esc(county)+' County · flag image unavailable</span>'}};
  $('profileCounty').onchange=updateCountyFlag;updateCountyFlag();
  $('uploadAvatarBtn').onclick=async()=>{
   const file=$('avatarFile').files&&$('avatarFile').files[0];
