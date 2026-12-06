@@ -93,9 +93,10 @@ Current post uploads support image/video only. The existing media bucket allow-l
 ## Messenger backgrounds and Liberia county flags
 
 - Added Messenger background choices (classic, blue, rose, green and dark). The selected background is saved in the current browser/device storage for each conversation; it is not yet synchronized across devices.
-- Added the Liberian national flag marker and a county-flag preview beside the county selector for all 15 counties.
-- County flag image references use the Commons file names listed in the Wikimedia Commons county-flag collection. Confirm image licensing/attribution and availability before production packaging; provide a text-only county fallback if an image cannot load.
-- The national flag is shown as a small 🇱🇷 marker alongside the selected county.
+- Added the Liberian national flag to the Connect Liberia header branding.
+- Added a county-flag preview beside the county selector for all 15 counties: Bomi, Bong, Gbarpolu, Grand Bassa, Grand Cape Mount, Grand Gedeh, Grand Kru, Lofa, Margibi, Maryland, Montserrado, Nimba, Rivercess, River Gee and Sinoe.
+- County flag image references use Wikimedia Commons' county-flag SVG collection. A text-only 🇱🇷 county fallback appears if an image cannot load. Confirm attribution/licensing and availability before production packaging.
+- The national flag and county flag artwork are decorative location/identity elements; they do not indicate government endorsement.
 
 ## One-to-one audio/video calls
 
