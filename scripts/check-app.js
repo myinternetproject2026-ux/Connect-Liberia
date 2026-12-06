@@ -46,7 +46,10 @@ const requiredFeatures = [
   ['Member public profile view', 'renderMemberProfile'],
   ['Marketplace business contact email', 'contact_email'],
   ['Password recovery', 'PASSWORD_RECOVERY'],
-  ['Email change confirmation', 'Send email-change confirmation']
+  ['Email change confirmation', 'Send email-change confirmation'],
+  ['Free Basic access information', 'Connect Liberia Free Basic'],
+  ['Persistent Data Saver control', 'connectLiberiaDataSaver'],
+  ['Data Saver media opt-in', 'data-load-post-media']
 ];
 
 for (const [label, marker] of requiredFeatures) {
@@ -62,6 +65,7 @@ assert(!html.includes('likeDemo('), 'Remove the demo-only like control before re
 assert(!html.includes('shareDemo('), 'Remove the demo-only share control before release.');
 assert(!html.includes('Friend connections will be connected'), 'A fake Add Friend control remains.');
 assert(!html.includes('Comments will be connected in the next stage'), 'A fake comment control remains.');
+assert(html.includes('normal mobile data charges may still apply'), 'The carrier zero-rating limitation must be clear to members.');
 
 const countyMap = html.match(/const countyFlagFiles=\{([^}]+)\}/);
 assert(countyMap, 'County flag mapping is missing.');
