@@ -171,8 +171,12 @@ function viewStory(story,name){
  const caption=document.createElement('div');caption.className='story-viewer-caption';caption.textContent=story.content||'';
  const time=document.createElement('small');time.textContent='Disappears 24 hours after posting';
  panel.append(close,author,caption,time);
- if(story.media_url){panel.style.backgroundImage='linear-gradient(0deg,#0009,transparent 70%),url("'+String(story.media_url).replace(/["\\]/g,'')+'")';panel.style.backgroundSize='cover';panel.style.backgroundPosition='center'}
- overlay.append(panel);overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove()});document.addEventListener('keydown,function closeStoryOnEscape(e){if(e.key==="Escape"){overlay.remove();document.removeEventListener("keydown",closeStoryOnEscape)}}',{once:true});
+ if(story.media_url){const photo=document.createElement('img');photo.src=story.media_url;photo.alt='Story photo';photo.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover';panel.append(photo)}
+ overlay.append(panel);
+ const closeStoryOnEscape=e=>{if(e.key==='Escape'){overlay.remove();document.removeEventListener('keydown',closeStoryOnEscape)}};
+ document.addEventListener('keydown',closeStoryOnEscape);
+ close.onclick=()=>{overlay.remove();document.removeEventListener('keydown',closeStoryOnEscape)};
+ overlay.addEventListener('click',e=>{if(e.target===overlay){overlay.remove();document.removeEventListener('keydown',closeStoryOnEscape)}});
  document.body.append(overlay);close.focus();
 }
 async function createStory(){
