@@ -498,7 +498,7 @@ updateAuth();
 /* Connect Liberia one-to-one WebRTC call prototype.
    Requires the realtime-call-signaling-setup.sql migration and a configured TURN relay for reliable production use. */
 (()=>{
- let callChannel=null, callPeer=null, localStream=null, remoteStream=null, queuedIce=[], callMode='audio', callPeerId=null, callBusy=false, muted=false, cameraOff=false;
+ let callChannel=null, channelReady=false, callPeer=null, localStream=null, remoteStream=null, queuedIce=[], callMode='audio', callPeerId=null, callBusy=false, muted=false, cameraOff=false;
  const $c=id=>document.getElementById(id);
  const topicFor=other=> 'call:'+ [currentUser.id,other].sort().join(':');
  const callSend=async payload=>{
@@ -560,13 +560,18 @@ updateAuth();
    if(payload.kind==='ice'&&payload.candidate){if(callPeer?.remoteDescription){try{await callPeer.addIceCandidate(new RTCIceCandidate(payload.candidate))}catch(_){}}else queuedIce.push(payload.candidate)}
  };
  const connectChannel=async(other)=>{
-   if(callChannel&&callPeerId===other)return;
+   if(callChannel&&callPeerId===other&&channelReady)return;
    if(callChannel){await supabaseClient.removeChannel(callChannel);callChannel=null}
-   callPeerId=other;
+   channelReady=false;callPeerId=other;
    callChannel=supabaseClient.channel(topicFor(other),{config:{private:true,broadcast:{ack:true,self:false}}});
    callChannel.on('broadcast',{event:'signal'},({payload})=>{handleSignal(payload).catch(err=>{toast('Call signaling error: '+err.message);cleanup(false)})});
-   const status=await new Promise(resolve=>{const timer=setTimeout(()=>resolve('timeout'),10000);callChannel.subscribe(state=>{if(state==='SUBSCRIBED'){clearTimeout(timer);resolve('ok')}else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT'){clearTimeout(timer);resolve(state)}})});
-   if(status!=='ok')throw new Error('Could not join secure call signaling channel. Apply realtime-call-signaling-setup.sql and check Supabase Realtime.');
+   const joining=callChannel;
+   const status=await new Promise(resolve=>{const timer=setTimeout(()=>resolve('timeout'),10000);joining.subscribe(state=>{if(state==='SUBSCRIBED'){clearTimeout(timer);channelReady=true;resolve('ok')}else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT'){clearTimeout(timer);channelReady=false;resolve(state)}else if(state==='CLOSED'){channelReady=false}})});
+   if(status!=='ok'){
+     channelReady=false;
+     if(callChannel===joining){await supabaseClient.removeChannel(joining);callChannel=null;callPeerId=null}
+     throw new Error('Could not join secure call signaling channel. Apply realtime-call-signaling-setup.sql and check Supabase Realtime.');
+   }
  };
  const startCall=async(mode)=>{
    if(callBusy)return toast('A call is already active.');
