@@ -272,7 +272,7 @@ async function renderMessages(){
  const q=await supabaseClient.from('messages').select('*').or('sender_id.eq.'+currentUser.id+',receiver_id.eq.'+currentUser.id).order('created_at',{ascending:false}).limit(100);const box=$('conversationList');if(q.error){box.textContent=q.error.message;return}const latest=new Map();for(const m of q.data||[]){const other=m.sender_id===currentUser.id?m.receiver_id:m.sender_id;if(!latest.has(other))latest.set(other,m)}if(!latest.size){box.textContent='No messages yet. Find a member above to start chatting.';return}const ids=[...latest.keys()];const people=await supabaseClient.from('profiles').select('id,username,full_name,avatar_url').in('id',ids);const map=new Map((people.data||[]).map(p=>[p.id,p]));box.innerHTML='';for(const [id,m] of latest){const p=map.get(id)||{};const row=document.createElement('p');row.innerHTML='<b>'+esc(p.full_name||p.username||'Member')+'</b><br><small>'+esc(m.content||'Media message')+'</small> <button class="tiny-btn">Open</button>';row.querySelector('button').onclick=()=>openConversation(p);box.append(row)}
 }
 async function openConversation(person){
- const root=$('featureGrid');root.innerHTML='<div class="feature" style="grid-column:1/-1"><button class="btn btn-light" id="backMessages">← Messenger</button><h3>Chat with '+esc(person.full_name||person.username||'Member')+'</h3><div class="chat-theme-options" aria-label="Chat background"><button type="button" data-chat-bg="#ffffff">Classic</button><button type="button" data-chat-bg="#eaf2ff">Blue</button><button type="button" data-chat-bg="#fff0f2">Rose</button><button type="button" data-chat-bg="#edf7ef">Green</button><button type="button" data-chat-bg="#202b38">Dark</button></div><p class="chat-call-note">Audio and video calling are planned. Calls need secure call signaling and reliable relay infrastructure before they can be enabled.</p><div id="privateChat" style="max-height:420px;overflow:auto;margin:12px 0;padding:10px;border-radius:12px;background:#ffffff">Loading…</div><form id="privateMessageForm"><input id="privateMessageText" maxlength="3000" required placeholder="Write a message…" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px"><button class="btn btn-primary" style="margin-top:8px">Send</button></form></div>'; $('backMessages').onclick=renderMessages;
+ const root=$('featureGrid');root.innerHTML='<div class="feature" style="grid-column:1/-1"><button class="btn btn-light" id="backMessages">← Messenger</button><h3>Chat with '+esc(person.full_name||person.username||'Member')+'</h3><div class="chat-theme-options" aria-label="Chat background"><button type="button" data-chat-bg="#ffffff">Classic</button><button type="button" data-chat-bg="#eaf2ff">Blue</button><button type="button" data-chat-bg="#fff0f2">Rose</button><button type="button" data-chat-bg="#edf7ef">Green</button><button type="button" data-chat-bg="#202b38">Dark</button></div><div class="chat-call-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button class="btn btn-light" type="button" id="startVoiceCall">☎ Voice call</button><button class="btn btn-primary" type="button" id="startVideoCall">▣ Video call</button></div><div id="callPanel" class="feature" style="display:none;margin:10px 0"><p id="callStatus" aria-live="polite">Call status</p><video id="remoteCallVideo" autoplay playsinline style="width:100%;max-height:320px;background:#111;border-radius:12px"></video><video id="localCallVideo" autoplay muted playsinline style="width:120px;max-height:100px;background:#222;border-radius:8px"></video><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="tiny-btn" id="toggleCallMute">Mute microphone</button><button type="button" class="tiny-btn" id="toggleCallCamera">Turn camera off</button><button type="button" class="tiny-btn" id="endCallButton">End call</button></div></div><p class="chat-call-note">Calls use encrypted WebRTC media. Both members must open this conversation. A TURN relay must be configured for reliable connections across restrictive mobile networks.</p><div id="privateChat" style="max-height:420px;overflow:auto;margin:12px 0;padding:10px;border-radius:12px;background:#ffffff">Loading…</div><form id="privateMessageForm"><input id="privateMessageText" maxlength="3000" required placeholder="Write a message…" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px"><button class="btn btn-primary" style="margin-top:8px">Send</button></form></div>'; $('backMessages').onclick=renderMessages;
  const chatBgKey='connectLiberiaChatBg:'+currentUser.id+':'+person.id;const savedChatBg=localStorage.getItem(chatBgKey)||'#ffffff';$('privateChat').style.background=savedChatBg;document.querySelectorAll('[data-chat-bg]').forEach(button=>{button.setAttribute('aria-pressed',String(button.dataset.chatBg===savedChatBg));button.onclick=()=>{const color=button.dataset.chatBg;$('privateChat').style.background=color;localStorage.setItem(chatBgKey,color);document.querySelectorAll('[data-chat-bg]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)))}});
  const box=$('privateChat');const load=async()=>{const q=await supabaseClient.from('messages').select('*').or('and(sender_id.eq.'+currentUser.id+',receiver_id.eq.'+person.id+'),and(sender_id.eq.'+person.id+',receiver_id.eq.'+currentUser.id+')').order('created_at',{ascending:true}).limit(100);if(q.error){box.textContent=q.error.message;return}box.innerHTML=(q.data||[]).map(m=>'<p style="text-align:'+(m.sender_id===currentUser.id?'right':'left')+'"><span class="feature" style="display:inline-block;max-width:85%">'+esc(m.content||'Media message')+'</span><br><small>'+new Date(m.created_at).toLocaleString()+'</small></p>').join('')||'No messages yet.';box.scrollTop=box.scrollHeight;await supabaseClient.from('messages').update({is_read:true}).eq('sender_id',person.id).eq('receiver_id',currentUser.id).eq('is_read',false)};await load();
  $('privateMessageForm').onsubmit=async e=>{e.preventDefault();const content=$('privateMessageText').value.trim();if(!content)return;const x=await supabaseClient.from('messages').insert({sender_id:currentUser.id,receiver_id:person.id,content,media_type:'text'});if(x.error)return toast(x.error.message);$('privateMessageText').value='';await load()};
@@ -491,6 +491,105 @@ window.addEventListener('appinstalled',()=>{
  toast('Connect Liberia has been installed on this device.');
 });
 updateAuth();
+</script>
+
+<script>
+/* Connect Liberia one-to-one WebRTC call prototype.
+   Requires the realtime-call-signaling-setup.sql migration and a configured TURN relay for reliable production use. */
+(()=>{
+ let callChannel=null, callPeer=null, localStream=null, remoteStream=null, queuedIce=[], callMode='audio', callPeerId=null, callBusy=false, muted=false, cameraOff=false;
+ const $c=id=>document.getElementById(id);
+ const topicFor=other=> 'call:'+ [currentUser.id,other].sort().join(':');
+ const callSend=async payload=>{
+   if(!callChannel) throw new Error('Call signaling is not connected. Reopen this conversation.');
+   const result=await callChannel.send({type:'broadcast',event:'signal',payload:{...payload,from:currentUser.id,to:callPeerId,at:Date.now()}});
+   if(result!=='ok') throw new Error('Could not send call signal ('+result+'). Check the Realtime SQL setup.');
+ };
+ const showPanel=(status)=>{
+   const p=$c('callPanel');if(p)p.style.display='block';
+   const s=$c('callStatus');if(s)s.textContent=status;
+ };
+ const cleanup=async(notify=false)=>{
+   if(notify&&callChannel&&callPeerId){try{await callSend({kind:'hangup'})}catch(_){}}
+   if(callPeer){callPeer.ontrack=null;callPeer.onicecandidate=null;callPeer.close();callPeer=null}
+   if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null}
+   remoteStream=null;queuedIce=[];callBusy=false;muted=false;cameraOff=false;
+   const local=$c('localCallVideo'),remote=$c('remoteCallVideo'),panel=$c('callPanel');
+   if(local)local.srcObject=null;if(remote)remote.srcObject=null;if(panel)panel.style.display='none';
+   const m=$c('toggleCallMute'),v=$c('toggleCallCamera');if(m)m.textContent='Mute microphone';if(v)v.textContent='Turn camera off';
+ };
+ const makePeer=()=>{
+   const pc=new RTCPeerConnection({iceServers:[
+     {urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}
+     /* Add your TURN server credentials here only after deploying a protected TURN service. */
+   ]});
+   remoteStream=new MediaStream();const remote=$c('remoteCallVideo');if(remote)remote.srcObject=remoteStream;
+   pc.ontrack=e=>{e.streams[0]?.getTracks().forEach(t=>remoteStream.addTrack(t));if(remote)remote.play().catch(()=>{})};
+   pc.onicecandidate=e=>{if(e.candidate)callSend({kind:'ice',candidate:e.candidate}).catch(err=>toast(err.message))};
+   pc.onconnectionstatechange=()=>{if(['connected','failed','disconnected'].includes(pc.connectionState)){const s=$c('callStatus');if(s)s.textContent='Call '+pc.connectionState+'. '+(pc.connectionState==='failed'?'A TURN relay may be required.':'')}};
+   return pc;
+ };
+ const getMedia=async(mode)=>{
+   if(!navigator.mediaDevices?.getUserMedia)throw new Error('Camera/microphone access requires HTTPS and a supported device.');
+   localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:mode==='video'?{facingMode:'user'}:false});
+   const local=$c('localCallVideo');if(local){local.srcObject=localStream;local.style.display=mode==='video'?'block':'none'}
+   return localStream;
+ };
+ const acceptOffer=async payload=>{
+   if(callBusy)return;
+   const accept=window.confirm('Incoming '+(payload.mode==='video'?'video':'voice')+' call. Accept?');
+   if(!accept){await callSend({kind:'decline'});return}
+   callBusy=true;callMode=payload.mode||'audio';callPeerId=payload.from;
+   try{
+     showPanel('Connecting… requesting microphone/camera permission.');
+     await getMedia(callMode);callPeer=makePeer();localStream.getTracks().forEach(t=>callPeer.addTrack(t,localStream));
+     await callPeer.setRemoteDescription(new RTCSessionDescription(payload.offer));
+     for(const c of queuedIce.splice(0)){try{await callPeer.addIceCandidate(new RTCIceCandidate(c))}catch(_){}}
+     const answer=await callPeer.createAnswer();await callPeer.setLocalDescription(answer);
+     await callSend({kind:'answer',answer:callPeer.localDescription});
+     showPanel('Connecting '+(callMode==='video'?'video':'voice')+' call…');
+   }catch(err){toast('Could not answer call: '+err.message);await cleanup(true)}
+ };
+ const handleSignal=async payload=>{
+   if(!payload||payload.to!==currentUser.id||payload.from===currentUser.id)return;
+   if(payload.kind==='offer'){await acceptOffer(payload);return}
+   if(payload.kind==='decline'){toast('The member declined the call.');await cleanup(false);return}
+   if(payload.kind==='hangup'){toast('The other member ended the call.');await cleanup(false);return}
+   if(payload.kind==='answer'&&callPeer){await callPeer.setRemoteDescription(new RTCSessionDescription(payload.answer));for(const c of queuedIce.splice(0)){try{await callPeer.addIceCandidate(new RTCIceCandidate(c))}catch(_){}}showPanel('Call connected or negotiating media…');return}
+   if(payload.kind==='ice'&&payload.candidate){if(callPeer?.remoteDescription){try{await callPeer.addIceCandidate(new RTCIceCandidate(payload.candidate))}catch(_){}}else queuedIce.push(payload.candidate)}
+ };
+ const connectChannel=async(other)=>{
+   if(callChannel){await supabaseClient.removeChannel(callChannel);callChannel=null}
+   callPeerId=other;
+   callChannel=supabaseClient.channel(topicFor(other),{config:{private:true,broadcast:{ack:true,self:false}}});
+   callChannel.on('broadcast',{event:'signal'},({payload})=>{handleSignal(payload).catch(err=>{toast('Call signaling error: '+err.message);cleanup(false)})});
+   const status=await new Promise(resolve=>{const timer=setTimeout(()=>resolve('timeout'),10000);callChannel.subscribe(state=>{if(state==='SUBSCRIBED'){clearTimeout(timer);resolve('ok')}else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT'){clearTimeout(timer);resolve(state)}})});
+   if(status!=='ok')throw new Error('Could not join secure call signaling channel. Apply realtime-call-signaling-setup.sql and check Supabase Realtime.');
+ };
+ const startCall=async(mode)=>{
+   if(callBusy)return toast('A call is already active.');
+   try{
+     callBusy=true;callMode=mode;showPanel('Preparing '+(mode==='video'?'video':'voice')+' call…');
+     await connectChannel(window.__connectLiberiaChatPersonId);
+     await getMedia(mode);callPeer=makePeer();localStream.getTracks().forEach(t=>callPeer.addTrack(t,localStream));
+     const offer=await callPeer.createOffer();await callPeer.setLocalDescription(offer);
+     await callSend({kind:'offer',offer:callPeer.localDescription,mode});
+     showPanel('Calling… waiting for the other member to answer. Keep this conversation open.');
+   }catch(err){toast('Call could not start: '+err.message);await cleanup(false)}
+ };
+ const attach=async person=>{
+   window.__connectLiberiaChatPersonId=person.id;
+   const voice=$c('startVoiceCall'),video=$c('startVideoCall');
+   if(voice)voice.onclick=()=>startCall('audio');if(video)video.onclick=()=>startCall('video');
+   const end=$c('endCallButton');if(end)end.onclick=()=>cleanup(true);
+   const mute=$c('toggleCallMute');if(mute)mute.onclick=()=>{muted=!muted;localStream?.getAudioTracks().forEach(t=>t.enabled=!muted);mute.textContent=muted?'Unmute microphone':'Mute microphone'};
+   const cam=$c('toggleCallCamera');if(cam)cam.onclick=()=>{cameraOff=!cameraOff;localStream?.getVideoTracks().forEach(t=>t.enabled=!cameraOff);cam.textContent=cameraOff?'Turn camera on':'Turn camera off'};
+   try{await connectChannel(person.id)}catch(err){toast('Calling is not ready yet: '+err.message)}
+ };
+ const original=window.openConversation;
+ if(typeof original==='function')window.openConversation=async person=>{await original(person);await attach(person)};
+ window.addEventListener('beforeunload',()=>{if(localStream)localStream.getTracks().forEach(t=>t.stop());if(callPeer)callPeer.close()});
+})();
 </script>
 </body>
 </html>
