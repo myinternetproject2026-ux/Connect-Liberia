@@ -39,6 +39,13 @@ Recommended design:
 
 The existing `groups` table is for community groups and does not currently have the business-page approval fields or page membership model needed for this workflow. Do not overload it without a migration.
 
+## Daily habits profile section
+
+- Added an optional profile section with everyday habit choices: reading, exercise/walking, prayer/meditation, study, hydration, healthy eating, work/business, music, helping others, skill practice, family time, planning, gardening/farming, volunteering and self-care.
+- Users can add one custom habit, select up to 20 habits, and choose whether their habits are public. The default is private.
+- Added `profile-daily-habits-proposal.sql` with a dedicated `profile_habits` table and owner/public-read RLS. This SQL is a proposal only and has not been executed.
+- The profile UI requires this table to exist before habits can be saved. Until the migration is reviewed and applied, the interface explains that setup is pending. Existing profile fields remain independent.
+
 ## Liberia location data
 
 The profile currently has a 15-county selector. The phrase “72 districts” needs clarification: published references distinguish 73 electoral districts from 136 administrative districts; a census-based dataset also reports an updated enumerated administrative count. Do not silently substitute one type for another. Add a district selector only after selecting the intended classification and validating a complete county-to-district dataset. Add a new `district` column to `profile_details` through a reviewed migration before saving it.
