@@ -166,3 +166,9 @@ The product direction is a free-to-use basic social experience for every member,
 - To offer true no-bundle access, Connect Liberia must negotiate and obtain written zero-rating/sponsored-data approval from each mobile operator. The operator must confirm covered domains, APIs, authentication, messaging/realtime traffic, notifications, app traffic, video/call exclusions or inclusion, billing treatment, and technical test process.
 - Until those agreements exist, all features remain free of Connect Liberia user fees, but ordinary mobile data charges may apply. Offline caching is not a substitute for live messaging or calls.
 - Data Saver preference is stored only on the current device/browser; it is not synchronized to other devices.
+
+
+### Mobile-operator partnership preparation
+
+- Prepared [FREE-BASIC-OPERATOR-PARTNERSHIP-REQUEST.md](./FREE-BASIC-OPERATOR-PARTNERSHIP-REQUEST.md) as a draft request for Lonestar Cell MTN and Orange Liberia.
+- The document is a discussion draft only; it has not been sent and does not imply operator approval. A verified network-traffic inventory and operator-specific requirements must be completed before any zero-rating pilot.
