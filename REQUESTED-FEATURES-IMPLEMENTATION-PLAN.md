@@ -133,3 +133,10 @@ No paid streaming provider or AI provider should be connected without the user's
 - Keep notification and admin permissions server-enforced.
 - Build a new debug APK after each meaningful UI change and test on real Android hardware.
 - A successful APK build does not prove calls, uploads, biometric prompts, live streams or account recovery work end to end.
+
+
+## Backend staging readiness review
+
+- Added [BACKEND-STAGING-READINESS.md](./BACKEND-STAGING-READINESS.md), which records the current frontend's actual Supabase table usage, the schema assumptions that still need confirmation, and a safe staging migration/test order.
+- The review identified that the existing admin helper definition must be hardened and tested before the security proposal is run. It also confirms the current frontend reads/marks notifications but does not insert them directly.
+- This review is documentation only. No SQL was executed and no live Supabase policies, tables, buckets or records were changed.
