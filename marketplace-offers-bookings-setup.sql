@@ -117,9 +117,9 @@ with check (
     select 1
     from public.marketplace_offers o
     join public.marketplace_listings l on l.id = o.listing_id
-    where o.id = offer_id
-      and o.listing_id = listing_id
-      and o.owner_id = business_owner_id
+    where o.id = marketplace_bookings.offer_id
+      and o.listing_id = marketplace_bookings.listing_id
+      and o.owner_id = marketplace_bookings.business_owner_id
       and o.status = 'active'
       and l.status = 'active'
       and l.seller_id = business_owner_id
