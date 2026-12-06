@@ -52,7 +52,11 @@ const requiredFeatures = [
   ['Data Saver media opt-in', 'data-load-post-media'],
   ['In-feed repost action', 'data-act="repost"'],
   ['Repost original-post reference', 'shared_post_id'],
-  ['Repost handler', 'repostPost']
+  ['Repost handler', 'repostPost'],
+  ['WebRTC voice-call control', 'startVoiceCall'],
+  ['WebRTC video-call control', 'startVideoCall'],
+  ['WebRTC peer connection', 'RTCPeerConnection'],
+  ['Private Realtime call signaling', "call:'+ [currentUser.id,other].sort().join(':')"]
 ];
 
 for (const [label, marker] of requiredFeatures) {
@@ -73,6 +77,13 @@ assert(!html.includes('shareDemo('), 'Remove the demo-only share control before 
 assert(!html.includes('Friend connections will be connected'), 'A fake Add Friend control remains.');
 assert(!html.includes('Comments will be connected in the next stage'), 'A fake comment control remains.');
 assert(html.includes('normal mobile data charges may still apply'), 'The carrier zero-rating limitation must be clear to members.');
+
+
+const callSql = fs.readFileSync(path.join(root, 'realtime-call-signaling-setup.sql'), 'utf8');
+assert(/on realtime\\.messages/i.test(callSql), 'Call signaling SQL must apply policies to Supabase Realtime messages.');
+assert(/for select/i.test(callSql) && /for insert/i.test(callSql), 'Call signaling SQL must authorize both receiving and sending.');
+assert(/auth\\.uid\\(\\)::text/i.test(callSql), 'Call signaling policies must restrict access to authenticated participants.');
+assert(/TURN relay/i.test(html), 'The call UI must disclose that TURN is needed for reliable connectivity.');
 
 const countyMap = html.match(/const countyFlagFiles=\{([^}]+)\}/);
 assert(countyMap, 'County flag mapping is missing.');
