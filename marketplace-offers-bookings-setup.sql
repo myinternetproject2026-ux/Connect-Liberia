@@ -136,6 +136,39 @@ with check (
 );
 
 grant select, insert, update, delete on public.marketplace_offers to authenticated;
+create or replace function public.guard_marketplace_booking_response()
+returns trigger
+language plpgsql
+security invoker
+set search_path = pg_catalog, public
+as $
+begin
+  if new.offer_id is distinct from old.offer_id
+    or new.listing_id is distinct from old.listing_id
+    or new.customer_id is distinct from old.customer_id
+    or new.business_owner_id is distinct from old.business_owner_id
+    or new.requested_start is distinct from old.requested_start
+    or new.requested_end is distinct from old.requested_end
+    or new.quantity is distinct from old.quantity
+    or new.customer_message is distinct from old.customer_message then
+    raise exception 'Booking request details cannot be changed after submission';
+  end if;
+  if auth.uid() is distinct from old.business_owner_id then
+    raise exception 'Only the business owner may respond to a booking request';
+  end if;
+  if old.status <> 'pending' or new.status not in ('confirmed','declined','cancelled','completed') then
+    raise exception 'This booking request cannot be changed in its current state';
+  end if;
+  new.updated_at := now();
+  return new;
+end;
+$;
+
+drop trigger if exists marketplace_booking_response_guard on public.marketplace_bookings;
+create trigger marketplace_booking_response_guard
+before update on public.marketplace_bookings
+for each row execute function public.guard_marketplace_booking_response();
+
 grant select, insert, update on public.marketplace_bookings to authenticated;
 
 comment on table public.marketplace_offers is
