@@ -156,3 +156,13 @@ Important rollout boundary: this is a production migration proposal, not a claim
 - These source changes require Supabase Auth redirect allow-list/email-template checks and real account tests. They have not yet been tested against a recovery email or email-change confirmation.
 - Detailed backend and rollout requirements for business pages, local-business exemptions, district data, optional biometrics, audio/video uploads, WebRTC calling, and live streaming are documented in `REQUESTED-FEATURES-IMPLEMENTATION-PLAN.md`.
 - No production database policies, schema, storage buckets, AI provider, or paid media service were changed or connected.
+
+
+## Business page approval and local exemption proposal (2026-12-06)
+
+- Added `business-pages-approval-proposal.sql` as an **unexecuted proposal**.
+- The proposed model separates showcase pages from ordinary community groups and supports business, media, institution and individual-creator page types.
+- Business page creation is gated by an approved business-verification record or a documented local-business exemption granted by an administrator. A user cannot grant their own exemption or self-approve a page.
+- Proof documents are represented by private storage object paths, not public URLs. Media and institutional pages require proof documents and administrator review.
+- The migration includes RLS, a SECURITY DEFINER admin helper, eligibility checks and approval-field protection. It must be reviewed against the exact live schema and tested on staging as the database owner before execution.
+- This SQL has **not** been applied to Supabase. No business page controls have been enabled in the website until the schema exists and the authorization rules are tested.
