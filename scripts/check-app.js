@@ -49,12 +49,19 @@ const requiredFeatures = [
   ['Email change confirmation', 'Send email-change confirmation'],
   ['Free Basic access information', 'Connect Liberia Free Basic'],
   ['Persistent Data Saver control', 'connectLiberiaDataSaver'],
-  ['Data Saver media opt-in', 'data-load-post-media']
+  ['Data Saver media opt-in', 'data-load-post-media'],
+  ['In-feed repost action', 'data-act="repost"'],
+  ['Repost original-post reference', 'shared_post_id'],
+  ['Repost handler', 'repostPost']
 ];
 
 for (const [label, marker] of requiredFeatures) {
   assert(html.includes(marker), 'Missing expected feature marker: ' + label);
 }
+
+const repostSql = fs.readFileSync(path.join(root, 'post-sharing-setup.sql'), 'utf8');
+assert(/add column if not exists shared_post_id/i.test(repostSql), 'Repost database setup is missing the shared_post_id migration.');
+assert(/references public\.posts\(id\)/i.test(repostSql), 'Repost database setup must reference the original post.');
 
 // Prevent accidental publication of privileged Supabase credentials in browser code.
 // The anon/publishable key is expected here; service-role and secret keys are not.
