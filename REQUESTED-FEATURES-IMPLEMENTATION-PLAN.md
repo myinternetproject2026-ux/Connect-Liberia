@@ -153,3 +153,16 @@ This is a standing product requirement:
 
 “Free to users” does not mean the network or infrastructure has no cost. Mobile carriers may still charge users for their ordinary internet data, and hosting, TURN relay, media delivery and storage can create operating costs. Prefer free/open-source and low-cost architecture during development, set abuse controls and capacity limits, and obtain explicit approval before committing Connect Liberia to paid infrastructure. Never promise unlimited calling or video capacity until it has been funded and load-tested.
 
+
+
+## Free Basic access and mobile-data saving
+
+The product direction is a free-to-use basic social experience for every member, with no subscription or per-use fee for messaging, text posts, comments, groups or notifications. The website and Android app share this policy and the same account.
+
+- Added a visible **Connect Liberia Free Basic** information panel to the home feed.
+- Added a persistent, device-local **Data Saver** switch (enabled by default). When enabled, the feed requests up to 25 newest posts instead of 100 and does not automatically download post photos/videos. A member can explicitly load each media item; this may use mobile data.
+- When Data Saver is off, feed media uses lazy image loading and video preload is disabled until playback.
+- This is a client-side data-reduction feature, not a carrier zero-rating arrangement. It cannot make the website or app work without any internet connection, and it cannot prevent Lonestar Cell MTN or Orange Liberia from charging for data.
+- To offer true no-bundle access, Connect Liberia must negotiate and obtain written zero-rating/sponsored-data approval from each mobile operator. The operator must confirm covered domains, APIs, authentication, messaging/realtime traffic, notifications, app traffic, video/call exclusions or inclusion, billing treatment, and technical test process.
+- Until those agreements exist, all features remain free of Connect Liberia user fees, but ordinary mobile data charges may apply. Offline caching is not a substitute for live messaging or calls.
+- Data Saver preference is stored only on the current device/browser; it is not synchronized to other devices.
