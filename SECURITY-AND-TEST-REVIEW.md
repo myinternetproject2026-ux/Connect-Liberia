@@ -166,3 +166,10 @@ Important rollout boundary: this is a production migration proposal, not a claim
 - Proof documents are represented by private storage object paths, not public URLs. Media and institutional pages require proof documents and administrator review.
 - The migration includes RLS, a SECURITY DEFINER admin helper, eligibility checks and approval-field protection. It must be reviewed against the exact live schema and tested on staging as the database owner before execution.
 - This SQL has **not** been applied to Supabase. No business page controls have been enabled in the website until the schema exists and the authorization rules are tested.
+
+
+## Optional daily habits profile feature (2026-12-06)
+
+- Added a Daily habits section to the profile editor with suggested everyday habits, a custom option, a 20-item limit and a public visibility checkbox.
+- Habit visibility defaults to private. Only the profile owner can insert, update or delete their choices; authenticated users can read choices only when the owner explicitly marks them public.
+- Added `profile-daily-habits-proposal.sql` for the dedicated table and RLS. It is **not executed**. Until it is reviewed and applied, the website will report that the database setup is pending and will not pretend the choices were saved.
