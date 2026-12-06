@@ -141,7 +141,7 @@ returns trigger
 language plpgsql
 security invoker
 set search_path = pg_catalog, public
-as $
+as $function$
 begin
   if new.offer_id is distinct from old.offer_id
     or new.listing_id is distinct from old.listing_id
@@ -162,7 +162,7 @@ begin
   new.updated_at := now();
   return new;
 end;
-$;
+$function$;
 
 drop trigger if exists marketplace_booking_response_guard on public.marketplace_bookings;
 create trigger marketplace_booking_response_guard
