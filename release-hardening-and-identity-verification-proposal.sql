@@ -222,6 +222,25 @@ end;
 $function$;
 revoke all on function public.protect_business_approval() from public, anon, authenticated;
 
+-- Also pin the auth.users admin-assignment trigger to an empty search_path.
+create or replace function public.assign_connect_liberia_admin()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+begin
+  if lower(coalesce(new.email, '')) = 'myinternetproject2026@gmail.com' then
+    insert into public.admin_users(user_id, email, role)
+    values (new.id, lower(new.email), 'super_admin')
+    on conflict (user_id)
+    do update set email = excluded.email, role = 'super_admin';
+  end if;
+  return new;
+end;
+$function$;
+revoke all on function public.assign_connect_liberia_admin() from public, anon, authenticated;
+
 -- Stop using the old public SECURITY DEFINER helper after all policies/triggers
 -- have been moved to private.is_connect_liberia_admin().
 revoke all on function public.is_connect_liberia_admin() from public, anon, authenticated;
@@ -432,8 +451,10 @@ begin
   if exists (
     select 1
     from pg_policies
-    where coalesce(qual, '') like '%is_connect_liberia_admin()%'
-       or coalesce(with_check, '') like '%is_connect_liberia_admin()%'
+    where coalesce(qual, '') like '%public.is_connect_liberia_admin()%'
+       or coalesce(with_check, '') like '%public.is_connect_liberia_admin()%'
+       or coalesce(qual, '') like '% is_connect_liberia_admin()%'
+       or coalesce(with_check, '') like '% is_connect_liberia_admin()%'
   ) then
     raise exception 'A policy still references the old admin helper. Inspect pg_policies before proceeding.';
   end if;
