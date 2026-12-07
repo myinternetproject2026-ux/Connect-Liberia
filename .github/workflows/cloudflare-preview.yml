@@ -1,0 +1,42 @@
+name: Deploy Connect Liberia Preview
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - modernization-work-2026-12-05
+    paths:
+      - 'index.html'
+      - 'manifest.webmanifest'
+      - 'service-worker.js'
+      - 'connect-liberia-icon.svg'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'scripts/**'
+      - 'wrangler.preview.jsonc'
+      - '.github/workflows/cloudflare-preview.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out development branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm ci
+      - name: Validate app
+        run: npm run check:app
+      - name: Prepare static website
+        run: npm run build:web
+      - name: Deploy separate Cloudflare preview Worker
+        run: npx --yes wrangler@4 deploy --config wrangler.preview.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
