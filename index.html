@@ -70,7 +70,7 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
 @media(max-width:680px){.market-search-row{grid-template-columns:1fr 1fr}.market-search-row #marketSearch{grid-column:1/-1}.market-results-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}}
 @media(max-width:460px){.market-search-row{grid-template-columns:1fr}.market-search-row #marketSearch{grid-column:auto}.market-results-grid{grid-template-columns:1fr 1fr;gap:10px}.market-card-image,.market-card-placeholder{height:135px}.market-card-content{padding:10px}.market-card-content h3{font-size:14px}.market-card-description{font-size:12px;min-height:48px}.market-card-actions .tiny-btn{display:none}.market-detail-body{padding:15px}}
 /* In-app Connect Liberia Guide */
-.help-launcher{position:fixed;right:18px;bottom:22px;z-index:80;border:0;border-radius:28px;padding:13px 18px;background:linear-gradient(120deg,#0038a8,#c8102e);color:#fff;font-weight:850;box-shadow:0 8px 25px #001c5860}
+.help-launcher{position:fixed;right:18px;bottom:22px;z-index:90;border:0;border-radius:28px;padding:13px 18px;background:linear-gradient(120deg,#0038a8,#c8102e);color:#fff;font-weight:850;box-shadow:0 8px 25px #001c5860;touch-action:none;user-select:none;cursor:grab}.help-launcher:active{cursor:grabbing}
 .help-panel{position:fixed;right:18px;bottom:82px;z-index:81;width:min(390px,calc(100vw - 28px));height:min(590px,calc(100vh - 112px));background:var(--card);border:1px solid var(--line);border-radius:19px;box-shadow:0 18px 60px #10182740;display:flex;flex-direction:column;overflow:hidden}
 .help-panel.hidden{display:none}
 .help-head{display:flex;align-items:center;gap:10px;padding:14px;background:linear-gradient(120deg,#0038a8,#c8102e);color:#fff;cursor:move;touch-action:none;user-select:none}.help-head:after{content:'Drag to move';font-size:10px;opacity:.8;white-space:nowrap}.help-panel.is-dragging{transition:none!important;user-select:none}
@@ -635,7 +635,28 @@ async function sendConnectHelpMessage(message){
 function initConnectHelp(){
  const panel=$('connectHelpPanel'),launcher=$('connectHelpLauncher'),close=$('connectHelpClose'),form=$('connectHelpForm'),input=$('connectHelpInput'),handle=panel&&panel.querySelector('.help-head');
  if(!panel||!launcher||!form||!input)return;
- launcher.onclick=()=>{panel.classList.toggle('hidden');if(!panel.classList.contains('hidden'))input.focus()};
+ let launcherDragged=false,launcherPointer=null;
+ launcher.addEventListener('pointerdown',e=>{
+  launcherPointer={id:e.pointerId,startX:e.clientX,startY:e.clientY,left:launcher.getBoundingClientRect().left,top:launcher.getBoundingClientRect().top,moved:false};
+  launcher.setPointerCapture(e.pointerId);
+ });
+ launcher.addEventListener('pointermove',e=>{
+  if(!launcherPointer||launcherPointer.id!==e.pointerId)return;
+  const dx=e.clientX-launcherPointer.startX,dy=e.clientY-launcherPointer.startY;
+  if(!launcherPointer.moved&&Math.hypot(dx,dy)<6)return;
+  launcherPointer.moved=true;
+  const x=Math.max(6,Math.min(window.innerWidth-launcher.offsetWidth-6,launcherPointer.left+dx));
+  const y=Math.max(6,Math.min(window.innerHeight-launcher.offsetHeight-6,launcherPointer.top+dy));
+  launcher.style.left=x+'px';launcher.style.top=y+'px';launcher.style.right='auto';launcher.style.bottom='auto';
+  e.preventDefault();
+ });
+ const finishLauncherDrag=e=>{
+  if(!launcherPointer||launcherPointer.id!==e.pointerId)return;
+  launcherDragged=launcherPointer.moved;launcherPointer=null;
+ };
+ launcher.addEventListener('pointerup',finishLauncherDrag);
+ launcher.addEventListener('pointercancel',finishLauncherDrag);
+ launcher.onclick=()=>{if(launcherDragged){launcherDragged=false;return}panel.classList.toggle('hidden');if(!panel.classList.contains('hidden'))input.focus()};
  close.onclick=()=>panel.classList.add('hidden');
  form.onsubmit=e=>{e.preventDefault();const value=input.value;input.value='';sendConnectHelpMessage(value)};
  document.querySelectorAll('[data-help-prompt]').forEach(b=>b.onclick=()=>sendConnectHelpMessage(b.dataset.helpPrompt));
