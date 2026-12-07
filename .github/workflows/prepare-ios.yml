@@ -1,0 +1,23 @@
+name: Prepare Connect Liberia iOS project
+on:
+  workflow_dispatch:
+  push:
+    paths: ['index.html','package.json','capacitor.config.ts','scripts/**','mobile-assets/**','app-icon.svg','.github/workflows/prepare-ios.yml']
+jobs:
+  prepare:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install
+      - run: python3 -m pip install cairosvg
+      - run: python3 scripts/render-mobile-assets.py
+      - run: npm run prepare:web
+      - run: npx cap add ios
+      - run: npx cap sync ios
+      - uses: actions/upload-artifact@v4
+        with:
+          name: connect-liberia-ios-xcode-project
+          path: ios/App
+          if-no-files-found: error

@@ -90,6 +90,14 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
 @media(max-width:480px){.help-top-button{padding:8px 9px;font-size:12px}.help-panel{right:8px;top:64px;width:calc(100vw - 16px);height:min(540px,calc(100vh - 78px))}}
 
 </style>
+
+<meta name="description" content="Connect Liberia — your world, connected. Connect with people, share updates, message, and discover businesses across Liberia and beyond.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/app-icon.svg">
+<link rel="apple-touch-icon" href="/app-icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Connect Liberia">
 </head>
 <body>
 <div id="authView" class="auth-wrap">
@@ -654,5 +662,11 @@ updateAuth();
 </div>
 
 
+
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
+</script>
 </body>
 </html>

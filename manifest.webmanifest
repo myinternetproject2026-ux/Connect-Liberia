@@ -1,0 +1,19 @@
+{
+  "name": "Connect Liberia",
+  "short_name": "Connect Liberia",
+  "description": "Your world, connected.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0038a8",
+  "theme_color": "#0038a8",
+  "icons": [
+    {
+      "src": "/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
