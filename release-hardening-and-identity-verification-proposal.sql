@@ -382,6 +382,7 @@ begin
 end;
 $function$;
 revoke all on function private.guard_identity_verification_status() from public, anon, authenticated;
+grant execute on function private.guard_identity_verification_status() to authenticated;
 
 drop trigger if exists guard_identity_verification_status on public.identity_verifications;
 create trigger guard_identity_verification_status
