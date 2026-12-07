@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Connect Liberia",
+  "short_name": "Connect Liberia",
+  "description": "Connect with friends, communities and businesses across Liberia and the world.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f0f2f5",
+  "theme_color": "#0038a8",
+  "icons": [
+    {
+      "src": "./connect-liberia-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
