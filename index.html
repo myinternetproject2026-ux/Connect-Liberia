@@ -200,6 +200,11 @@ async function renderMessages(){
   if(!activeMessageUser)return;
   const {data,error}=await supabaseClient.from('messages').select('*').or('and(sender_id.eq.'+currentUser.id+',receiver_id.eq.'+activeMessageUser.id+'),and(sender_id.eq.'+activeMessageUser.id+',receiver_id.eq.'+currentUser.id+')').order('created_at',{ascending:true}).limit(200);
   if(error){conversationBox.textContent='Could not load messages: '+error.message+'. The existing messages table may use different column names or permissions; no database changes were made.';return}
+  // Mark incoming messages as read. RLS permits this only for the signed-in receiver.
+  if(data?.some(m=>m.receiver_id===currentUser.id&&!m.is_read)){
+   const {error:readError}=await supabaseClient.from('messages').update({is_read:true}).eq('sender_id',activeMessageUser.id).eq('receiver_id',currentUser.id).eq('is_read',false);
+   if(readError)console.warn('Could not mark messages as read:',readError.message);
+  }
   conversationBox.innerHTML='';
   const heading=document.createElement('h3');heading.textContent=activeMessageUser.full_name||activeMessageUser.username||'Member';conversationBox.append(heading);
   const list=document.createElement('div');list.style.cssText='display:grid;gap:8px;max-height:360px;overflow:auto;padding:8px 0';
@@ -214,7 +219,7 @@ async function renderMessages(){
  }
  let timer;search.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(loadPeople,250)});
  await loadPeople();
- messageChannel=supabaseClient.channel('connect-liberia-messages-'+currentUser.id).on('postgres_changes',{event:'*',schema:'public',table:'messages'},payload=>{const m=payload.new||payload.old;if(activeMessageUser&&m&&(m.sender_id===activeMessageUser.id||m.receiver_id===activeMessageUser.id)){clearTimeout(messageRefreshTimer);messageRefreshTimer=setTimeout(loadConversation,250)}}).subscribe();
+ messageChannel=supabaseClient.channel('connect-liberia-messages-'+currentUser.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},payload=>{const m=payload.new;if(activeMessageUser&&m&&(m.sender_id===activeMessageUser.id||m.receiver_id===activeMessageUser.id)){clearTimeout(messageRefreshTimer);messageRefreshTimer=setTimeout(loadConversation,250)}}).subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')toast('Messenger live updates are temporarily unavailable. Refresh the conversation to see new messages.')});
 }
 async function renderWatch(){const root=$('featureGrid');root.innerHTML='<div class="feature" style="grid-column:1/-1"><h3>Watch & Reels</h3><p>Video upload, playback and live streaming are not connected yet. I have left this section safe rather than showing buttons that cannot work.</p></div>'}
 async function showPage(page){
