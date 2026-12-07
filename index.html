@@ -144,6 +144,38 @@ async function showProfile(){showPage('profile');if(!currentUser)return;const {d
 async function searchPeople(term){if(!term.trim())return;const {data,error}=await supabaseClient.from('profiles').select('id,username,full_name,bio').or(`username.ilike.%${term}%,full_name.ilike.%${term}%`).limit(20);if(error)return toast(error.message);if(!data?.length)return toast('No matching members found.');const choice=prompt('Members found:\n'+data.map((p,i)=>`${i+1}. ${p.full_name||p.username} (@${p.username})`).join('\n')+'\n\nEnter a number to follow:');const i=Number(choice)-1;if(!Number.isInteger(i)||!data[i]||data[i].id===currentUser.id)return;const {error:followError}=await supabaseClient.from('followers').insert({follower_id:currentUser.id,following_id:data[i].id});if(followError){if(followError.code==='23505')return toast('You already follow this member.');return toast(followError.message)}toast('You are now following '+(data[i].full_name||data[i].username)+'.')}
 $('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter')searchPeople(e.target.value)});
 function toggleDark(){document.body.classList.toggle('dark')}
+async function renderFriends(){
+ const root=$('featureGrid');
+ if(!currentUser){root.innerHTML='<div class="feature">Please sign in to find and follow members.</div>';return}
+ root.innerHTML='<section class="feature" style="grid-column:1/-1"><h3>Find people</h3><p class="muted">Discover members and follow their updates.</p><input id="friendsSearch" class="input" placeholder="Search by name or username" aria-label="Search members"></section><div id="friendsResults" style="grid-column:1/-1;display:grid;gap:12px">Loading members…</div>';
+ const search=$('friendsSearch'), results=$('friendsResults');
+ let timer;
+ async function load(){
+  const term=search.value.trim();
+  let query=supabaseClient.from('profiles').select('id,username,full_name,bio').neq('id',currentUser.id).limit(40);
+  if(term) query=query.or('username.ilike.%'+term+'%,full_name.ilike.%'+term+'%');
+  const [people,following]=await Promise.all([query, supabaseClient.from('followers').select('following_id').eq('follower_id',currentUser.id)]);
+  if(people.error){results.textContent='Could not load members: '+people.error.message;return}
+  if(following.error){results.textContent='Could not load follow status: '+following.error.message;return}
+  const followed=new Set((following.data||[]).map(x=>x.following_id));
+  if(!people.data?.length){results.textContent='No members found. Try another search.';return}
+  results.innerHTML='';
+  for(const p of people.data){
+   const card=document.createElement('article');card.className='feature';
+   const name=p.full_name||p.username||'Connect Liberia member';
+   card.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><b>'+esc(name)+'</b><p class="muted" style="margin:4px 0">@'+esc(p.username||'member')+'</p><p style="margin:4px 0">'+esc(p.bio||'')+'</p></div><button class="btn '+(followed.has(p.id)?'btn-light':'btn-primary')+'" type="button">'+(followed.has(p.id)?'Following':'Follow')+'</button></div>';
+   const btn=card.querySelector('button');
+   btn.disabled=followed.has(p.id);
+   btn.addEventListener('click',async()=>{btn.disabled=true;const saved=await supabaseClient.from('followers').insert({follower_id:currentUser.id,following_id:p.id});if(saved.error){btn.disabled=false;toast(saved.error.code==='23505'?'You already follow this member.':saved.error.message);return}btn.textContent='Following';btn.className='btn btn-light';toast('You are now following '+name+'.')});
+   results.append(card);
+  }
+ }
+ search.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(load,250)});
+ await load();
+}
+async function renderGroups(){const root=$('featureGrid');root.innerHTML='<div class="feature" style="grid-column:1/-1"><h3>Groups & communities</h3><p>Group pages are not connected to the database yet. Your existing group data will not be changed. This section needs its membership and group-message fields connected before it can safely create or join groups.</p></div>'}
+async function renderMessages(){const root=$('featureGrid');root.innerHTML='<div class="feature" style="grid-column:1/-1"><h3>Messenger</h3><p>Messaging is not connected to the website interface yet. No messages have been changed or deleted. This section needs the message conversation and delivery fields connected before sending can be enabled.</p></div>'}
+async function renderWatch(){const root=$('featureGrid');root.innerHTML='<div class="feature" style="grid-column:1/-1"><h3>Watch & Reels</h3><p>Video upload, playback and live streaming are not connected yet. I have left this section safe rather than showing buttons that cannot work.</p></div>'}
 async function showPage(page){
  $('homePage').classList.toggle('hidden',page!=='home');$('otherPage').classList.toggle('hidden',page==='home');document.querySelectorAll('.navitem').forEach(n=>n.classList.toggle('active',n.dataset.page===page));
  const titles={profile:'My profile',friends:'Find people',groups:'Groups & communities',watch:'Watch & Reels',marketplace:'Marketplace',admin:'Business verification documents',events:'Events',jobs:'Jobs',messages:'Messenger',notifications:'Notifications',contact:'Contact & Help'};
