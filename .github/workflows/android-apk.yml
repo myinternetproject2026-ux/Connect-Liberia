@@ -1,0 +1,88 @@
+name: Build Connect Liberia Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - modernization-work-2026-12-05
+      - integration-review-2026-12-07
+    paths:
+      - 'index.html'
+      - 'www/**'
+      - '.github/workflows/**'
+      - 'manifest.webmanifest'
+      - 'service-worker.js'
+      - 'connect-liberia-icon.svg'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'capacitor.config.json'
+      - 'worker.js'
+      - 'wrangler.jsonc'
+      - 'wrangler.preview.jsonc'
+      - 'scripts/**'
+      - '*.sql'
+      - '**/*.sql'
+      - '.github/workflows/android-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install app dependencies
+        run: npm install
+
+      - name: Report dependency security audit
+        run: |
+          npm audit --json > npm-audit-report.json || true
+          node -e "const r=require('./npm-audit-report.json'); console.log('Dependency audit summary:', JSON.stringify(r.metadata?.vulnerabilities || {})); for (const [name,v] of Object.entries(r.vulnerabilities || {})) console.log(name, JSON.stringify({severity:v.severity, direct:v.isDirect, range:v.range, nodes:v.nodes, fixAvailable:v.fixAvailable, via:(v.via||[]).map(x=>typeof x==='string'?x:{name:x.name,title:x.title,url:x.url,range:x.range})}));"
+          npm ls tar --all || true
+          # npm's dry-run output is diagnostic text on some npm versions, even
+          # when --json is supplied. Preserve it for review without parsing it
+          # as JSON or allowing the report step to block the build.
+          npm audit fix --dry-run > npm-audit-fix-preview.txt 2>&1 || true
+          echo "Saved non-mutating npm audit fix preview to npm-audit-fix-preview.txt"
+          tail -n 30 npm-audit-fix-preview.txt || true
+
+      - name: Validate website JavaScript and app assets
+        run: npm run check:app
+
+      - name: Prepare shared website files
+        run: npm run build:web
+
+      - name: Validate Cloudflare Worker bundle without deploying
+        run: npx wrangler deploy --dry-run --config wrangler.jsonc
+
+      - name: Generate Android project
+        run: npx cap add android
+
+      - name: Sync website into Android app
+        run: npx cap sync android
+
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: connect-liberia-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14

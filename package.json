@@ -1,0 +1,21 @@
+{
+  "name": "connect-liberia",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Connect Liberia website and Android application",
+  "scripts": {
+    "check:app": "node scripts/check-app.js",
+    "build:web": "node scripts/prepare-web.js",
+    "android:sync": "npm run build:web && cap sync android",
+    "android:open": "cap open android",
+    "build": "npm run check:app && npm run build:web"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3",
+    "wrangler": "^4.135.0"
+  }
+}

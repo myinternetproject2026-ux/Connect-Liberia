@@ -3,7 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Shared Connect Liberia interface for web and Capacitor Android app. -->
 <meta name="theme-color" content="#0038a8">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./connect-liberia-icon.svg" type="image/svg+xml">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Connect Liberia — Your world, connected</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -18,7 +24,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}a{color:inherit;text-de
 .sidebar{position:sticky;top:84px}.side-card,.card{background:var(--card);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}.side-card{padding:14px;margin-bottom:14px}.side-title{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:800;padding:7px 10px 10px}.navitem{display:flex;align-items:center;gap:12px;padding:11px 10px;border-radius:10px;font-weight:650;color:#303b4b;border:0;background:transparent;width:100%;text-align:left}.navitem .ico{width:24px;text-align:center;font-size:19px}.navitem.active{background:#eaf0fb;color:#0038a8}.main{min-width:0}.card{padding:16px;margin-bottom:15px}.welcome{background:linear-gradient(120deg,#173c80,#0038a8 65%,#0038a8);color:#fff;border:0;padding:22px}.welcome h1{margin:0 0 7px;font-size:25px;letter-spacing:-.7px}.welcome p{margin:0;color:#eaf0fb}.welcome .tag{display:inline-block;margin-top:13px;padding:6px 10px;border-radius:20px;background:#ffffff20;font-size:12px}
 .auth-wrap{max-width:470px;margin:45px auto;padding:18px}.auth-card{padding:28px}.auth-brand{text-align:center;margin-bottom:20px}.auth-brand .brand-mark{margin:auto;width:52px;height:52px;font-size:26px}.auth-brand h1{font-size:27px;margin:12px 0 3px}.auth-brand p{margin:0;color:var(--muted)}.field{margin:13px 0}.field label{display:block;font-weight:700;font-size:13px;margin-bottom:6px}.field input,.field textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:13px 14px;background:#fff;outline:none}.field input:focus,.field textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #0038a820}.btn{border:0;border-radius:10px;padding:12px 17px;font-weight:800}.btn-primary{background:var(--green);color:#ffffff}.btn-primary:hover{background:#c8102e}.btn-light{background:var(--soft);color:var(--ink)}.btn-block{width:100%}.btn:disabled{opacity:.6;cursor:wait}.auth-switch{text-align:center;color:var(--muted);margin:17px 0 0}.text-btn{border:0;background:none;color:var(--green2);font-weight:800}.message{font-size:13px;margin:12px 0 0;min-height:18px}.message.error{color:#b42318}.message.success{color:#25803a}.fineprint{text-align:center;color:var(--muted);font-size:12px;margin-top:17px}
 .hidden{display:none!important}
-.stories{display:flex;gap:11px;overflow-x:auto;padding:2px 0 5px}.story{flex:0 0 112px;height:165px;border-radius:13px;position:relative;overflow:hidden;color:#fff;background:linear-gradient(145deg,#173c80,#c8102e);display:flex;align-items:flex-end;padding:11px;font-weight:800;box-shadow:inset 0 -60px 40px #0005}.story:nth-child(2){background:linear-gradient(145deg,#295d88,#72b9e8)}.story:nth-child(3){background:linear-gradient(145deg,#7a3f85,#ed9bcb)}.story:nth-child(4){background:linear-gradient(145deg,#b56a22,#f3cb68)}.story:nth-child(5){background:linear-gradient(145deg,#344e8b,#91a8ee)}.story.add{background:#eaf0fb;color:#0038a8;align-items:center;justify-content:center;text-align:center;box-shadow:none;border:1px dashed #aabce9}
+.story-viewer{position:fixed;inset:0;background:#080d18ee;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px}.story-viewer-card{width:min(100%,520px);height:min(82vh,780px);position:relative;border-radius:18px;overflow:hidden;background:#17243b;color:white;display:flex;flex-direction:column;justify-content:flex-end;padding:22px;background-size:cover;background-position:center}.story-viewer-card:before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#0008,transparent 35%,#0009)}.story-viewer-card>*{position:relative}.story-viewer-close{position:absolute;right:14px;top:14px;z-index:2;border:0;border-radius:50%;width:40px;height:40px;background:#0008;color:white;font-size:23px}.story-viewer-caption{font-size:19px;font-weight:750;white-space:pre-wrap;overflow-wrap:anywhere}.stories{display:flex;gap:11px;overflow-x:auto;padding:2px 0 5px}.story{flex:0 0 112px;height:165px;border-radius:13px;position:relative;overflow:hidden;color:#fff;background:linear-gradient(145deg,#173c80,#c8102e);display:flex;align-items:flex-end;padding:11px;font-weight:800;box-shadow:inset 0 -60px 40px #0005}.story:nth-child(2){background:linear-gradient(145deg,#295d88,#72b9e8)}.story:nth-child(3){background:linear-gradient(145deg,#7a3f85,#ed9bcb)}.story:nth-child(4){background:linear-gradient(145deg,#b56a22,#f3cb68)}.story:nth-child(5){background:linear-gradient(145deg,#344e8b,#91a8ee)}.story.add{background:#eaf0fb;color:#0038a8;align-items:center;justify-content:center;text-align:center;box-shadow:none;border:1px dashed #aabce9}
 .composer-top{display:flex;gap:11px;align-items:center}.composer-top input{flex:1;border:0;border-radius:25px;background:var(--bg);padding:13px 17px;outline:none}.composer-actions{display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.composer-actions button{flex:1;min-width:105px;border:0;background:transparent;border-radius:9px;padding:9px;font-weight:700;color:#526071}.composer-actions button:hover{background:var(--soft)}
 .post-head{display:flex;align-items:center;gap:10px}.post-meta{flex:1;min-width:0}.post-meta strong{display:block}.post-meta small{color:var(--muted)}.post-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:14px 0}.post-media{width:100%;max-height:520px;object-fit:cover;border-radius:12px;background:var(--soft)}.post-actions{display:flex;gap:4px;border-top:1px solid var(--line);margin-top:13px;padding-top:8px}.post-actions button{flex:1;border:0;background:transparent;padding:10px 4px;border-radius:8px;color:#5b6675;font-weight:750}.post-actions button:hover{background:var(--soft)}.post-stats{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:10px}
 .suggestion{display:flex;align-items:center;gap:10px;margin:12px 0}.suggestion div:nth-child(2){flex:1}.suggestion small{display:block;color:var(--muted)}.tiny-btn{border:0;border-radius:8px;background:#eaf0fb;color:#0038a8;padding:7px 10px;font-weight:800}
@@ -31,6 +37,7 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
 @media(max-width:720px){.topbar{height:58px;padding:0 12px;gap:10px}.brand{min-width:0;font-size:18px}.brand-mark{width:34px;height:34px}.searchbox{display:none}.top-actions{gap:5px}.user-pill span{display:none}.shell{display:block;margin:12px auto;padding:0 10px}.leftbar{display:none}.main{padding-bottom:65px}.card{padding:13px;margin-bottom:11px}.welcome{padding:18px}.welcome h1{font-size:22px}.story{flex-basis:98px;height:145px}.bottomnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);z-index:30;justify-content:space-around;padding:7px 4px calc(7px + env(safe-area-inset-bottom))}.bottomnav button{border:0;background:transparent;color:var(--muted);font-size:11px;display:grid;gap:2px;justify-items:center}.bottomnav b{font-size:20px}.auth-wrap{margin:18px auto;padding:10px}.auth-card{padding:22px}.feature-grid{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:no-preference){.card,.side-card{animation:rise .25s ease both}@keyframes rise{from{opacity:.7;transform:translateY(5px)}to{opacity:1;transform:none}}}
 
+.county-flag-preview{display:flex;align-items:center;gap:10px;min-height:12px;margin:4px 0 12px;color:var(--muted);font-size:13px;font-weight:700}.county-flag-preview img{width:76px;height:46px;object-fit:contain;border:1px solid var(--line);border-radius:5px;background:#fff}.chat-theme-options{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.chat-theme-options button{border:1px solid var(--line);border-radius:18px;padding:7px 11px;font-size:12px;font-weight:750;background:var(--card);color:var(--ink)}.chat-theme-options button[aria-pressed=true]{outline:2px solid #0038a8}.chat-call-note{font-size:12px;color:var(--muted);margin:8px 0}
 .market-card{background:var(--card);border:1px solid var(--line);border-radius:15px;overflow:hidden;box-shadow:var(--shadow);min-width:0;transition:transform .18s ease,box-shadow .18s ease}.market-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px #14233a18}.market-tag{font-size:11px;font-weight:800;background:#eaf0fb;color:#173c80;border-radius:20px;padding:5px 9px}.market-chip{border:1px solid var(--line);background:var(--soft);color:var(--muted);cursor:pointer}.market-chip.active{background:#0038a8;color:white;border-color:#0038a8}.market-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.market-span{grid-column:1/-1}.market-form-grid .field{margin:8px 0}.market-form-grid .input{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--card);color:var(--ink)}.market-form-grid textarea{resize:vertical}.market-form-grid .input:focus,#marketSearch:focus,#marketCategory:focus{outline:2px solid #0038a833;border-color:#0038a8}@media(max-width:560px){.market-form-grid{grid-template-columns:1fr}.market-span{grid-column:auto}#marketSearch{min-width:0}.market-hero{padding:19px!important}}
 </style>
 </head>
@@ -39,8 +46,8 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
  <section class="card auth-card">
   <div class="auth-brand"><div class="brand-mark">C</div><h1>Connect <span style="color:var(--green2)">Liberia</span></h1><p>Your people. Your stories. Your world.</p></div>
   <form id="authForm">
-   <div class="field"><label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" required></div>
-   <div class="field"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required></div>
+   <div class="field"><label for="authEmail">Email address</label><input id="authEmail" name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="name@example.com" required></div>
+   <div class="field"><label for="authPassword">Password</label><input id="authPassword" name="password" type="password" autocomplete="current-password" minlength="8" placeholder="Enter your password" required></div>
    <button id="authSubmit" class="btn btn-primary btn-block" type="submit">Log in</button>
   </form>
   <form id="recoveryForm" class="hidden" style="margin-top:16px">
@@ -52,18 +59,19 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
   <p id="authMessage" class="message" role="status" aria-live="polite"></p>
   <p class="auth-switch"><span id="authSwitchText">Don't have an account?</span> <button id="authSwitch" class="text-btn" type="button">Create account</button></p>
   <p style="text-align:center;margin:12px 0 0"><button id="forgotPassword" class="text-btn" type="button">Forgot password?</button></p>
-  <p class="fineprint">Email and password only. No Google sign-in and no phone-number OTP.</p><p class="fineprint">Need help? <a href="mailto:myinternetproject2026@gmail.com">Email support</a> · <a href="tel:+231775553191">Call +231 (077) 555-3191</a></p>
+    <p class="fineprint">Email and password only. No Google sign-in and no phone-number OTP.</p><p class="fineprint">Need help? <a href="mailto:myinternetproject2026@gmail.com">Email support</a> · <a href="tel:+231775553191">Call +231 (077) 555-3191</a></p>
  </section>
 </div>
 
 <div id="appView" class="hidden">
  <header class="topbar">
-  <a class="brand" href="#" onclick="return showPage('home')"><span class="brand-mark">C</span><span>Connect<span>Liberia</span></span></a>
+  <a class="brand" href="#" aria-label="Connect Liberia home — Liberia" title="Connect Liberia — Liberia" onclick="return showPage('home')"><span class="brand-mark" aria-label="Liberia flag">🇱🇷</span><span>Connect<span>Liberia</span></span></a>
   <div class="searchbox"><b>⌕</b><input id="searchInput" placeholder="Search Connect Liberia"></div>
   <div class="top-actions">
    <button class="icon-btn" title="Messenger" aria-label="Messenger" onclick="showPage('messages')">✉</button>
    <button class="icon-btn" title="Notifications" onclick="showPage('notifications')">♧</button>
-   <button class="icon-btn" title="Toggle dark mode" onclick="toggleDark()">☾</button>
+   <button class="btn btn-light hidden" id="installAppButton" type="button">Install app</button>
+   <button class="btn btn-light" id="dataSaverButton" type="button" aria-pressed="true" title="Reduce media and feed loading">Data Saver: On</button><button class="icon-btn" title="Toggle dark mode" onclick="toggleDark()">☾</button>
    <button class="user-pill" onclick="showPage('profile')"><span class="avatar" id="topAvatar">CL</span><span id="topName">Member</span></button>
    <button class="btn btn-light" id="signOutButton">Sign out</button>
   </div>
@@ -73,16 +81,20 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
    <div class="side-card">
     <button class="navitem active" data-page="home" onclick="showPage('home')"><span class="ico">⌂</span>Home</button>
     <button class="navitem" data-page="profile" onclick="showPage('profile')"><span class="ico">◉</span>My profile</button>
+    <button class="navitem" id="identityNav" data-page="identity" onclick="showPage('identity')"><span class="ico">▣</span>Identity verification</button>
     <button class="navitem" data-page="friends" onclick="showPage('friends')"><span class="ico">♧</span>Friends</button>
     <button class="navitem" data-page="groups" onclick="showPage('groups')"><span class="ico">◎</span>Groups</button>
     <button class="navitem" data-page="saved" onclick="showPage('saved')"><span class="ico">★</span>Saved posts</button>
     <button class="navitem" data-page="watch" onclick="showPage('watch')"><span class="ico">▷</span>Watch & Reels</button>
+    <button class="navitem" data-page="saved" onclick="showPage('saved')"><span class="ico">★</span>Saved posts</button>
     <button class="navitem" data-page="marketplace" onclick="showPage('marketplace')"><span class="ico">▣</span>Marketplace</button>
     <button class="navitem hidden" id="adminNav" data-page="admin" onclick="showPage('admin')"><span class="ico">✓</span>Business verification</button>
+    <button class="navitem hidden" id="identityAdminNav" data-page="identity-admin" onclick="showPage('identity-admin')"><span class="ico">✓</span>Identity review</button>
     <button class="navitem" data-page="events" onclick="showPage('events')"><span class="ico">▦</span>Events</button>
     <button class="navitem" data-page="jobs" onclick="showPage('jobs')"><span class="ico">▤</span>Jobs</button>
     <button class="navitem" data-page="messages" onclick="showPage('messages')"><span class="ico">✉</span>Messenger</button>
      <button class="navitem" data-page="contact" onclick="showPage('contact')"><span class="ico">☎</span>Contact & Help</button>
+    <button class="navitem" data-page="help" onclick="showPage('help')"><span class="ico">✦</span>Help Assistant</button>
    </div>
    <div class="side-card"><div class="side-title">Your shortcuts</div><div class="muted" style="padding:8px 10px">Your groups and saved posts are available from the menu.</div></div>
   </aside>
@@ -90,15 +102,16 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
   <main class="main" id="mainContent">
    <section id="homePage">
     <div class="card welcome"><h1 id="welcomeTitle">Welcome to Connect Liberia!</h1><p>Connect with friends, share your moments and discover communities around the world.</p><span class="tag">🇱🇷 Built to connect Liberia with the world</span></div>
+    <section class="card"><div class="section-head"><h3>Identity verification</h3><span class="market-tag">REQUIRED</span></div><p class="muted">All members must verify with a government-issued identity document. International members can use an accepted ID issued by their own country.</p><button class="btn btn-primary" type="button" onclick="showPage('identity')">Verify my identity</button></section><section class="card" aria-label="Free Basic access"><div class="section-head"><h3>🇱🇷 Connect Liberia Free Basic</h3><span class="market-tag">FREE</span></div><p style="margin:0 0 8px">Messaging, text posts, comments, groups and notifications are free to use on Connect Liberia. Turn on Data Saver to reduce media loading and save your internet bundle.</p><p class="muted" style="font-size:12px;margin:0">Free mobile-data access depends on agreements with Lonestar Cell MTN and Orange Liberia. Until an operator approves zero-rating, normal mobile data charges may still apply.</p></section>
     <div class="card"><div class="section-head"><h3>Stories</h3><small class="muted">Posts shared as stories stay visible for 24 hours</small></div><div class="stories" id="storiesList"><button type="button" class="story add" id="addStoryButton">＋<br>Add story</button></div></div>
     <div class="card">
      <div class="composer-top"><div class="avatar" id="composerAvatar">ME</div><input id="postText" placeholder="What's on your mind?"></div>
-     <div class="composer-actions"><button onclick="document.getElementById('postFile').click()">▧ Photo / video</button><button onclick="toast('Live video will be added in a later stage.')">◉ Live video</button><button type="button" id="feelingButton">☺ Feeling / activity</button><input id="postFile" type="file" accept="image/*,video/*" class="hidden"></div>
+     <div class="composer-actions"><button onclick="document.getElementById('postFile').click()">▧ Photo / video</button><button type="button" disabled title="Live streaming is not available yet" aria-disabled="true">◉ Live video · Coming later</button><button type="button" id="feelingButton">☺ Feeling / activity</button><input id="postFile" type="file" accept="image/*,video/*" class="hidden"></div>
      <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn btn-primary" id="publishButton">Share post</button></div>
      <p class="muted" style="font-size:11px;margin:10px 0 0">Posts are saved to your Connect Liberia database. Photos and videos can be uploaded to Connect Liberia Storage.</p>
     </div>
     <div style="display:flex;justify-content:flex-end;margin:0 0 10px"><button class="btn btn-light" onclick="loadFeed()" type="button">Refresh feed</button></div><div id="feed">
-     <article class="card post"><div class="post-head"><div class="avatar">CL</div><div class="post-meta"><strong>Connect Liberia</strong><small>Official community · Welcome</small></div><span class="tiny-btn">Official</span></div><p class="post-text">Welcome to Connect Liberia! 🌍🇱🇷 A new place to connect with friends, share your stories, discover communities and build meaningful relationships around the world.</p><div style="background:linear-gradient(120deg,#0038a8,#c8102e);border-radius:12px;padding:45px 15px;text-align:center;color:#fff;font-size:25px;font-weight:900;letter-spacing:1px">CONNECT LIBERIA</div><div class="post-stats"><span>💚 Welcome to the community</span><span>Be kind. Stay connected.</span></div><div class="post-actions"><button onclick="likeDemo(this)">♡ Like</button><button onclick="toast('Comments will be connected in the next stage.')">▢ Comment</button><button onclick="shareDemo()">↗ Share</button></div></article>
+     <div class="card"><b>Welcome to the community.</b><p class="muted">Your real community posts will appear here. Share your first update, photo or video above.</p></div>
     </div>
    </section>
    <section id="otherPage" class="hidden"><div class="card"><h2 class="page-title" id="otherTitle">Connect Liberia</h2><p id="otherDescription" class="muted"></p><div class="feature-grid" id="featureGrid"></div></div></section>
@@ -106,11 +119,11 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
 
   <aside class="sidebar rightbar">
    <div class="side-card"><div class="section-head"><strong>Trending topics</strong><small class="muted">Explore</small></div><div class="trend"><b>#Liberia</b><small>Community conversations</small></div><div class="trend"><b>#AfricanCreators</b><small>Creative voices</small></div><div class="trend"><b>#SmallBusiness</b><small>Business and ideas</small></div><div class="trend"><b>#Technology</b><small>What's new</small></div></div>
-   <div class="side-card"><strong>People you may know</strong><div class="suggestion"><div class="avatar">A</div><div><b>Community member</b><small>Suggested connection</small></div><button class="tiny-btn" onclick="toast('Friend connections will be connected in a later stage.')">Add</button></div><div class="suggestion"><div class="avatar">L</div><div><b>Liberia community</b><small>Suggested group</small></div><button class="tiny-btn" onclick="showPage('groups')">View</button></div></div>
+   <div class="side-card"><strong>Discover Connect Liberia</strong><button class="navitem" type="button" onclick="showPage('friends')"><span class="ico">♧</span>Find and follow people</button><button class="navitem" type="button" onclick="showPage('groups')"><span class="ico">◎</span>Explore community groups</button><button class="navitem" type="button" onclick="showPage('marketplace')"><span class="ico">▣</span>Browse marketplace</button></div>
    <div class="side-card"><strong>Need help?</strong><p class="muted">Contact Connect Liberia support.</p><p><a href="mailto:myinternetproject2026@gmail.com">myinternetproject2026@gmail.com</a></p><p><a href="tel:+231775553191">+231 (077) 555-3191</a></p></div><div class="side-card"><strong>Connect Liberia</strong><p class="muted">Connecting people, empowering communities and bringing the world closer.</p><small class="muted">© 2026 Connect Liberia</small></div>
   </aside>
  </div>
- <nav class="bottomnav"><button onclick="showPage('home')"><b>⌂</b>Home</button><button onclick="showPage('friends')"><b>♧</b>Friends</button><button onclick="showPage('watch')"><b>▷</b>Watch</button><button onclick="showPage('marketplace')"><b>▣</b>Market</button><button onclick="showPage('profile')"><b>◉</b>Profile</button><button onclick="showPage('contact')"><b>☎</b>Help</button></nav>
+ <nav class="bottomnav"><button onclick="showPage('home')"><b>⌂</b>Home</button><button onclick="showPage('friends')"><b>♧</b>Friends</button><button onclick="showPage('watch')"><b>▷</b>Watch</button><button onclick="showPage('marketplace')"><b>▣</b>Market</button><button onclick="showPage('profile')"><b>◉</b>Profile</button><button onclick="showPage('help')"><b>✦</b>Help</button></nav>
 </div>
 <div id="toast" class="toast hidden"></div>
 
@@ -118,38 +131,200 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
 /* Connect Liberia — connected to the existing Supabase tables. */
 const SUPABASE_URL='https://hojvmimwroulakwyhfin.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_klAQtZshYH6D5eSuPgtcNA_TAHSWrxR';
+// Keep identity enforcement off during website testing until its private storage bucket and reviewed database policies are installed.
+// The verification page remains available; enabling this gate requires a completed backend migration and acceptance tests.
+const IDENTITY_VERIFICATION_GATE_ENABLED=false;
 const REDIRECT_URL=window.location.origin+window.location.pathname;
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 let authMode='login',currentUser=null,currentProfile=null,feedBusy=false,currentFeeling='',recoveryMode=false;
 const $=id=>document.getElementById(id);
+function updateDataSaverUI(){const button=$('dataSaverButton');if(button){button.textContent='Data Saver: '+(dataSaverEnabled?'On':'Off');button.setAttribute('aria-pressed',String(dataSaverEnabled));button.title=dataSaverEnabled?'Media is held back until requested to save data.':'Feed media may load normally.'}}
+$('dataSaverButton').addEventListener('click',()=>{dataSaverEnabled=!dataSaverEnabled;localStorage.setItem('connectLiberiaDataSaver',dataSaverEnabled?'on':'off');updateDataSaverUI();toast(dataSaverEnabled?'Data Saver is on. Feed media will not load automatically.':'Data Saver is off. Feed media can load normally.');loadFeed()});
+updateDataSaverUI();
 function toast(message){$('toast').textContent=message;$('toast').classList.remove('hidden');clearTimeout(window._toastTimer);window._toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),3200)}
 function authMessage(message,type=''){$('authMessage').textContent=message;$('authMessage').className='message '+type}
 function setAuthMode(mode){authMode=mode;const signup=mode==='signup';$('authSubmit').textContent=signup?'Create account':'Log in';$('authPassword').autocomplete=signup?'new-password':'current-password';$('authSwitchText').textContent=signup?'Already have an account?':"Don't have an account?";$('authSwitch').textContent=signup?'Log in':'Create account';authMessage('')}
 $('authSwitch').addEventListener('click',()=>setAuthMode(authMode==='signup'?'login':'signup'));
-$('authForm').addEventListener('submit',async e=>{e.preventDefault();const email=$('authEmail').value.trim(),password=$('authPassword').value;if(password.length<8)return authMessage('Use a password with at least 8 characters.','error');$('authSubmit').disabled=true;authMessage('Please wait…');try{if(authMode==='signup'){const {data,error}=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:REDIRECT_URL}});if(error)throw error;if(data.session){await ensureProfile(data.user);authMessage('Account created. Welcome to Connect Liberia.','success')}else{authMessage('Registration received. Confirm your email, then log in.','success');$('authForm').reset()}}else{const {error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)throw error;authMessage('Signed in.','success');await updateAuth()}}catch(err){authMessage(err.message||'Unable to continue.','error')}finally{$('authSubmit').disabled=false;$('authSubmit').textContent=authMode==='signup'?'Create account':'Log in'}});
-$('forgotPassword').addEventListener('click',async()=>{let email=$('authEmail').value.trim();if(!email){email=(prompt('Enter the email address you used to create your Connect Liberia account:')||'').trim();if(!email){authMessage('Enter your account email address to reset your password.','error');return}$('authEmail').value=email}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){authMessage('Please enter a valid email address.','error');return}const button=$('forgotPassword');button.disabled=true;authMessage('Sending password reset email…');try{const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:REDIRECT_URL});if(error)throw error;authMessage('Reset request accepted. Check your inbox and spam folder. If no email arrives, the website email service needs SMTP setup.','success')}catch(err){authMessage(err.message||'Could not send the reset email.','error')}finally{button.disabled=false}});
+$('authForm').addEventListener('submit',async e=>{e.preventDefault();const email=$('authEmail').value.trim(),password=$('authPassword').value;if(password.length<8)return authMessage('Use a password with at least 8 characters.','error');$('authSubmit').disabled=true;authMessage('Please wait…');try{if(authMode==='signup'){const {data,error}=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:REDIRECT_URL}});if(error)throw error;if(data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0){authMessage('An account with this email already exists. Log in instead, or use Forgot password to set a new password.','error');return}if(data.session){await ensureProfile(data.user);authMessage('Account created. Welcome to Connect Liberia.','success');$('authPassword').value=''}else{authMessage('Account request accepted. Check your email for the confirmation link. If it does not arrive, email delivery must be restored before you can sign in.','success');$('authForm').reset()}}else{const {error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)throw error;authMessage('Signed in.','success');await updateAuth()}}catch(err){const msg=String(err.message||'');authMessage(/rate limit|email.*send/i.test(msg)?'Supabase has temporarily limited confirmation emails. Please wait before trying again; the email service needs its SMTP sender configured.':msg||'Unable to continue.','error')}finally{$('authSubmit').disabled=false;$('authSubmit').textContent=authMode==='signup'?'Create account':'Log in';}});
+$('forgotPassword').addEventListener('click',async()=>{let email=$('authEmail').value.trim();if(!email){email=(prompt('Enter the email address you used to create your Connect Liberia account:')||'').trim();if(!email){authMessage('Enter your account email address to reset your password.','error');return}$('authEmail').value=email}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){authMessage('Please enter a valid email address.','error');return}const button=$('forgotPassword');button.disabled=true;authMessage('Sending password reset email…');try{const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:REDIRECT_URL});if(error)throw error;authMessage('Reset request accepted. Check your inbox and spam folder. If no email arrives, the website email service needs SMTP setup.','success')}catch(err){const msg=String(err.message||'');authMessage(/rate limit|email.*send/i.test(msg)?'Password reset emails are temporarily rate-limited. Please wait before requesting another email; the email sender needs SMTP configuration.':msg||'Could not send the reset email.','error')}finally{button.disabled=false;}});
 $('recoveryForm').addEventListener('submit',async e=>{e.preventDefault();const password=$('newPassword').value,confirm=$('confirmNewPassword').value;if(password.length<8)return authMessage('Use at least 8 characters.','error');if(password!==confirm)return authMessage('The passwords do not match.','error');const button=$('saveNewPassword');button.disabled=true;try{const {error}=await supabaseClient.auth.updateUser({password});if(error)throw error;recoveryMode=false;$('recoveryForm').classList.add('hidden');$('authForm').classList.remove('hidden');$('authPassword').value='';authMessage('Your password has been changed. Signing you in…','success');await updateAuth()}catch(err){authMessage(err.message||'Could not update the password. Request a new reset email.','error')}finally{button.disabled=false}});
-$('signOutButton').addEventListener('click',async()=>{const {error}=await supabaseClient.auth.signOut();if(error)toast(error.message)});
+$('signOutButton').addEventListener('click',async()=>{const button=$('signOutButton');button.disabled=true;try{const {error}=await supabaseClient.auth.signOut();if(error)throw error;currentUser=null;currentProfile=null;await updateAuth();toast('You have signed out.')}catch(err){toast(err.message||'Could not sign out. Please try again.')}finally{button.disabled=false}});
 async function ensureProfile(user){if(!user)return null;const fallback=(user.email||'member').split('@')[0].replace(/[^a-zA-Z0-9_]/g,'').slice(0,24)||'member';const {data,error}=await supabaseClient.from('profiles').upsert({id:user.id,username:fallback,full_name:user.user_metadata?.full_name||fallback,updated_at:new Date().toISOString()},{onConflict:'id'}).select().maybeSingle();if(error){console.warn('Profile setup:',error.message);const q=await supabaseClient.from('profiles').select('*').eq('id',user.id).maybeSingle();currentProfile=q.data||null}else currentProfile=data;return currentProfile}
-let isConnectAdmin=false;
-async function refreshAdminAccess(){isConnectAdmin=false;const n=$('adminNav');if(!currentUser){if(n)n.classList.add('hidden');return}const q=await supabaseClient.from('admin_users').select('user_id').eq('user_id',currentUser.id).maybeSingle();isConnectAdmin=!!q.data&&!q.error;if(n)n.classList.toggle('hidden',!isConnectAdmin)}
+let isConnectAdmin=false,identityVerified=false;
+async function refreshIdentityStatus(){identityVerified=false;if(!currentUser)return false;const q=await supabaseClient.from('identity_verifications').select('verification_status').eq('user_id',currentUser.id).maybeSingle();identityVerified=!q.error&&q.data?.verification_status==='verified';return identityVerified}
+async function refreshAdminAccess(){isConnectAdmin=false;const n=$('adminNav'),i=$('identityAdminNav');if(!currentUser){if(n)n.classList.add('hidden');if(i)i.classList.add('hidden');return}const q=await supabaseClient.from('admin_users').select('user_id').eq('user_id',currentUser.id).maybeSingle();isConnectAdmin=!!q.data&&!q.error;if(n)n.classList.toggle('hidden',!isConnectAdmin);if(i)i.classList.toggle('hidden',!isConnectAdmin)}
 async function renderBusinessAdmin(){const root=$('featureGrid');root.innerHTML='<div class="feature" style="grid-column:1/-1"><h3>Business verification documents</h3><div id="businessReviewList">Loading…</div></div>';const q=await supabaseClient.from('business_verifications').select('*').order('submitted_at',{ascending:false});const box=$('businessReviewList');if(q.error){box.textContent=q.error.message;return}if(!q.data?.length){box.textContent='No applications yet.';return}box.innerHTML='';for(const app of q.data){const c=document.createElement('div');c.className='feature';c.innerHTML='<b>'+esc(app.business_name)+'</b><p>'+esc(app.category)+' · '+esc(app.location)+'</p><p>'+esc(app.proof_type)+' · '+esc(app.status)+'</p><a target="_blank" rel="noopener">Open private proof document</a><p><textarea placeholder="Reason if rejecting"></textarea></p><button class="btn btn-primary">Approve</button> <button class="btn btn-light">Reject</button>';const link=c.querySelector('a');const signed=await supabaseClient.storage.from('business-registration-documents').createSignedUrl(app.document_path,300);if(signed.data?.signedUrl){link.href=signed.data.signedUrl}else link.textContent='Document unavailable';const buttons=c.querySelectorAll('button');buttons[0].onclick=async()=>{let x=await supabaseClient.from('business_verifications').update({status:'approved',reviewed_at:new Date().toISOString(),reviewed_by:currentUser.id,rejection_reason:null}).eq('id',app.id);if(x.error)return toast(x.error.message);x=await supabaseClient.from('marketplace_listings').update({business_verification_status:'approved',status:'active'}).eq('id',app.listing_id);if(x.error)return toast(x.error.message);toast('Business approved.');renderBusinessAdmin()};buttons[1].onclick=async()=>{const reason=c.querySelector('textarea').value.trim();if(!reason)return toast('Enter a rejection reason.');let x=await supabaseClient.from('business_verifications').update({status:'rejected',rejection_reason:reason,reviewed_at:new Date().toISOString(),reviewed_by:currentUser.id}).eq('id',app.id);if(x.error)return toast(x.error.message);x=await supabaseClient.from('marketplace_listings').update({business_verification_status:'rejected'}).eq('id',app.listing_id);if(x.error)return toast(x.error.message);toast('Application rejected.');renderBusinessAdmin()};box.append(c)}}
-async function updateAuth(){const {data,error}=await supabaseClient.auth.getUser();if(error)console.warn('Session check:',error.message);currentUser=data?.user||null;if(recoveryMode){$('authView').classList.remove('hidden');$('appView').classList.add('hidden');return}$('authView').classList.toggle('hidden',!!currentUser);$('appView').classList.toggle('hidden',!currentUser);if(currentUser){try{await ensureProfile(currentUser)}catch(err){console.warn('Profile setup:',err.message)}try{await refreshAdminAccess()}catch(err){console.warn('Admin access check:',err.message)}const name=currentProfile?.full_name||currentProfile?.username||(currentUser.email||'Member').split('@')[0];$('topName').textContent=name;$('welcomeTitle').textContent='Welcome, '+name+'!';const photo=currentProfile&&currentProfile.avatar_url;if(photo){$('topAvatar').innerHTML='<img src="'+esc(photo)+'" alt="Profile photo">';$('composerAvatar').innerHTML='<img src="'+esc(photo)+'" alt="Profile photo">'}else{$('topAvatar').textContent=name.slice(0,1).toUpperCase();$('composerAvatar').textContent=name.slice(0,1).toUpperCase()}await loadFeed()}}
+async function renderIdentityVerification(){
+ const root=$('featureGrid');
+ root.innerHTML='<div class="feature" style="grid-column:1/-1"><h3>Verify your identity</h3><p class="muted">Identity verification is required for every Connect Liberia member. Submit a valid government-issued document from your own country. Members outside Liberia do not need a Liberian ID.</p><div id="identityCurrentStatus">Checking your verification status…</div><div id="identitySubmissionForm" class="hidden" style="margin-top:14px"><div class="field"><label for="identityDocumentType">Document type</label><select id="identityDocumentType"><option value="passport">Passport</option><option value="national_id">National / government ID card</option><option value="drivers_license">Driver’s licence</option><option value="other_government_id">Other government-issued ID</option></select></div><div class="field"><label for="identityDocumentCountry">Country that issued this document</label><input id="identityDocumentCountry" maxlength="100" required placeholder="Your country"></div><div class="field"><label for="identityDocumentFile">Upload document (PDF, JPG or PNG; maximum 10 MB)</label><input id="identityDocumentFile" type="file" accept="application/pdf,image/jpeg,image/png"></div><button class="btn btn-primary" id="submitIdentityDocument" type="button">Submit identity document securely</button><p class="muted" id="identityUploadNotice">Your document is stored privately. It is not displayed on your public profile.</p></div></div>';
+ const statusBox=$('identityCurrentStatus'),form=$('identitySubmissionForm');
+ const q=await supabaseClient.from('identity_verifications').select('id,user_id,document_type,document_country,verification_status,document_path,rejection_reason,submitted_at,reviewed_at').eq('user_id',currentUser.id).maybeSingle();
+ if(q.error){identityVerified=false;statusBox.textContent='Secure identity submission is not available until the identity database setup is completed. Your account data has not been changed.';return}
+ const row=q.data;identityVerified=row?.verification_status==='verified';
+ const showForm=!row||row.verification_status==='rejected'||!row.document_path;
+ if(row?.verification_status==='verified')statusBox.innerHTML='<p><b>Identity verified</b> · Your identity review is complete.</p>';
+ else if(row?.verification_status==='pending'&&row.document_path)statusBox.innerHTML='<p><b>Verification pending</b> · Your document was submitted securely and is waiting for administrator review.</p>';
+ else if(row?.verification_status==='rejected')statusBox.innerHTML='<p><b>Additional information required</b></p><p>'+esc(row.rejection_reason||'Your previous submission was not approved. Please submit a valid government-issued document.')+'</p>';
+ else if(row&&!row.document_path)statusBox.innerHTML='<p><b>Document needed</b> · Your existing verification record needs a secure document attachment.</p>';
+ else statusBox.innerHTML='<p><b>Not yet verified</b> · Submit your government-issued identity document to begin review.</p>';
+ if(!showForm)return;
+ form.classList.remove('hidden');
+ if(row?.document_type)$('identityDocumentType').value=row.document_type;
+ $('identityDocumentCountry').value=row?.document_country||currentProfile?.country||'Liberia';
+ $('submitIdentityDocument').onclick=async()=>{
+  const button=$('submitIdentityDocument'),file=$('identityDocumentFile').files?.[0],country=$('identityDocumentCountry').value.trim(),type=$('identityDocumentType').value,notice=$('identityUploadNotice');
+  if(!country)return toast('Enter the country that issued your document.');
+  if(!file)return toast('Choose your identity document first.');
+  if(!['application/pdf','image/jpeg','image/png'].includes(file.type))return toast('Use a PDF, JPG or PNG document.');
+  if(file.size>10*1024*1024)return toast('Your document must be 10 MB or smaller.');
+  button.disabled=true;button.textContent='Uploading securely…';
+  let uploadedPath=null;const previousPath=row?.document_path||null;
+  try{
+   const ext=file.type==='application/pdf'?'pdf':file.type==='image/png'?'png':'jpg';
+   const random=window.crypto?.randomUUID?window.crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);
+   const path=currentUser.id+'/'+Date.now()+'-'+random+'.'+ext;uploadedPath=path;
+   const upload=await supabaseClient.storage.from('identity-verification-documents').upload(path,file,{upsert:false,contentType:file.type});
+   if(upload.error)throw upload.error;
+   const payload={user_id:currentUser.id,document_type:type,document_country:country,document_path:path,verification_status:'pending',rejection_reason:null,reviewed_at:null,reviewed_by:null,submitted_at:new Date().toISOString()};
+   const saved=row?await supabaseClient.from('identity_verifications').update(payload).eq('user_id',currentUser.id).select('id').single():await supabaseClient.from('identity_verifications').insert(payload).select('id').single();
+   if(saved.error)throw saved.error;
+   if(previousPath&&previousPath!==path){const removed=await supabaseClient.storage.from('identity-verification-documents').remove([previousPath]);if(removed.error)console.warn('Old unlinked identity file cleanup:',removed.error.message)}
+   uploadedPath=null;toast('Your identity document was submitted securely.');await renderIdentityVerification();
+  }catch(err){
+   if(uploadedPath){const removed=await supabaseClient.storage.from('identity-verification-documents').remove([uploadedPath]);if(removed.error)console.warn('Unlinked identity upload cleanup:',removed.error.message)}
+   notice.textContent='Submission could not be completed: '+(err.message||'Please try again after the secure identity setup is applied.');toast('Identity submission failed.')
+  }finally{button.disabled=false;button.textContent='Submit identity document securely'}
+ };
+}
+async function renderIdentityAdmin(){
+ const root=$('featureGrid');
+ root.innerHTML='<div class="feature" style="grid-column:1/-1"><h3>Identity verification review</h3><p class="muted">Only authorized administrators can open these private identity documents. Use them only to verify the member’s identity.</p><div id="identityReviewList">Loading submissions…</div></div>';
+ const box=$('identityReviewList');
+ const q=await supabaseClient.from('identity_verifications').select('id,user_id,document_type,document_country,verification_status,document_path,rejection_reason,submitted_at').order('submitted_at',{ascending:false});
+ if(q.error){box.textContent='Could not load identity submissions: '+q.error.message;return}
+ if(!q.data?.length){box.textContent='No identity submissions yet.';return}
+ const userIds=[...new Set(q.data.map(x=>x.user_id))],profiles=await supabaseClient.from('profiles').select('id,full_name,username').in('id',userIds);
+ const profileMap=new Map((profiles.data||[]).map(x=>[x.id,x]));box.innerHTML='';
+ for(const record of q.data){
+  const profile=profileMap.get(record.user_id)||{},card=document.createElement('div');card.className='feature';card.style.marginTop='10px';
+  card.innerHTML='<b>'+esc(profile.full_name||profile.username||'Connect Liberia member')+'</b><p class="muted">'+esc(record.document_country)+' · '+esc(record.document_type.replaceAll('_',' '))+'</p><p><b>Status:</b> '+esc(record.verification_status)+' · <small>'+esc(new Date(record.submitted_at).toLocaleString())+'</small></p><a target="_blank" rel="noopener">Open private document (5-minute link)</a><p><textarea maxlength="500" placeholder="Reason for rejection (required only when rejecting)">'+esc(record.rejection_reason||'')+'</textarea></p><button class="btn btn-primary" type="button">Approve identity</button> <button class="btn btn-light" type="button">Reject / request new document</button>';
+  const link=card.querySelector('a');
+  if(record.document_path){const signed=await supabaseClient.storage.from('identity-verification-documents').createSignedUrl(record.document_path,300);if(signed.data?.signedUrl)link.href=signed.data.signedUrl;else link.textContent='Private document unavailable'}else link.textContent='No document file is attached';
+  const buttons=card.querySelectorAll('button');buttons[0].disabled=record.verification_status==='verified'||!record.document_path;
+  buttons[0].onclick=async()=>{buttons[0].disabled=true;const saved=await supabaseClient.from('identity_verifications').update({verification_status:'verified',reviewed_at:new Date().toISOString(),reviewed_by:currentUser.id,rejection_reason:null}).eq('id',record.id).select('id').single();if(saved.error){buttons[0].disabled=false;return toast(saved.error.message)}toast('Identity verified.');await renderIdentityAdmin()};
+  buttons[1].onclick=async()=>{const reason=card.querySelector('textarea').value.trim();if(!reason)return toast('Enter the reason for requesting a new document.');buttons[1].disabled=true;const saved=await supabaseClient.from('identity_verifications').update({verification_status:'rejected',reviewed_at:new Date().toISOString(),reviewed_by:currentUser.id,rejection_reason:reason}).eq('id',record.id).select('id').single();if(saved.error){buttons[1].disabled=false;return toast(saved.error.message)}toast('A new identity document has been requested.');await renderIdentityAdmin()};
+  box.append(card);
+ }
+}
+
+async function updateAuth(){const {data,error}=await supabaseClient.auth.getUser();if(error)console.warn('Session check:',error.message);currentUser=data?.user||null;if(recoveryMode){$('authView').classList.remove('hidden');$('appView').classList.add('hidden');return}$('authView').classList.toggle('hidden',!!currentUser);$('appView').classList.toggle('hidden',!currentUser);if(currentUser){try{await ensureProfile(currentUser)}catch(err){console.warn('Profile setup:',err.message)}try{await refreshAdminAccess()}catch(err){console.warn('Admin access check:',err.message)}try{await refreshIdentityStatus()}catch(err){identityVerified=false}const name=currentProfile?.full_name||currentProfile?.username||(currentUser.email||'Member').split('@')[0];$('topName').textContent=name;$('welcomeTitle').textContent='Welcome, '+name+'!';const photo=currentProfile&&currentProfile.avatar_url;if(photo){$('topAvatar').innerHTML='<img src="'+esc(photo)+'" alt="Profile photo">';$('composerAvatar').innerHTML='<img src="'+esc(photo)+'" alt="Profile photo">'}else{$('topAvatar').textContent=name.slice(0,1).toUpperCase();$('composerAvatar').textContent=name.slice(0,1).toUpperCase()}await loadFeed();if(IDENTITY_VERIFICATION_GATE_ENABLED&&!identityVerified)await showPage('identity')}}
 supabaseClient.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){recoveryMode=true;$('authView').classList.remove('hidden');$('appView').classList.add('hidden');$('authForm').classList.add('hidden');$('recoveryForm').classList.remove('hidden');authMessage('Enter and confirm your new password.','success')}setTimeout(updateAuth,0)});
 function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function normalizeMemberSearch(value){return String(value||'').normalize('NFKC').replace(/[^\p{L}\p{N}\s-]/gu,' ').replace(/\s+/g,' ').trim().slice(0,60)}
 function avatarHTML(profile){const name=profile?.full_name||profile?.username||'Member';return profile?.avatar_url?`<div class="avatar"><img src="${esc(profile.avatar_url)}" alt=""></div>`:`<div class="avatar">${esc(name.slice(0,1).toUpperCase())}</div>`}
-async function loadFeed(){if(!currentUser||feedBusy)return;feedBusy=true;const feed=$('feed');feed.innerHTML='<div class="card">Loading community posts…</div>';try{const {data:allPosts,error}=await supabaseClient.from('posts').select('*').order('created_at',{ascending:false}).limit(100);if(error)throw error;const posts=(allPosts||[]).filter(p=>p.media_type!=='story');await loadStories((allPosts||[]).filter(p=>p.media_type==='story'));if(!posts.length){feed.innerHTML='<div class="card"><b>Your community feed is ready.</b><p class="muted">Be the first to share something with Connect Liberia.</p></div>';return}const ids=[...new Set(posts.map(p=>p.user_id))],postIds=posts.map(p=>p.id);const [pr,rr,sr]=await Promise.all([supabaseClient.from('profiles').select('id,username,full_name,avatar_url').in('id',ids),supabaseClient.from('reactions').select('post_id,user_id,reaction_type').in('post_id',postIds),supabaseClient.from('saved_posts').select('post_id').eq('user_id',currentUser.id).in('post_id',postIds)]);const profiles=new Map((pr.data||[]).map(x=>[x.id,x]));const reactions=rr.data||[],saved=new Set((sr.data||[]).map(x=>x.post_id));feed.innerHTML='';for(const post of posts){const profile=profiles.get(post.user_id)||{full_name:'Connect Liberia member'};const mine=reactions.some(r=>r.post_id===post.id&&r.user_id===currentUser.id);const count=reactions.filter(r=>r.post_id===post.id).length;const el=document.createElement('article');el.className='card post';el.innerHTML=`<div class="post-head">${avatarHTML(profile)}<div class="post-meta"><strong>${esc(profile.full_name||profile.username||'Member')}</strong><small>${new Date(post.created_at).toLocaleString()}</small></div></div>${post.content?`<p class="post-text">${esc(post.content)}</p>`:''}${post.media_url?(post.media_type==='video'?`<video class="post-media" controls src="${esc(post.media_url)}"></video>`:`<img class="post-media" src="${esc(post.media_url)}" alt="Post media">`):''}<div class="post-stats"><span>${count} reaction${count===1?'':'s'}</span></div><div class="post-actions"><button data-act="like">${mine?'♥ Liked':'♡ Like'}</button><button data-act="comment">▢ Comment</button><button data-act="save">${saved.has(post.id)?'★ Saved':'☆ Save'}</button><button data-act="share">↗ Share</button></div><div class="comments-area" id="comments-${post.id}"></div>`;el.querySelector('[data-act=like]').onclick=()=>toggleReaction(post.id,mine);el.querySelector('[data-act=comment]').onclick=()=>addComment(post.id);el.querySelector('[data-act=save]').onclick=()=>toggleSave(post.id,saved.has(post.id));el.querySelector('[data-act=share]').onclick=()=>sharePost(post.id);feed.append(el)}}catch(err){feed.innerHTML=`<div class="card"><b>Could not load the feed.</b><p>${esc(err.message)}</p><button class="btn btn-light" onclick="loadFeed()">Try again</button></div>`}finally{feedBusy=false}}
-async function loadStories(stories){const box=$('storiesList');if(!box)return;const fresh=(stories||[]).filter(x=>Date.now()-new Date(x.created_at).getTime()<24*60*60*1000);const {data:profiles}=fresh.length?await supabaseClient.from('profiles').select('id,username,full_name,avatar_url').in('id',[...new Set(fresh.map(x=>x.user_id))]):{data:[]};const map=new Map((profiles||[]).map(p=>[p.id,p]));box.innerHTML='<button type="button" class="story add" id="addStoryButton">＋<br>Add story</button>';document.getElementById('addStoryButton').onclick=createStory;fresh.forEach(story=>{const p=map.get(story.user_id)||{};const card=document.createElement('button');card.type='button';card.className='story';card.style.border='0';card.style.textAlign='left';card.textContent=p.full_name||p.username||'Member';card.title=story.content||'View story';card.onclick=()=>alert((p.full_name||p.username||'Member')+'\n\n'+(story.content||''));box.append(card)})}
-async function createStory(){if(!currentUser)return toast('Please sign in first.');const content=prompt('Write your story (it will be visible for 24 hours):');if(content===null||!content.trim())return;const btn=$('addStoryButton');if(btn)btn.disabled=true;const {error}=await supabaseClient.from('posts').insert({user_id:currentUser.id,content:content.trim(),media_url:null,media_type:'story'});if(error){if(btn)btn.disabled=false;return toast('Story was not saved: '+error.message)}toast('Your story has been shared for 24 hours.');await loadFeed()}
-$('addStoryButton').addEventListener('click',createStory);
+async function loadFeed(){if(!currentUser||feedBusy)return;feedBusy=true;const feed=$('feed');feed.innerHTML='<div class="card">Loading community posts…</div>';try{const {data:allPosts,error}=await supabaseClient.from('posts').select('*').order('created_at',{ascending:false}) .limit(dataSaverEnabled?25:100);if(error)throw error;const posts=(allPosts||[]).filter(p=>p.media_type!=='story');await loadStories();if(!posts.length){feed.innerHTML='<div class="card"><b>Your community feed is ready.</b><p class="muted">Be the first to share something with Connect Liberia.</p></div>';return}const sharedIds=[...new Set(posts.map(p=>p.shared_post_id).filter(Boolean))];const [sharedResult]=sharedIds.length?await Promise.all([supabaseClient.from('posts').select('*').in('id',sharedIds)]):[{data:[]}];const sharedPosts=new Map((sharedResult?.data||[]).map(p=>[p.id,p]));const ids=[...new Set([...posts.map(p=>p.user_id),...(sharedResult?.data||[]).map(p=>p.user_id)])],postIds=posts.map(p=>p.id);const [pr,rr,sr]=await Promise.all([supabaseClient.from('profiles').select('id,username,full_name,avatar_url').in('id',ids),supabaseClient.from('reactions').select('post_id,user_id,reaction_type').in('post_id',postIds),supabaseClient.from('saved_posts').select('post_id').eq('user_id',currentUser.id).in('post_id',postIds)]);const profiles=new Map((pr.data||[]).map(x=>[x.id,x]));const reactions=rr.data||[],saved=new Set((sr.data||[]).map(x=>x.post_id));feed.innerHTML='';for(const post of posts){const profile=profiles.get(post.user_id)||{full_name:'Connect Liberia member'};const mine=reactions.some(r=>r.post_id===post.id&&r.user_id===currentUser.id);const count=reactions.filter(r=>r.post_id===post.id).length;const original=post.shared_post_id?sharedPosts.get(post.shared_post_id):null;const originalProfile=original?(profiles.get(original.user_id)||{full_name:'Connect Liberia member'}):null;const originalCard=original?`<div class="feature" style="margin:10px 0;border:1px solid var(--line);border-radius:12px;padding:12px"><small>Originally posted by <b>${esc(originalProfile.full_name||originalProfile.username||'Member')}</b></small>${original.content?`<p class="post-text">${esc(original.content)}</p>`:''}${original.media_url?(dataSaverEnabled?`<small>Original media hidden to save data.</small>`:(original.media_type==='video'?`<video class="post-media" controls preload="none" src="${esc(original.media_url)}"></video>`:`<img class="post-media" loading="lazy" decoding="async" src="${esc(original.media_url)}" alt="Shared post media">`)):''}<small>${new Date(original.created_at).toLocaleString()}</small></div>`:'<small>Original post is no longer available.</small>';const el=document.createElement('article');el.className='card post';el.innerHTML=`<div class="post-head">${avatarHTML(profile)}<div class="post-meta"><strong>${esc(profile.full_name||profile.username||'Member')}</strong><small>${new Date(post.created_at).toLocaleString()}</small></div></div>${post.content?`<p class="post-text">${esc(post.content)}</p>`:''}${original?originalCard:''}${post.media_url?(dataSaverEnabled?`<div class="feature" style="margin-top:10px"><small>Photo or video hidden to save data.</small><br><button class="tiny-btn" type="button" data-load-post-media>Load media (uses data)</button></div>`:(post.media_type==='video'?`<video class="post-media" controls preload="none" src="${esc(post.media_url)}"></video>`:`<img class="post-media" loading="lazy" decoding="async" src="${esc(post.media_url)}" alt="Post media">`)):''}<div class="post-stats"><span>${count} reaction${count===1?'':'s'}</span></div><div class="post-actions"><button data-act="like">${mine?'♥ Liked':'♡ Like'}</button><button data-act="comment">▢ Comment</button><button data-act="save">${saved.has(post.id)?'★ Saved':'☆ Save'}</button><button data-act="repost">↻ Repost</button><button data-act="share">↗ Share link</button><button data-act="report">⚑ Report</button></div><div class="comments-area" id="comments-${post.id}"></div>`;const mediaLoader=el.querySelector('[data-load-post-media]');if(mediaLoader)mediaLoader.onclick=()=>{const media=post.media_type==='video'?document.createElement('video'):document.createElement('img');media.className='post-media';if(post.media_type==='video'){media.controls=true;media.preload='none'}else{media.loading='lazy';media.decoding='async';media.alt='Post media'}media.src=post.media_url;mediaLoader.parentElement.replaceWith(media)};el.querySelector('[data-act=like]').onclick=()=>toggleReaction(post.id,mine);el.querySelector('[data-act=comment]').onclick=()=>addComment(post.id);el.querySelector('[data-act=save]').onclick=()=>toggleSave(post.id,saved.has(post.id));el.querySelector('[data-act=repost]').onclick=(e)=>repostPost(original?original.id:post.id,e.currentTarget);el.querySelector('[data-act=share]').onclick=()=>sharePost(post.id);el.querySelector('[data-act=report]').onclick=()=>reportPost(post.id,post.user_id);feed.append(el)}}catch(err){feed.innerHTML=`<div class="card"><b>Could not load the feed.</b><p>${esc(err.message)}</p><button class="btn btn-light" onclick="loadFeed()">Try again</button></div>`}finally{feedBusy=false}}
+function isStoryVideo(story){
+ const url=String(story?.media_url||'').split('?')[0].toLowerCase();
+ return /\\.(mp4|webm|mov|m4v)$/.test(url);
+}
+async function loadStories(){
+ const box=$('storiesList');if(!box)return;
+ box.innerHTML='<button type="button" class="story add" id="addStoryButton">＋<br>Add story</button>';
+ $('addStoryButton').onclick=createStory;
+ const cutoff=new Date(Date.now()-24*60*60*1000).toISOString();
+ const {data:stories,error}=await supabaseClient.from('posts').select('id,user_id,content,media_url,media_type,created_at').eq('media_type','story').gte('created_at',cutoff).order('created_at',{ascending:false}).limit(100);
+ if(error){console.warn('Stories could not be loaded:',error.message);return}
+ const fresh=stories||[];
+ const {data:profiles}=fresh.length?await supabaseClient.from('profiles').select('id,username,full_name,avatar_url').in('id',[...new Set(fresh.map(x=>x.user_id))]):{data:[]};
+ const map=new Map((profiles||[]).map(p=>[p.id,p]));
+ fresh.forEach(story=>{
+  const p=map.get(story.user_id)||{},name=p.full_name||p.username||'Member';
+  const card=document.createElement('button');card.type='button';card.className='story';card.style.border='0';card.style.textAlign='left';card.title=story.content||'View story';
+  if(story.media_url&&isStoryVideo(story)){
+   card.style.background='linear-gradient(145deg,#102d63,#c8102e)';
+   const videoTag=document.createElement('span');videoTag.textContent='▶ VIDEO';videoTag.style.cssText='position:absolute;top:10px;left:9px;padding:5px 7px;border-radius:7px;background:#0009;color:white;font-size:11px';card.append(videoTag);
+  }else if(story.media_url&&!dataSaverEnabled){
+   const thumb=document.createElement('img');thumb.src=story.media_url;thumb.alt='';thumb.loading='lazy';thumb.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit';card.style.position='relative';card.style.overflow='hidden';card.append(thumb);
+  }else if(story.media_url&&dataSaverEnabled){
+   const saver=document.createElement('span');saver.textContent='Media hidden';saver.style.cssText='position:absolute;top:10px;left:9px;padding:5px 7px;border-radius:7px;background:#0009;color:white;font-size:11px';card.append(saver);
+  }
+  const label=document.createElement('span');label.textContent=name;label.style.cssText='position:absolute;left:7px;right:7px;bottom:8px;color:white;text-shadow:0 1px 4px #000;font-weight:700';card.append(label);
+  card.onclick=()=>viewStory(story,name);box.append(card);
+ });
+}
+function viewStory(story,name){
+ const overlay=document.createElement('div');overlay.className='story-viewer';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Story by '+name);
+ const panel=document.createElement('div');panel.className='story-viewer-card';
+ const close=document.createElement('button');close.type='button';close.className='story-viewer-close';close.textContent='×';close.setAttribute('aria-label','Close story');
+ const author=document.createElement('strong');author.textContent=name;
+ const caption=document.createElement('div');caption.className='story-viewer-caption';caption.textContent=story.content||'';
+ const time=document.createElement('small');time.textContent='Disappears 24 hours after posting';
+ panel.append(close,author,caption,time);
+ if(story.media_url){
+  let media;
+  if(isStoryVideo(story)){media=document.createElement('video');media.controls=true;media.playsInline=true;media.preload='none';media.setAttribute('aria-label','Story video')}
+  else{media=document.createElement('img');media.alt='Story photo';media.loading='eager'}
+  media.src=story.media_url;media.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#080d18';panel.insertBefore(media,author);
+ }
+ overlay.append(panel);
+ const cleanup=()=>{overlay.remove();document.removeEventListener('keydown',closeStoryOnEscape);const media=panel.querySelector('video');if(media){media.pause();media.removeAttribute('src');media.load()}};
+ const closeStoryOnEscape=e=>{if(e.key==='Escape')cleanup()};
+ document.addEventListener('keydown',closeStoryOnEscape);
+ close.onclick=cleanup;
+ overlay.addEventListener('click',e=>{if(e.target===overlay)cleanup()});
+ document.body.append(overlay);close.focus();
+}
+async function createStory(){
+ if(!currentUser)return toast('Please sign in first.');
+ const picker=document.createElement('input');picker.type='file';picker.accept='image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime';picker.style.display='none';document.body.append(picker);
+ const content=prompt('Write a Story caption (optional). You can share text only, a photo, or a short video.');
+ if(content===null){picker.remove();return}
+ const choose=confirm('Add a photo or video to this Story? Choose Cancel for a text-only Story.');
+ let file=null;
+ if(choose){file=await new Promise(resolve=>{picker.onchange=()=>resolve(picker.files?.[0]||null);picker.click()});}
+ picker.remove();
+ if(choose&&!file)return toast('No media selected. Your Story was not published.');
+ const isVideo=!!file&&file.type.startsWith('video/'),isImage=!!file&&file.type.startsWith('image/');
+ const allowedVideo=['video/mp4','video/webm','video/quicktime'];
+ const allowedImage=['image/jpeg','image/png','image/webp'];
+ if(file&&!(isVideo?allowedVideo:allowedImage).includes(file.type))return toast('Use JPG, PNG, WebP, MP4, WebM or MOV.');
+ if(file&&file.size>(isVideo?50:10)*1024*1024)return toast(isVideo?'Video Stories must be 50 MB or smaller.':'Photo Stories must be 10 MB or smaller.');
+ if(!content.trim()&&!file)return toast('Add a caption or choose media for your Story.');
+ const btn=$('addStoryButton');if(btn)btn.disabled=true;
+ try{
+  let media_url=null;
+  if(file){const ext=(file.name.split('.').pop()||(isVideo?'mp4':'jpg')).toLowerCase().replace(/[^a-z0-9]/g,'');const path=currentUser.id+'/stories/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
+   const up=await supabaseClient.storage.from('liberia-connect-media').upload(path,file,{upsert:false,contentType:file.type,cacheControl:'3600'});if(up.error)throw up.error;
+   media_url=supabaseClient.storage.from('liberia-connect-media').getPublicUrl(path).data.publicUrl;
+  }
+  const {error}=await supabaseClient.from('posts').insert({user_id:currentUser.id,content:content.trim()||null,media_url,media_type:'story'});
+  if(error)throw error;
+  toast('Your Story has been shared. It will be shown for 24 hours.');await loadFeed();
+ }catch(err){if(btn)btn.disabled=false;toast('Story was not saved: '+(err.message||'Check Storage and database permissions.'))}
+}
 $('feelingButton').addEventListener('click',()=>{const choices=['😊 Feeling happy','❤️ Feeling loved','🙏 Feeling grateful','😢 Feeling sad','😎 Feeling cool','🎉 Celebrating','💪 Motivated','☕ Having coffee','✈️ Traveling','🎂 Celebrating a birthday'];const answer=prompt('Choose a feeling or activity by number:\n'+choices.map((x,i)=>(i+1)+'. '+x).join('\n'));if(answer===null)return;const n=Number(answer);if(!Number.isInteger(n)||n<1||n>choices.length)return toast('Please enter a number from 1 to '+choices.length+'.');currentFeeling=choices[n-1];$('feelingButton').textContent='☺ '+currentFeeling;toast('Added: '+currentFeeling)});
 async function toggleReaction(postId,liked){if(!currentUser)return;if(liked){const {error}=await supabaseClient.from('reactions').delete().eq('post_id',postId).eq('user_id',currentUser.id);if(error)return toast(error.message)}else{const {error}=await supabaseClient.from('reactions').insert({post_id:postId,user_id:currentUser.id,reaction_type:'like'});if(error)return toast(error.message)}await loadFeed()}
 async function addComment(postId){const content=prompt('Write your comment:');if(!content?.trim())return;const {error}=await supabaseClient.from('comments').insert({post_id:postId,user_id:currentUser.id,content:content.trim()});if(error)return toast(error.message);toast('Comment posted.');const target=$('comments-'+postId);if(target)target.innerHTML='<small>Comment added. Refresh the feed to view the discussion.</small>'}
 async function toggleSave(postId,saved){const q=saved?supabaseClient.from('saved_posts').delete().eq('post_id',postId).eq('user_id',currentUser.id):supabaseClient.from('saved_posts').insert({post_id:postId,user_id:currentUser.id});const {error}=await q;if(error)return toast(error.message);toast(saved?'Post removed from saved items.':'Post saved.');await loadFeed()}
+async function reportPost(postId,reportedUserId){
+ if(!currentUser)return toast('Please sign in first.');
+ if(reportedUserId===currentUser.id)return toast('You cannot report your own post.');
+ const reasons=['Spam or misleading content','Harassment or bullying','Hate or abusive content','Scam or fraud','Inappropriate image or video','Other'];
+ const choice=prompt('Why are you reporting this post? Enter a number:\n'+reasons.map((x,i)=>(i+1)+'. '+x).join('\n'));
+ if(choice===null)return;
+ const number=Number(choice);
+ if(!Number.isInteger(number)||number<1||number>reasons.length)return toast('Choose a valid report reason.');
+ let description='';
+ if(number===reasons.length){description=prompt('Please briefly explain the issue:')||'';if(!description.trim())return toast('Please add a short explanation for this report.')}
+ const {error}=await supabaseClient.from('reports').insert({reporter_id:currentUser.id,reported_user_id:reportedUserId,post_id:postId,reason:reasons[number-1],description:description.trim()});
+ if(error)return toast('Could not submit report: '+error.message);
+ toast('Thank you. Your report has been submitted.');
+}
+async function repostPost(postId,button){if(!currentUser)return toast('Please sign in first.');const caption=prompt('Add a comment to your repost (optional):')||'';if(button)button.disabled=true;const {error}=await supabaseClient.from('posts').insert({user_id:currentUser.id,content:caption.trim()||null,media_url:null,media_type:'share',shared_post_id:postId});if(error){if(button)button.disabled=false;return toast('Could not repost: '+error.message+'. Check that the friend/share database setup has been applied.')}toast('Post shared to your feed.');await loadFeed()}
 async function sharePost(postId){const url=location.href.split('#')[0]+'#post-'+postId;if(navigator.share){try{await navigator.share({title:'Connect Liberia',url})}catch(e){}}else{try{await navigator.clipboard.writeText(url);toast('Post link copied.')}catch(e){toast(url)}}}
-$('publishButton').addEventListener('click',async()=>{let content=$('postText').value.trim();const file=$('postFile').files[0];if(!content&&!file)return toast('Write something or choose a photo/video.');if(!currentUser)return toast('Please sign in first.');if(file){const isVideo=file.type.startsWith('video/'),isImage=file.type.startsWith('image/');if(!isVideo&&!isImage)return toast('Choose an image or video file.');const max=isVideo?50*1024*1024:10*1024*1024;if(file.size>max)return toast(isVideo?'Video must be 50 MB or smaller.':'Photo must be 10 MB or smaller.');}if(currentFeeling)content=(currentFeeling+' — '+content).trim();const btn=$('publishButton');btn.disabled=true;btn.textContent='Sharing…';let media_url=null,media_type=null;try{if(file){media_type=file.type.startsWith('video/')?'video':'image';const ext=(file.name.split('.').pop()|| (media_type==='video'?'mp4':'jpg')).toLowerCase().replace(/[^a-z0-9]/g,'');const path=currentUser.id+'/posts/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;const up=await supabaseClient.storage.from('liberia-connect-media').upload(path,file,{upsert:false,contentType:file.type,cacheControl:'3600'});if(up.error)throw up.error;media_url=supabaseClient.storage.from('liberia-connect-media').getPublicUrl(path).data.publicUrl;}const {error}=await supabaseClient.from('posts').insert({user_id:currentUser.id,content,media_url,media_type});if(error)throw error;$('postText').value='';$('postFile').value='';currentFeeling='';$('feelingButton').textContent='☺ Feeling / activity';toast('Your post is now published.');await loadFeed()}catch(err){toast('Post was not saved: '+(err.message||'Check Storage and database permissions.'));}finally{btn.disabled=false;btn.textContent='Share post'}});
+$('publishButton').addEventListener('click',async()=>{if(!identityVerified)return toast('Please verify your identity before publishing.');let content=$('postText').value.trim();const file=$('postFile').files[0];if(!content&&!file)return toast('Write something or choose a photo/video.');if(!currentUser)return toast('Please sign in first.');if(file){const isVideo=file.type.startsWith('video/'),isImage=file.type.startsWith('image/');if(!isVideo&&!isImage)return toast('Choose an image or video file.');const max=isVideo?50*1024*1024:10*1024*1024;if(file.size>max)return toast(isVideo?'Video must be 50 MB or smaller.':'Photo must be 10 MB or smaller.');}if(currentFeeling)content=(currentFeeling+' — '+content).trim();const btn=$('publishButton');btn.disabled=true;btn.textContent='Sharing…';let media_url=null,media_type=null;try{if(file){media_type=file.type.startsWith('video/')?'video':'image';const ext=(file.name.split('.').pop()|| (media_type==='video'?'mp4':'jpg')).toLowerCase().replace(/[^a-z0-9]/g,'');const path=currentUser.id+'/posts/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;const up=await supabaseClient.storage.from('liberia-connect-media').upload(path,file,{upsert:false,contentType:file.type,cacheControl:'3600'});if(up.error)throw up.error;media_url=supabaseClient.storage.from('liberia-connect-media').getPublicUrl(path).data.publicUrl;}const {error}=await supabaseClient.from('posts').insert({user_id:currentUser.id,content,media_url,media_type});if(error)throw error;$('postText').value='';$('postFile').value='';currentFeeling='';$('feelingButton').textContent='☺ Feeling / activity';toast('Your post is now published.');await loadFeed()}catch(err){toast('Post was not saved: '+(err.message||'Check Storage and database permissions.'));}finally{btn.disabled=false;btn.textContent='Share post'}});
 async function showProfile(){showPage('profile');if(!currentUser)return;const {data,error}=await supabaseClient.from('profiles').select('*').eq('id',currentUser.id).maybeSingle();if(error)return toast(error.message);const bio=prompt('Edit your profile bio:',data?.bio||'');if(bio===null)return;const name=prompt('Your display name:',data?.full_name||'');if(name===null)return;const {error:saveError}=await supabaseClient.from('profiles').update({bio,full_name:name,updated_at:new Date().toISOString()}).eq('id',currentUser.id);if(saveError)return toast(saveError.message);await updateAuth();toast('Profile updated.')}
-async function searchPeople(term){if(!term.trim())return;const {data,error}=await supabaseClient.from('profiles').select('id,username,full_name,bio').or(`username.ilike.%${term}%,full_name.ilike.%${term}%`).limit(20);if(error)return toast(error.message);if(!data?.length)return toast('No matching members found.');const choice=prompt('Members found:\n'+data.map((p,i)=>`${i+1}. ${p.full_name||p.username} (@${p.username})`).join('\n')+'\n\nEnter a number to follow:');const i=Number(choice)-1;if(!Number.isInteger(i)||!data[i]||data[i].id===currentUser.id)return;const {error:followError}=await supabaseClient.from('followers').insert({follower_id:currentUser.id,following_id:data[i].id});if(followError){if(followError.code==='23505')return toast('You already follow this member.');return toast(followError.message)}toast('You are now following '+(data[i].full_name||data[i].username)+'.')}
+async function searchPeople(term){term=normalizeMemberSearch(term);if(term.length<2)return toast('Enter at least 2 letters to search.');await showPage('friends');const input=$('friendSearch');const button=$('friendSearchBtn');if(input&&button){input.value=term;button.click()}}
 $('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter')searchPeople(e.target.value)});
 function toggleDark(){document.body.classList.toggle('dark')}
 async function renderFriends(){
@@ -366,7 +541,7 @@ async function renderMessages(){
  if(pendingMessageUser){const person=pendingMessageUser;pendingMessageUser=null;await openConversation(person)}
  messageChannel=supabaseClient.channel('connect-liberia-messages-'+currentUser.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},payload=>{const m=payload.new;if(activeMessageUser&&m&&(m.sender_id===activeMessageUser.id||m.receiver_id===activeMessageUser.id)){clearTimeout(messageRefreshTimer);messageRefreshTimer=setTimeout(loadConversation,250)}}).subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')toast('Messenger live updates are temporarily unavailable. Refresh the conversation to see new messages.')});
 }
-async async function renderWatch(){
+async function renderWatch(){
  const root=$('featureGrid');
  if(!currentUser){root.innerHTML='<div class="feature">Please sign in to watch community videos.</div>';return}
  root.innerHTML='<section class="feature" style="grid-column:1/-1"><h3>Watch & Reels</h3><p class="muted">Watch videos shared by Connect Liberia members. Video sharing is free.</p><button class="btn btn-primary" id="shareVideoGoHome" type="button">＋ Share a video</button></section><div id="watchVideos" style="grid-column:1/-1;display:grid;gap:14px">Loading videos…</div>';
@@ -394,22 +569,141 @@ async async function renderWatch(){
  });
 }
 async function showPage(page){
+ if(IDENTITY_VERIFICATION_GATE_ENABLED&&currentUser&&!identityVerified&&!['identity','identity-admin'].includes(page)){toast('Please complete identity verification before using Connect Liberia.');page='identity'}
  $('homePage').classList.toggle('hidden',page!=='home');$('otherPage').classList.toggle('hidden',page==='home');document.querySelectorAll('.navitem').forEach(n=>n.classList.toggle('active',n.dataset.page===page));
- const titles={profile:'My profile',friends:'Find people',groups:'Groups & communities',saved:'Saved posts',watch:'Watch & Reels',marketplace:'Marketplace',admin:'Business verification documents',events:'Events',jobs:'Jobs',messages:'Messenger',notifications:'Notifications',contact:'Contact & Help'};
+ const titles={profile:'My profile',identity:'Identity verification','identity-admin':'Identity verification review',friends:'Find people',groups:'Groups & communities',saved:'Saved posts',watch:'Watch & Reels',marketplace:'Marketplace',admin:'Business verification documents',events:'Events',jobs:'Jobs',messages:'Messenger',notifications:'Notifications',contact:'Contact & Help'};
  $('otherTitle').textContent=titles[page]||'Connect Liberia';$('otherDescription').textContent='';$('featureGrid').innerHTML='';
  if(page==='profile'){await renderProfile()}
+ else if(page==='identity'){await renderIdentityVerification()}
+ else if(page==='identity-admin'){if(!isConnectAdmin){toast('Administrator access required.');return}await renderIdentityAdmin()}
  else if(page==='friends'){await renderFriends()}
  else if(page==='groups'){await renderGroups()}
  else if(page==='saved'){await renderSavedPosts()}
  else if(page==='messages'){await renderMessages()}
  else if(page==='notifications'){await renderNotifications()}
  else if(page==='contact'){renderContact()}
+ else if(page==='help'){renderHelpAssistant()}
  else if(page==='marketplace'){await renderMarketplace()}
  else if(page==='admin'){if(!isConnectAdmin){toast('Administrator access required.');return}await renderBusinessAdmin()}
  else if(page==='watch'){await renderWatch()}
+ else if(page==='saved'){await renderSavedPosts()}
  else {const notes={events:'Events are not in the current database schema. This section needs an events table.',jobs:'Job listings are not in the current database schema. This section needs a jobs table.'};$('otherDescription').textContent=notes[page]||'This feature is being prepared.'}
  window.scrollTo({top:0,behavior:'smooth'});return false;
 }
+
+
+async function renderFriends(){
+ const root=$('featureGrid');
+ root.innerHTML='<div class="feature" style="grid-column:1/-1"><h3>Friends & people you may know</h3><p class="muted">Send friend requests, accept requests from other members, and discover people to connect with. Following someone remains a separate option.</p></div>'+
+ '<div class="feature" style="grid-column:1/-1"><h3>Friend requests received</h3><div id="friendRequestsReceived">Loading…</div></div>'+
+ '<div class="feature" style="grid-column:1/-1"><h3>People you may know</h3><div id="friendSuggestions">Loading suggestions…</div></div>'+
+ '<div class="feature" style="grid-column:1/-1"><h3>Find members</h3><input id="friendSearch" class="input" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px" placeholder="Search by name or username"><button class="btn btn-primary" id="friendSearchBtn" style="margin-top:9px">Search members</button><div id="friendResults" style="display:grid;gap:10px;margin-top:12px"></div></div>'+
+ '<div class="feature" style="grid-column:1/-1"><h3>Your friends</h3><div id="friendsList">Loading…</div></div>'+
+ '<div class="feature" style="grid-column:1/-1"><h3>People you follow</h3><div id="followingList">Loading…</div></div>';
+ const receivedBox=$('friendRequestsReceived'),suggestBox=$('friendSuggestions'),friendsBox=$('friendsList');
+ const req=await supabaseClient.from('friend_requests').select('id,sender_id,receiver_id,status,created_at').eq('receiver_id',currentUser.id).eq('status','pending').order('created_at',{ascending:false}).limit(50);
+ if(req.error){receivedBox.textContent='Friend requests need the friend_requests database setup. Apply the friend-requests SQL proposal linked in the project before using this feature.'}
+ else if(!req.data?.length){receivedBox.textContent='No new friend requests.'}
+ else{
+  const ids=req.data.map(x=>x.sender_id),people=await supabaseClient.from('profiles').select('id,username,full_name,avatar_url,bio').in('id',ids),map=new Map((people.data||[]).map(p=>[p.id,p]));receivedBox.innerHTML='';
+  for(const request of req.data){const p=map.get(request.sender_id)||{id:request.sender_id,full_name:'Connect Liberia member'};const row=document.createElement('div');row.className='suggestion';row.innerHTML=avatarHTML(p)+'<div><b>'+esc(p.full_name||p.username||'Member')+'</b><small>@'+esc(p.username||'member')+'</small></div><button class="tiny-btn accept-friend">Accept</button><button class="tiny-btn decline-friend">Decline</button>';row.querySelector('.accept-friend').onclick=()=>respondFriendRequest(request.id,'accepted');row.querySelector('.decline-friend').onclick=()=>respondFriendRequest(request.id,'declined');receivedBox.append(row)}
+ }
+ const accepted=await supabaseClient.from('friend_requests').select('sender_id,receiver_id').eq('status','accepted').or('sender_id.eq.'+currentUser.id+',receiver_id.eq.'+currentUser.id);
+ const friendIds=accepted.error?[]:[...new Set((accepted.data||[]).map(x=>x.sender_id===currentUser.id?x.receiver_id:x.sender_id))];
+ if(accepted.error){friendsBox.textContent='Friends list will appear after the friend_requests database setup is applied.'}
+ else if(!friendIds.length){friendsBox.textContent='You have not added any friends yet. Send a request to someone you know.'}
+ else{const people=await supabaseClient.from('profiles').select('id,username,full_name,avatar_url').in('id',friendIds);friendsBox.innerHTML='';for(const p of people.data||[]){const row=document.createElement('div');row.className='suggestion';row.innerHTML=avatarHTML(p)+'<div><b>'+esc(p.full_name||p.username||'Member')+'</b><small>@'+esc(p.username||'member')+'</small></div><button class="tiny-btn message-friend">Message</button>';row.querySelector('.message-friend').onclick=()=>openConversation(p);friendsBox.append(row)}}
+ const followed=await supabaseClient.from('followers').select('following_id').eq('follower_id',currentUser.id);
+ const outgoing=await supabaseClient.from('friend_requests').select('receiver_id,status').eq('sender_id',currentUser.id);
+ const incoming=await supabaseClient.from('friend_requests').select('sender_id,status').eq('receiver_id',currentUser.id);
+ const excluded=new Set([currentUser.id,...friendIds,...(followed.data||[]).map(x=>x.following_id),...(outgoing.data||[]).map(x=>x.receiver_id),...(incoming.data||[]).map(x=>x.sender_id)]);
+ const suggestionQuery=await supabaseClient.from('profiles').select('id,username,full_name,avatar_url,bio').order('created_at',{ascending:false}).limit(40);
+ if(suggestionQuery.error){suggestBox.textContent='Could not load suggestions: '+suggestionQuery.error.message}
+ else{
+  const picks=(suggestionQuery.data||[]).filter(p=>!excluded.has(p.id)).slice(0,10);
+  if(!picks.length)suggestBox.textContent='No new suggestions right now. Try searching for a member below.';
+  else{suggestBox.innerHTML='';for(const p of picks){const row=document.createElement('div');row.className='suggestion';row.innerHTML=avatarHTML(p)+'<div><b>'+esc(p.full_name||p.username||'Member')+'</b><small>@'+esc(p.username||'member')+'</small></div><button class="tiny-btn add-friend">Add friend</button>';row.querySelector('.add-friend').onclick=async()=>{const result=await supabaseClient.from('friend_requests').insert({sender_id:currentUser.id,receiver_id:p.id,status:'pending'});if(result.error)return toast('Could not send request: '+result.error.message);row.remove();toast('Friend request sent to '+(p.full_name||p.username||'this member')+'.')};suggestBox.append(row)}}
+ }
+ const run=async()=>{const term=normalizeMemberSearch($('friendSearch').value);if(term.length<2)return toast('Enter at least 2 letters to search.');const q=await supabaseClient.from('profiles').select('id,username,full_name,avatar_url,bio').or('username.ilike.%'+term+'%,full_name.ilike.%'+term+'%').limit(30);const box=$('friendResults');if(q.error){box.textContent=q.error.message;return}box.innerHTML='';if(!q.data?.length){box.textContent='No members found.';return}for(const p of q.data){if(p.id===currentUser.id)continue;const row=document.createElement('div');row.className='feature';row.innerHTML='<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'+avatarHTML(p)+'<div style="flex:1;min-width:0"><b>'+esc(p.full_name||p.username||'Member')+'</b><small style="display:block;color:var(--muted)">@'+esc(p.username||'member')+'</small><small>'+esc(p.bio||'')+'</small></div><button class="tiny-btn view-member-profile">View profile</button><button class="tiny-btn message-member">Message</button><button class="tiny-btn follow-member">Follow</button><button class="tiny-btn add-friend">Add friend</button></div>';row.querySelector('.view-member-profile').onclick=()=>renderMemberProfile(p.id);row.querySelector('.message-member').onclick=()=>openConversation(p);const followButton=row.querySelector('.follow-member');followButton.onclick=async()=>{const x=await supabaseClient.from('followers').insert({follower_id:currentUser.id,following_id:p.id});if(x.error)return toast(x.error.message);followButton.textContent='Following';followButton.disabled=true;toast('You are now following this member.')};row.querySelector('.add-friend').onclick=async()=>{const x=await supabaseClient.from('friend_requests').insert({sender_id:currentUser.id,receiver_id:p.id,status:'pending'});if(x.error)return toast('Could not send request: '+x.error.message);row.querySelector('.add-friend').disabled=true;row.querySelector('.add-friend').textContent='Request sent';toast('Friend request sent.')};box.append(row)}};
+ $('friendSearchBtn').onclick=run;$('friendSearch').onkeydown=e=>{if(e.key==='Enter')run()};
+ const q=await supabaseClient.from('followers').select('following_id,created_at').eq('follower_id',currentUser.id).order('created_at',{ascending:false}).limit(100);const box=$('followingList');if(q.error){box.textContent=q.error.message;return}const ids=(q.data||[]).map(x=>x.following_id);if(!ids.length){box.textContent='You are not following anyone yet.';return}const people=await supabaseClient.from('profiles').select('id,username,full_name,avatar_url').in('id',ids);if(people.error){box.textContent=people.error.message;return}box.innerHTML=(people.data||[]).map(p=>'<div style="display:flex;gap:10px;align-items:center;padding:8px 0">'+avatarHTML(p)+'<b>'+esc(p.full_name||p.username||'Member')+'</b></div>').join('')||'No followed members found.';
+}
+async function respondFriendRequest(requestId,status){
+ const result=await supabaseClient.from('friend_requests').update({status,updated_at:new Date().toISOString()}).eq('id',requestId).eq('receiver_id',currentUser.id).eq('status','pending');
+ if(result.error)return toast('Could not update friend request: '+result.error.message);
+ toast(status==='accepted'?'Friend request accepted. You are now friends.':'Friend request declined.');
+ await renderFriends();
+}
+async function renderMemberProfile(userId){
+ const root=$('featureGrid');root.innerHTML='<div class="feature" style="grid-column:1/-1">Loading member profile…</div>';
+ const [profile,habits,roles]=await Promise.all([
+  supabaseClient.from('profiles').select('id,username,full_name,avatar_url,bio,created_at').eq('id',userId).maybeSingle(),
+  supabaseClient.from('profile_habits').select('habits,is_public').eq('user_id',userId).maybeSingle(),
+  supabaseClient.from('profile_personalities').select('roles,is_public').eq('user_id',userId).maybeSingle()
+ ]);
+ if(profile.error||!profile.data){root.innerHTML='<div class="feature" style="grid-column:1/-1">This member profile could not be loaded.</div>';return}
+ const p=profile.data,h=habits.data,r=roles.data;
+ const publicHabits=h?.is_public&&Array.isArray(h.habits)?h.habits:[];
+ const publicRoles=r?.is_public&&Array.isArray(r.roles)?r.roles:[];
+ root.innerHTML='<div class="feature" style="grid-column:1/-1"><button class="btn btn-light" id="backToPeople">← Back to people</button><div style="display:flex;align-items:center;gap:14px;margin-top:16px">'+avatarHTML(p)+'<div><h2 style="margin:0">'+esc(p.full_name||p.username||'Connect Liberia member')+'</h2><small>@'+esc(p.username||'member')+'</small></div></div><p>'+esc(p.bio||'')+'</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn btn-primary" id="memberMessageBtn">Message</button></div></div>'+
+ (publicRoles.length?'<div class="feature" style="grid-column:1/-1"><h3>Personality / Public roles</h3><div style="display:flex;gap:7px;flex-wrap:wrap">'+publicRoles.map(x=>'<span class="tiny-btn">'+esc(x)+'</span>').join('')+'</div></div>':'')+
+ (publicHabits.length?'<div class="feature" style="grid-column:1/-1"><h3>Daily habits</h3><div style="display:flex;gap:7px;flex-wrap:wrap">'+publicHabits.map(x=>'<span class="tiny-btn">'+esc(x)+'</span>').join('')+'</div></div>':'');
+ $('backToPeople').onclick=renderFriends;
+ $('memberMessageBtn').onclick=()=>openConversation(p);
+}
+async function renderGroups(){
+ const root=$('featureGrid');
+ root.innerHTML='<div class="feature" style="grid-column:1/-1"><h3>Create a community group</h3><form id="groupCreateForm"><div class="field"><label>Group name</label><input id="newGroupName" maxlength="100" required></div><div class="field"><label>Description</label><textarea id="newGroupDescription" maxlength="1000" rows="3"></textarea></div><p class="muted">Groups are public during this testing stage. Private groups will be enabled after secure member invitations are added.</p><p><button class="btn btn-primary" type="submit">Create group</button></p></form></div><div id="groupsList" style="grid-column:1/-1;display:grid;gap:10px">Loading groups…</div>';
+ $('groupCreateForm').onsubmit=async e=>{e.preventDefault();const name=$('newGroupName').value.trim();if(!name)return;const created=await supabaseClient.from('groups').insert({name,description:$('newGroupDescription').value.trim()||null,creator_id:currentUser.id,is_private:false}).select('id').single();if(created.error)return toast('Could not create group: '+created.error.message);const joined=await supabaseClient.from('group_members').insert({group_id:created.data.id,user_id:currentUser.id,role:'admin'});if(joined.error)toast('Group created, but membership setup needs attention: '+joined.error.message);else toast('Group created.');await renderGroups()};
+ const q=await supabaseClient.from('groups').select('*').order('created_at',{ascending:false}).limit(100);const box=$('groupsList');if(q.error){box.textContent=q.error.message;return}if(!q.data?.length){box.textContent='No groups yet. Create the first community group.';return}box.innerHTML='';const mine=await supabaseClient.from('group_members').select('group_id').eq('user_id',currentUser.id);const memberIds=new Set((mine.data||[]).map(x=>x.group_id));for(const g of q.data){const row=document.createElement('div');row.className='feature';row.innerHTML='<b>'+esc(g.name)+'</b><p class="muted">'+esc(g.description||'Community group')+'</p><small>'+(g.is_private?'Private group':'Public group')+'</small><p><button class="btn btn-light">'+(memberIds.has(g.id)?'Member':'Join group')+'</button> <button class="tiny-btn">View messages</button></p>';const buttons=row.querySelectorAll('button');buttons[0].disabled=memberIds.has(g.id);buttons[0].onclick=async()=>{if(g.is_private)return toast('This is a private group. Ask its creator for an invitation.');const x=await supabaseClient.from('group_members').insert({group_id:g.id,user_id:currentUser.id});if(x.error)return toast(x.error.message);toast('You joined '+g.name+'.');await renderGroups()};buttons[1].onclick=()=>renderGroupMessages(g);box.append(row)}
+}
+async function renderGroupMessages(group){
+ const root=$('featureGrid');root.innerHTML='<div class="feature" style="grid-column:1/-1"><button class="btn btn-light" id="backGroups">← Groups</button><h3>'+esc(group.name)+'</h3><div id="groupChat" style="max-height:360px;overflow:auto;margin:12px 0">Loading messages…</div><form id="groupMessageForm"><input id="groupMessageText" maxlength="3000" required placeholder="Write a group message…" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px"><button class="btn btn-primary" style="margin-top:8px">Send</button></form></div>'; $('backGroups').onclick=renderGroups;
+ const box=$('groupChat'),q=await supabaseClient.from('group_messages').select('*').eq('group_id',group.id).order('created_at',{ascending:true}).limit(100);if(q.error){box.textContent=q.error.message;return}box.innerHTML=(q.data||[]).map(m=>'<p><b>'+esc(m.sender_id===currentUser.id?'You':'Member')+':</b> '+esc(m.content||'')+'</p>').join('')||'No messages yet.';
+ $('groupMessageForm').onsubmit=async e=>{e.preventDefault();const content=$('groupMessageText').value.trim();if(!content)return;const x=await supabaseClient.from('group_messages').insert({group_id:group.id,sender_id:currentUser.id,content,media_type:'text'});if(x.error)return toast(x.error.message);$('groupMessageText').value='';await renderGroupMessages(group)};
+}
+async function renderMessages(){
+ const root=$('featureGrid');root.innerHTML='<div class="feature" style="grid-column:1/-1"><h3>Messenger</h3><p class="muted">Your private conversations. Enter the username or exact email name of a member to start a conversation.</p><input id="messageSearch" placeholder="Find a member by username or name" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px"><button class="btn btn-primary" id="messageSearchBtn" style="margin-top:8px">Find member</button><div id="messagePeople"></div></div><div class="feature" style="grid-column:1/-1"><h3>Your conversations</h3><div id="conversationList">Loading…</div></div>';
+ $('messageSearchBtn').onclick=async()=>{const term=normalizeMemberSearch($('messageSearch').value);if(term.length<2)return toast('Enter at least 2 letters.');const q=await supabaseClient.from('profiles').select('id,username,full_name').or('username.ilike.%'+term+'%,full_name.ilike.%'+term+'%').limit(15);const b=$('messagePeople');if(q.error){b.textContent=q.error.message;return}b.innerHTML='';for(const p of q.data||[]){if(p.id===currentUser.id)continue;const row=document.createElement('p');row.innerHTML='<b>'+esc(p.full_name||p.username||'Member')+'</b> <button class="tiny-btn">Message</button>';row.querySelector('button').onclick=()=>openConversation(p);b.append(row)}};
+ const q=await supabaseClient.from('messages').select('*').or('sender_id.eq.'+currentUser.id+',receiver_id.eq.'+currentUser.id).order('created_at',{ascending:false}).limit(100);const box=$('conversationList');if(q.error){box.textContent=q.error.message;return}const latest=new Map();for(const m of q.data||[]){const other=m.sender_id===currentUser.id?m.receiver_id:m.sender_id;if(!latest.has(other))latest.set(other,m)}if(!latest.size){box.textContent='No messages yet. Find a member above to start chatting.';return}const ids=[...latest.keys()];const people=await supabaseClient.from('profiles').select('id,username,full_name,avatar_url').in('id',ids);const map=new Map((people.data||[]).map(p=>[p.id,p]));box.innerHTML='';for(const [id,m] of latest){const p=map.get(id)||{};const row=document.createElement('p');row.innerHTML='<b>'+esc(p.full_name||p.username||'Member')+'</b><br><small>'+esc(m.content||'Media message')+'</small> <button class="tiny-btn">Open</button>';row.querySelector('button').onclick=()=>openConversation(p);box.append(row)}
+}
+async function openConversation(person){
+ const root=$('featureGrid');root.innerHTML='<div class="feature" style="grid-column:1/-1"><button class="btn btn-light" id="backMessages">← Messenger</button><h3>Chat with '+esc(person.full_name||person.username||'Member')+'</h3><div class="chat-theme-options" aria-label="Chat background"><button type="button" data-chat-bg="#ffffff">Classic</button><button type="button" data-chat-bg="#eaf2ff">Blue</button><button type="button" data-chat-bg="#fff0f2">Rose</button><button type="button" data-chat-bg="#edf7ef">Green</button><button type="button" data-chat-bg="#202b38">Dark</button></div><div class="chat-call-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button class="btn btn-light" type="button" id="startVoiceCall">☎ Voice call</button><button class="btn btn-primary" type="button" id="startVideoCall">▣ Video call</button></div><div id="callPanel" class="feature" style="display:none;margin:10px 0"><p id="callStatus" aria-live="polite">Call status</p><video id="remoteCallVideo" autoplay playsinline style="width:100%;max-height:320px;background:#111;border-radius:12px"></video><video id="localCallVideo" autoplay muted playsinline style="width:120px;max-height:100px;background:#222;border-radius:8px"></video><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="tiny-btn" id="toggleCallMute">Mute microphone</button><button type="button" class="tiny-btn" id="toggleCallCamera">Turn camera off</button><button type="button" class="tiny-btn" id="endCallButton">End call</button></div></div><p class="chat-call-note">Calls use encrypted WebRTC media. Both members must open this conversation. A TURN relay must be configured for reliable connections across restrictive mobile networks.</p><div id="privateChat" style="max-height:420px;overflow:auto;margin:12px 0;padding:10px;border-radius:12px;background:#ffffff">Loading…</div><form id="privateMessageForm"><input id="privateMessageText" maxlength="3000" required placeholder="Write a message…" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px"><button class="btn btn-primary" style="margin-top:8px">Send</button></form></div>'; $('backMessages').onclick=renderMessages;
+ const chatBgKey='connectLiberiaChatBg:'+currentUser.id+':'+person.id;const savedChatBg=localStorage.getItem(chatBgKey)||'#ffffff';$('privateChat').style.background=savedChatBg;document.querySelectorAll('[data-chat-bg]').forEach(button=>{button.setAttribute('aria-pressed',String(button.dataset.chatBg===savedChatBg));button.onclick=()=>{const color=button.dataset.chatBg;$('privateChat').style.background=color;localStorage.setItem(chatBgKey,color);document.querySelectorAll('[data-chat-bg]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)))}});
+ const box=$('privateChat');const load=async()=>{const q=await supabaseClient.from('messages').select('*').or('and(sender_id.eq.'+currentUser.id+',receiver_id.eq.'+person.id+'),and(sender_id.eq.'+person.id+',receiver_id.eq.'+currentUser.id+')').order('created_at',{ascending:true}).limit(100);if(q.error){box.textContent=q.error.message;return}box.innerHTML=(q.data||[]).map(m=>'<p style="text-align:'+(m.sender_id===currentUser.id?'right':'left')+'"><span class="feature" style="display:inline-block;max-width:85%">'+esc(m.content||'Media message')+'</span><br><small>'+new Date(m.created_at).toLocaleString()+'</small></p>').join('')||'No messages yet.';box.scrollTop=box.scrollHeight;await supabaseClient.from('messages').update({is_read:true}).eq('sender_id',person.id).eq('receiver_id',currentUser.id).eq('is_read',false)};await load();
+ if(typeof window.__connectLiberiaAttachCallControls==='function')await window.__connectLiberiaAttachCallControls(person);
+ $('privateMessageForm').onsubmit=async e=>{e.preventDefault();const content=$('privateMessageText').value.trim();if(!content)return;const x=await supabaseClient.from('messages').insert({sender_id:currentUser.id,receiver_id:person.id,content,media_type:'text'});if(x.error)return toast(x.error.message);$('privateMessageText').value='';await load()};
+}
+async function renderWatch(){
+ const root=$('featureGrid');
+ root.innerHTML='<div class="feature" style="grid-column:1/-1"><h3>Watch & Reels</h3><p class="muted">Discover short videos shared by the Connect Liberia community. Videos do not autoplay; press play when you are ready.</p><p class="muted">'+(dataSaverEnabled?'Data Saver is on. Videos stay unloaded until you choose Load video.':'Data Saver is off. Videos load only when you press play.')+'</p></div><div id="watchFeed" style="grid-column:1/-1;display:grid;gap:16px;justify-items:center">Loading videos…</div>';
+ const q=await supabaseClient.from('posts').select('id,user_id,content,media_url,created_at').eq('media_type','video').not('media_url','is',null).order('created_at',{ascending:false}).limit(50);
+ const box=$('watchFeed');if(q.error){box.textContent='Could not load videos: '+q.error.message;return}
+ if(!q.data?.length){box.innerHTML='<div class="feature" style="width:100%"><b>No Reels yet.</b><p class="muted">Share a video from Home and it will appear here.</p><button class="btn btn-primary" type="button" onclick="showPage(\'home\')">Share a video</button></div>';return}
+ const ids=[...new Set(q.data.map(x=>x.user_id))];
+ const p=await supabaseClient.from('profiles').select('id,full_name,username,avatar_url').in('id',ids);
+ const map=new Map((p.data||[]).map(x=>[x.id,x]));
+ box.innerHTML='';
+ for(const v of q.data){
+  const profile=map.get(v.user_id)||{};
+  const card=document.createElement('article');card.className='card';card.style.cssText='width:min(100%,480px);padding:14px';
+  const heading=document.createElement('b');heading.textContent=profile.full_name||profile.username||'Connect Liberia member';card.append(heading);
+  if(v.content){const caption=document.createElement('p');caption.textContent=v.content;caption.style.whiteSpace='pre-wrap';card.append(caption)}
+  const mediaWrap=document.createElement('div');mediaWrap.style.cssText='position:relative;width:100%;max-width:430px;margin:0 auto;background:#080d18;border-radius:14px;overflow:hidden;aspect-ratio:9/16;max-height:72vh';
+  const loadVideo=()=>{
+   if(mediaWrap.querySelector('video'))return;
+   const video=document.createElement('video');video.controls=true;video.playsInline=true;video.preload='none';video.style.cssText='width:100%;height:100%;object-fit:contain;background:#080d18';video.src=v.media_url;mediaWrap.replaceChildren(video);
+  };
+  if(dataSaverEnabled){const load=document.createElement('button');load.type='button';load.className='btn btn-primary';load.textContent='▶ Load video (uses data)';load.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap';load.onclick=loadVideo;mediaWrap.append(load)}
+  else{const video=document.createElement('video');video.controls=true;video.playsInline=true;video.preload='none';video.style.cssText='width:100%;height:100%;object-fit:contain;background:#080d18';video.src=v.media_url;mediaWrap.append(video)}
+  card.append(mediaWrap);
+  const footer=document.createElement('div');footer.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px';
+  const date=document.createElement('small');date.className='muted';date.textContent=new Date(v.created_at).toLocaleString();
+  const share=document.createElement('button');share.type='button';share.className='tiny-btn';share.textContent='↗ Share video';share.onclick=()=>sharePost(v.id);
+  footer.append(date,share);card.append(footer);box.append(card);
+ }
+}
+
 
 async function renderMarketplace(){
  const root=$('featureGrid');
@@ -419,37 +713,106 @@ async function renderMarketplace(){
  '<section id="marketCreatePanel" class="feature" style="grid-column:1/-1;display:none;padding:18px"><div class="section-head"><div><h3 style="margin:0">Create your listing</h3><p class="muted" style="margin:4px 0 0;font-size:13px">Share a product, service or business with people across Liberia.</p></div><button class="btn btn-light" id="marketCloseForm" type="button">Close ✕</button></div><form id="marketListingForm"><div class="market-form-grid"><div class="field"><label for="mlType">What are you listing? *</label><select id="mlType" class="input" required><option value="product">Product for sale</option><option value="business">Business or service</option></select></div><div class="field"><label for="mlCategory">Category *</label><select id="mlCategory" class="input" required><option value="">Choose a category</option>'+categories.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('')+'</select></div><div class="field market-span"><label for="mlTitle">Title / business name *</label><input id="mlTitle" class="input" maxlength="120" required placeholder="What are you offering?"></div><div class="field market-span"><label for="mlDescription">Description *</label><textarea id="mlDescription" class="input" rows="4" maxlength="3000" required placeholder="Describe the product, service, business, opening hours or important details…"></textarea></div><div class="field"><label for="mlPrice">Price (LRD)</label><input id="mlPrice" class="input" type="number" min="0" step="0.01" placeholder="Leave blank if not applicable"></div><div class="field"><label for="mlCondition">Product condition</label><select id="mlCondition" class="input"><option value="">Not applicable</option><option>New</option><option>Used - like new</option><option>Used - good</option><option>Used - fair</option></select></div><div class="field"><label for="mlLocation">County / City / Area *</label><input id="mlLocation" class="input" maxlength="160" required placeholder="e.g. Monrovia, Montserrado"></div><div class="field"><label for="mlPhone">Contact phone *</label><input id="mlPhone" class="input" type="tel" maxlength="40" required placeholder="+231 …"></div><div class="field"><label for="mlEmail">Contact email *</label><input id="mlEmail" class="input" type="email" maxlength="160" required placeholder="you@example.com"></div><div class="field"><label for="mlWebsite">Website (optional)</label><input id="mlWebsite" class="input" type="url" maxlength="300" placeholder="https://…"></div><div class="field market-span"><label for="mlPhotos">Photos (up to 5)</label><input id="mlPhotos" class="input" type="file" accept="image/jpeg,image/png,image/webp" multiple><small class="muted">JPG, PNG or WebP. Maximum 5 MB each. First photo is the cover image.</small></div><div id="mlBusinessProofWrap" class="field market-span" style="display:none"><label for="mlBusinessProof">Business verification document *</label><input id="mlBusinessProof" class="input" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"><small class="muted">Upload a business registration, permit or other supporting document. Your listing will be published immediately. The supporting document is retained for business verification.</small></div></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px"><button class="btn btn-primary" id="marketSubmit" type="submit">Publish listing</button><span class="muted" style="font-size:12px">Free during testing. No online payment is collected.</span></div><p id="marketFormMessage" class="message" role="status"></p></form></section>'+
  '<section id="marketResults" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:14px;grid-column:1/-1"></section>';
  const results=$('marketResults'),search=$('marketSearch'),category=$('marketCategory'),panel=$('marketCreatePanel'),form=$('marketListingForm');
- let activeFilter='all',listings=[];
+ let activeFilter='all',listings=[],offersByListing=new Map();
  $('marketCreateTop').onclick=()=>{panel.style.display='block';panel.scrollIntoView({behavior:'smooth',block:'start'})};
  $('marketCloseForm').onclick=()=>{panel.style.display='none'};
- $('mlType').onchange=()=>{$('mlBusinessProofWrap').style.display=$('mlType').value==='business'?'block':'none';$('mlPrice').required=false};
+ $('mlType').onchange=()=>{$('mlBusinessProofWrap').style.display=$('mlType').value==='business'?'block':'none'};
+ const refreshOfferTypes=()=>{const cat=$('mlCategory').value,items=optionsFor(cat);$('mlOfferType').innerHTML='<option value="">Choose offer type</option>'+optionHTML(items);$('mlOfferTitle').placeholder=cat==='Hotels & accommodation'?'e.g. Standard room':'Name the product, service or package';$('mlPriceUnit').value=cat==='Hotels & accommodation'?'night':cat==='Food, restaurants & catering'?'person':'item';$('mlSizeWrap').querySelector('label').textContent=cat==='Hotels & accommodation'?'Room size':'Size / specification';$('mlOfferSize').placeholder=cat==='Hotels & accommodation'?'e.g. Small, 20 m², large room':'e.g. size, model, dimensions or scope'};
+ $('mlCategory').onchange=refreshOfferTypes;
  document.querySelectorAll('.market-chip').forEach(b=>b.onclick=()=>{activeFilter=b.dataset.filter;document.querySelectorAll('.market-chip').forEach(x=>x.classList.toggle('active',x===b));draw()});
+ const money=(o)=>o&&o.price!==null&&o.price!==undefined?esc(o.currency||'LRD')+' '+esc(Number(o.price).toLocaleString())+(o.price_unit&&o.price_unit!=='quote'?' / '+esc(o.price_unit):''):'Contact for price';
  function draw(){
   const term=search.value.trim().toLowerCase(),cat=category.value;
-  const rows=listings.filter(x=>(!cat||x.category===cat)&&(!term||[x.title,x.description,x.category,x.location,x.contact_phone,x.contact_email].some(v=>String(v||'').toLowerCase().includes(term)))&&(activeFilter==='all'||(activeFilter==='business'?String(x.listing_type||'').toLowerCase()==='business':String(x.listing_type||'').toLowerCase()!=='business')));
+  const rows=listings.filter(x=>(!cat||x.category===cat)&&(!term||[x.title,x.description,x.category,x.location,x.contact_phone,x.contact_email].some(v=>String(v||'').toLowerCase().includes(term))||((offersByListing.get(x.id)||[]).some(o=>[o.title,o.offer_type,o.details].some(v=>String(v||'').toLowerCase().includes(term)))))&&(activeFilter==='all'||(activeFilter==='business'?String(x.listing_type||'').toLowerCase()==='business':String(x.listing_type||'').toLowerCase()!=='business')));
   $('marketCount').textContent=rows.length+' listing'+(rows.length===1?'':'s');
-  if(!rows.length){results.innerHTML='<div class="feature" style="grid-column:1/-1;text-align:center;padding:34px 18px"><div style="font-size:42px">🔎</div><h3>'+(listings.length?'No matching listings':'Your Marketplace is ready for its first listing')+'</h3><p class="muted">'+(listings.length?'Try another search or category filter.':'Be among the first sellers and businesses to reach customers across Liberia.')+'</p><button class="btn btn-primary" id="marketEmptyCreate">＋ Create a listing</button></div>';const b=$('marketEmptyCreate');if(b)b.onclick=()=>$('marketCreateTop').click();return}
-  results.innerHTML=rows.map(x=>{const isBusiness=String(x.listing_type||'').toLowerCase()==='business';const image=x.image_url?'<img src="'+esc(x.image_url)+'" alt="'+esc(x.title)+'" style="width:100%;height:175px;object-fit:cover;border-radius:12px 12px 0 0" loading="lazy">':'<div style="height:145px;display:grid;place-items:center;background:linear-gradient(135deg,#eaf0fb,#fff0f1);font-size:48px">'+(isBusiness?'🏢':'🛍️')+'</div>';const price=(!isBusiness&&x.price!==null&&x.price!==undefined)?'<strong style="font-size:17px;color:#0038a8">'+esc(x.currency||'LRD')+' '+esc(Number(x.price).toLocaleString())+'</strong>':'';const phone=x.contact_phone?'<a class="tiny-btn" href="tel:'+esc(x.contact_phone)+'">☎ Call seller</a>':'';const email=x.contact_email?'<a class="tiny-btn" href="mailto:'+esc(x.contact_email)+'">✉ Email</a>':'';const website=x.website_url?'<a class="tiny-btn" href="'+esc(x.website_url)+'" target="_blank" rel="noopener noreferrer">↗ Website</a>':'';return '<article class="market-card">'+image+'<div style="padding:14px"><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="market-tag">'+esc(x.category||'General')+'</span><span class="market-tag">'+(isBusiness?'Business / service':'For sale')+'</span></div><h3 style="margin:10px 0 5px;font-size:17px">'+esc(x.title||'Untitled listing')+'</h3><p style="margin:0 0 8px;color:var(--muted);font-size:13px;min-height:38px">'+esc(x.description||'')+'</p><p style="margin:0 0 10px;color:var(--muted);font-size:12px">⌖ '+esc(x.location||'Location not provided')+'</p>'+price+'<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:12px">'+[phone,email,website].filter(Boolean).join('')+'</div></div></article>'}).join('');
+  if(!rows.length){results.innerHTML='<div class="feature" style="grid-column:1/-1;text-align:center;padding:34px 18px"><div style="font-size:42px">🔎</div><h3>'+(listings.length?'No matching listings':'Your Marketplace is ready for its first offer')+'</h3><p class="muted">'+(listings.length?'Try another search or category filter.':'Businesses can publish rooms, products, services and bookable offers here.')+'</p><button class="btn btn-primary" id="marketEmptyCreate">＋ Create a listing</button></div>';const b=$('marketEmptyCreate');if(b)b.onclick=()=>$('marketCreateTop').click();return}
+  results.innerHTML=rows.map(x=>{const isBusiness=String(x.listing_type||'').toLowerCase()==='business',offers=offersByListing.get(x.id)||[],o=offers[0];const image=x.image_url?'<img src="'+esc(x.image_url)+'" alt="'+esc(x.title)+'" style="width:100%;height:175px;object-fit:cover" loading="lazy">':'<div style="height:145px;display:grid;place-items:center;background:linear-gradient(135deg,#eaf0fb,#fff0f1);font-size:48px">'+(isBusiness?'🏢':'🛍️')+'</div>';const offerLine=o?'<div style="margin:10px 0;padding:10px;border-radius:10px;background:var(--soft)"><b>'+esc(o.title)+'</b><div style="font-size:13px;color:var(--muted)">'+esc(o.offer_type||'Offer')+' · '+money(o)+'</div>'+(o.size_label?'<small>'+esc(o.size_label)+'</small>':'')+'</div>':'';return '<article class="market-card">'+image+'<div style="padding:14px"><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="market-tag">'+esc(x.category||'General')+'</span><span class="market-tag">'+(isBusiness?'Business / service':'For sale')+'</span></div><h3 style="margin:10px 0 5px;font-size:17px">'+esc(x.title||'Untitled listing')+'</h3><p style="margin:0 0 8px;color:var(--muted);font-size:13px;min-height:38px">'+esc(x.description||'')+'</p><p style="margin:0 0 8px;color:var(--muted);font-size:12px">⌖ '+esc(x.location||'Location not provided')+'</p>'+offerLine+'<div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn btn-primary" type="button" data-view-offer="'+esc(x.id)+'">View offer'+(offers.length>1?'s':'')+' & request booking</button>'+(x.contact_phone?'<a class="tiny-btn" href="tel:'+esc(x.contact_phone)+'">☎ Call</a>':'')+'</div></div></article>'}).join('');
+  results.querySelectorAll('[data-view-offer]').forEach(b=>b.onclick=()=>showOffers(b.dataset.viewOffer));
+ }
+ function showOffers(listingId){
+  const listing=listings.find(x=>x.id===listingId),offers=offersByListing.get(listingId)||[];
+  const overlay=document.createElement('div');overlay.className='story-viewer';overlay.style.background='#08111de8';
+  const panel=document.createElement('div');panel.style.cssText='width:min(100%,650px);max-height:88vh;overflow:auto;background:var(--card);color:var(--ink);border-radius:16px;padding:20px;position:relative';
+  const close=document.createElement('button');close.className='btn btn-light';close.textContent='Close ✕';close.onclick=()=>overlay.remove();
+  const heading=document.createElement('h2');heading.textContent=listing?.title||'Business offers';
+  const intro=document.createElement('p');intro.className='muted';intro.textContent=(listing?.category||'')+' · '+(listing?.location||'');
+  panel.append(close,heading,intro);
+  if(!offers.length){const note=document.createElement('p');note.className='muted';note.textContent='Detailed offers are not available for this listing yet. Contact the business directly.';panel.append(note)}
+  for(const o of offers){
+   const card=document.createElement('section');card.className='feature';card.style.margin='12px 0';
+   const title=document.createElement('h3');title.textContent=o.title||o.offer_type||'Offer';
+   const price=document.createElement('strong');price.textContent=money(o);
+   const type=document.createElement('p');type.className='muted';type.textContent=(o.offer_type||'Offer')+(o.size_label?' · '+o.size_label:'')+(o.capacity?' · Capacity: '+o.capacity:'')+' · '+(o.availability==='available'?'Available':o.availability==='limited'?'Limited availability':'Available on request');
+   const details=document.createElement('p');details.textContent=o.details||'';
+   card.append(title,price,type,details);
+   if(currentUser&&listing.seller_id===currentUser.id){const own=document.createElement('p');own.className='muted';own.textContent='This is your listing. Customers can request this offer from their accounts.';card.append(own)}else{const book=document.createElement('button');book.className='btn btn-primary';book.textContent='Request booking / availability';book.onclick=()=>bookingForm(listing,o);card.append(book)}panel.append(card);
+  }
+  const contact=document.createElement('p');contact.className='muted';contact.textContent='Contact: '+(listing?.contact_phone||'')+' · '+(listing?.contact_email||'');panel.append(contact);
+  overlay.append(panel);overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove()});document.body.append(overlay);
+ }
+ function bookingForm(listing,offer){
+  const formBox=document.createElement('form');formBox.className='feature';formBox.style.marginTop='12px';
+  const title=document.createElement('h3');title.textContent='Request '+(offer.title||'booking');
+  const start=document.createElement('input');start.type='date';start.required=true;start.className='input';start.style.width='100%';start.min=new Date().toISOString().slice(0,10);
+  const end=document.createElement('input');end.type='date';end.className='input';end.style.width='100%';
+  const guests=document.createElement('input');guests.type='number';guests.min='1';guests.max='1000';guests.value='1';guests.required=true;guests.className='input';guests.style.width='100%';
+  const note=document.createElement('textarea');note.className='input';note.rows=3;note.maxLength=1000;note.placeholder='Special requests or questions (optional)';note.style.width='100%';
+  const addField=(label,input)=>{const wrap=document.createElement('div');wrap.className='field';const l=document.createElement('label');l.textContent=label;wrap.append(l,input);formBox.append(wrap)};
+  formBox.append(title);addField(offer.price_unit==='night'?'Check-in date':'Preferred date',start);if(offer.price_unit==='night')addField('Check-out date',end);addField('Guests / quantity',guests);addField('Message',note);
+  const submit=document.createElement('button');submit.type='submit';submit.className='btn btn-primary';submit.textContent='Send booking request';const status=document.createElement('p');status.className='message';formBox.append(submit,status);
+  formBox.onsubmit=async e=>{e.preventDefault();if(!currentUser)return toast('Please sign in to request a booking.');if(offer.price_unit==='night'&&(!end.value||end.value<=start.value)){status.textContent='Choose a check-out date after check-in.';return}submit.disabled=true;status.textContent='Sending request…';const saved=await supabaseClient.from('marketplace_bookings').insert({offer_id:offer.id,listing_id:listing.id,customer_id:currentUser.id,business_owner_id:listing.seller_id,requested_start:start.value,requested_end:end.value||null,quantity:Number(guests.value),customer_message:note.value.trim(),status:'pending'});if(saved.error){status.textContent='Could not send request: '+saved.error.message;status.className='message error';submit.disabled=false;return}status.textContent='Your request was sent. The business will contact you to confirm availability and price. No payment was taken.';status.className='message success';submit.remove();await loadMyBookings()};
+  const old=formBox.parentElement?.querySelector('[data-booking-form]');if(old)old.remove();formBox.dataset.bookingForm='true';const offersPanel=formBox.closest('.story-viewer > div');offersPanel.append(formBox);formBox.scrollIntoView({behavior:'smooth',block:'nearest'});
  }
  search.addEventListener('input',draw);category.addEventListener('change',draw);
  const q=await supabaseClient.from('marketplace_listings').select('*').eq('status','active').order('created_at',{ascending:false}).limit(100);
  if(q.error){results.innerHTML='<div class="feature" style="grid-column:1/-1"><h3>Marketplace could not load</h3><p>'+esc(q.error.message)+'</p></div>';return}
- listings=q.data||[];draw();
+ listings=q.data||[];
+ if(listings.length){const offerQuery=await supabaseClient.from('marketplace_offers').select('*').in('listing_id',listings.map(x=>x.id)).eq('status','active').order('created_at',{ascending:false});if(offerQuery.error){console.warn('Offer details are not set up yet:',offerQuery.error.message);results.insertAdjacentHTML('beforebegin','<div class="feature" style="grid-column:1/-1"><b>Offer and booking setup is pending.</b><p class="muted">The business listings remain visible. Detailed room, service and booking requests will appear after the Marketplace Offers setup is applied in Supabase.</p></div>')}else{for(const o of offerQuery.data||[]){if(!offersByListing.has(o.listing_id))offersByListing.set(o.listing_id,[]);offersByListing.get(o.listing_id).push(o)}}}
+ draw();
+ const bookingSection=document.createElement('section');bookingSection.className='feature';bookingSection.style.gridColumn='1/-1';bookingSection.innerHTML='<h3 style="margin-top:0">My booking requests</h3><p class="muted" style="font-size:13px">Track requests you have sent and respond to customers who want to book your offers.</p><div id="marketBookingList" class="muted">Loading booking requests…</div>';root.insertBefore(bookingSection,results);
+ async function loadMyBookings(){
+  const box=$('marketBookingList');if(!box)return;
+  const [mine,theirs]=await Promise.all([supabaseClient.from('marketplace_bookings').select('*').eq('customer_id',currentUser.id).order('created_at',{ascending:false}).limit(50),supabaseClient.from('marketplace_bookings').select('*').eq('business_owner_id',currentUser.id).order('created_at',{ascending:false}).limit(50)]);
+  if(mine.error||theirs.error){box.textContent='Booking requests will appear after the Marketplace Offers and Bookings setup is applied.';return}
+  const all=[...(mine.data||[]),...(theirs.data||[])].filter((v,i,a)=>a.findIndex(x=>x.id===v.id)===i).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+  if(!all.length){box.textContent='No booking requests yet. Customer requests will appear here.';return}
+  const offerIds=[...new Set(all.map(x=>x.offer_id))],listingIds=[...new Set(all.map(x=>x.listing_id))];
+  const [os,ls]=await Promise.all([supabaseClient.from('marketplace_offers').select('id,title,offer_type').in('id',offerIds),supabaseClient.from('marketplace_listings').select('id,title').in('id',listingIds)]);
+  const offerMap=new Map((os.data||[]).map(x=>[x.id,x])),listingMap=new Map((ls.data||[]).map(x=>[x.id,x]));
+  box.innerHTML='';
+  for(const booking of all){
+   const row=document.createElement('div');row.className='feature';row.style.margin='9px 0';
+   const offer=offerMap.get(booking.offer_id),listing=listingMap.get(booking.listing_id),isOwner=booking.business_owner_id===currentUser.id;
+   const heading=document.createElement('b');heading.textContent=(offer?.title||'Offer')+' · '+(listing?.title||'Business');row.append(heading);
+   const info=document.createElement('p');info.className='muted';info.textContent=(isOwner?'Customer request':'Your request')+' · '+booking.requested_start+(booking.requested_end?' to '+booking.requested_end:'')+' · Quantity / guests: '+booking.quantity+' · Status: '+booking.status;row.append(info);
+   if(booking.customer_message){const note=document.createElement('p');note.textContent=booking.customer_message;row.append(note)}
+   if(booking.business_reply){const reply=document.createElement('p');reply.className='muted';reply.textContent='Business reply: '+booking.business_reply;row.append(reply)}
+   if(isOwner&&booking.status==='pending'){
+    const replyInput=document.createElement('input');replyInput.className='input';replyInput.placeholder='Optional reply to customer';replyInput.maxLength=500;replyInput.style.width='100%';row.append(replyInput);
+    for(const state of ['confirmed','declined']){const action=document.createElement('button');action.type='button';action.className=state==='confirmed'?'btn btn-primary':'btn btn-light';action.style.margin='8px 8px 0 0';action.textContent=state==='confirmed'?'Confirm request':'Decline';action.onclick=async()=>{action.disabled=true;const saved=await supabaseClient.from('marketplace_bookings').update({status:state,business_reply:replyInput.value.trim(),updated_at:new Date().toISOString()}).eq('id',booking.id).eq('business_owner_id',currentUser.id);if(saved.error){action.disabled=false;toast('Could not update request: '+saved.error.message);return}toast('Booking request '+state+'.');loadMyBookings()};row.append(action)}
+   }
+   box.append(row);
+  }
+ }
+ await loadMyBookings();
  form.onsubmit=async e=>{
   e.preventDefault();if(!currentUser)return toast('Please log in before creating a listing.');
   const type=$('mlType').value,photos=Array.from($('mlPhotos').files||[]),proof=$('mlBusinessProof').files[0];
+  if(!$('mlCategory').value||!$('mlOfferType').value)return toast('Choose a category and offer type.');
   if(photos.length>5)return toast('Choose no more than 5 photos.');
   if(photos.some(f=>!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>5*1024*1024))return toast('Photos must be JPG, PNG or WebP and 5 MB or smaller.');
   if(type==='business'&&!proof)return toast('Please upload a business verification document.');
-  if(proof&&(!['image/jpeg','image/png','image/webp','application/pdf'].includes(proof.type)||proof.size>8*1024*1024))return toast('The verification document must be PDF, JPG, PNG or WebP and 8 MB or smaller.');
+  if(proof&&(!['image/jpeg','image/png','application/pdf'].includes(proof.type)||proof.size>8*1024*1024))return toast('The verification document must be PDF, JPG or PNG and 8 MB or smaller.');
   const btn=$('marketSubmit'),msg=$('marketFormMessage');btn.disabled=true;btn.textContent='Submitting…';msg.textContent='';msg.className='message';
   const uploaded=[],stamp=Date.now();
   try{
-   for(let i=0;i<photos.length;i++){const f=photos[i],ext=f.type==='image/png'?'png':f.type==='image/webp'?'webp':'jpg',path=currentUser.id+'/marketplace/'+stamp+'-'+i+'.'+ext;const up=await supabaseClient.storage.from('avatars').upload(path,f,{upsert:false,contentType:f.type,cacheControl:'3600'});if(up.error)throw up.error;uploaded.push(supabaseClient.storage.from('avatars').getPublicUrl(path).data.publicUrl)}
+   for(let i=0;i<photos.length;i++){const f=photos[i],ext=f.type==='image/png'?'png':f.type==='image/webp'?'webp':'jpg',path=currentUser.id+'/marketplace/'+stamp+'-'+i+'.'+ext;const up=await supabaseClient.storage.from('liberia-connect-media').upload(path,f,{upsert:false,contentType:f.type,cacheControl:'3600'});if(up.error)throw up.error;uploaded.push(supabaseClient.storage.from('liberia-connect-media').getPublicUrl(path).data.publicUrl)}
    let proofPath=null;
    if(type==='business'){const ext=proof.type==='application/pdf'?'pdf':proof.type==='image/png'?'png':proof.type==='image/webp'?'webp':'jpg';proofPath=currentUser.id+'/'+stamp+'-business-proof.'+ext;const up=await supabaseClient.storage.from('business-registration-documents').upload(proofPath,proof,{upsert:false,contentType:proof.type});if(up.error)throw up.error}
    const payload={seller_id:currentUser.id,title:$('mlTitle').value.trim(),description:$('mlDescription').value.trim(),category:$('mlCategory').value,condition:$('mlCondition').value||null,price:$('mlPrice').value===''?null:Number($('mlPrice').value),currency:'LRD',location:$('mlLocation').value.trim(),image_url:uploaded[0]||null,status:'active',listing_type:type,contact_phone:$('mlPhone').value.trim(),contact_email:$('mlEmail').value.trim(),website_url:$('mlWebsite').value.trim()||null,business_verification_status:'not_required'};
    const created=await supabaseClient.from('marketplace_listings').insert(payload).select('id').single();if(created.error)throw created.error;
+   const offerPayload={listing_id:created.data.id,owner_id:currentUser.id,title:$('mlOfferTitle').value.trim(),offer_type:$('mlOfferType').value,description:$('mlDescription').value.trim(),details:$('mlOfferDetails').value.trim(),price:Number($('mlPrice').value),currency:'LRD',price_unit:$('mlPriceUnit').value,size_label:$('mlOfferSize').value.trim()||null,capacity:$('mlCapacity').value?Number($('mlCapacity').value):null,availability:$('mlAvailability').value,status:type==='business'?'pending':'active'};
+   const offerSaved=await supabaseClient.from('marketplace_offers').insert(offerPayload).select('id').single();if(offerSaved.error){await supabaseClient.from('marketplace_listings').delete().eq('id',created.data.id);throw new Error('Offer/booking database setup is not applied yet. Apply marketplace-offers-bookings-setup.sql first. Details: '+offerSaved.error.message)}
    if(uploaded.length){const photoRows=uploaded.map((url,i)=>({listing_id:created.data.id,photo_url:url,sort_order:i}));const savedPhotos=await supabaseClient.from('marketplace_listing_photos').insert(photoRows);if(savedPhotos.error)console.warn('Photo gallery rows could not be saved:',savedPhotos.error.message)}
    if(type==='business'){const application=await supabaseClient.from('business_verifications').insert({listing_id:created.data.id,owner_id:currentUser.id,business_name:$('mlTitle').value.trim(),category:$('mlCategory').value,location:$('mlLocation').value.trim(),contact_phone:$('mlPhone').value.trim(),contact_email:$('mlEmail').value.trim(),proof_type:'Business supporting document',document_path:proofPath,status:'pending',submitted_at:new Date().toISOString()});if(application.error){await supabaseClient.from('marketplace_listings').delete().eq('id',created.data.id);throw application.error}}
    toast(type==='business'?'Your business listing is now published.':'Your listing is now published.');form.reset();$('mlBusinessProofWrap').style.display='none';panel.style.display='none';const fresh=await supabaseClient.from('marketplace_listings').select('*').eq('status','active').order('created_at',{ascending:false}).limit(100);if(!fresh.error){listings=fresh.data||[];draw()}
@@ -466,6 +829,7 @@ async function renderProfile(){
  if(detailResult.error){root.innerHTML='<div class="feature">Profile details setup is not complete. Please run the profile details SQL setup.</div>';return}
  const v=detailResult.data||{};
  const counties=['Bomi','Bong','Gbarpolu','Grand Bassa','Grand Cape Mount','Grand Gedeh','Grand Kru','Lofa','Margibi','Maryland','Montserrado','Nimba','River Cess','River Gee','Sinoe'];
+ const countyFlagFiles={'Bomi':'Flag_of_Bomi_County.svg','Bong':'Flag_of_Bong_County.svg','Gbarpolu':'Flag_of_Gbarpolu_County.svg','Grand Bassa':'Flag_of_Grand_Bassa_County.svg','Grand Cape Mount':'Flag_of_Grand_Cape_Mount_County.svg','Grand Gedeh':'Flag_of_Grand_Gedeh_County.svg','Grand Kru':'Flag_of_Grand_Kru_County.svg','Lofa':'Flag_of_Lofa_County.svg','Margibi':'Flag_of_Margibi_County.svg','Maryland':'Flag_of_Maryland_County.svg','Montserrado':'Flag_of_Montserrado_County.svg','Nimba':'Flag_of_Nimba_County.svg','River Cess':'Flag_of_Rivercess_County.svg','River Gee':'Flag_of_River_Gee_County.svg','Sinoe':'Flag_of_Sinoe_County.svg'};
  const towns=['Monrovia','Paynesville','Bensonville','Careysburg','Kakata','Harbel','Buchanan','Gbarnga','Suakoko','Sanniquellie','Ganta','Zwedru','Harper','Pleebo','Fish Town','Greenville','Barclayville','Robertsport','Tubmanburg','Bopolu','Voinjama','Zorzor','Saclepea','Tappita','Bopolu','Other'];
  const institutions=['University of Liberia','African Methodist Episcopal University (AMEU)','Cuttington University','William V. S. Tubman University','United Methodist University (UMU)','Stella Maris Polytechnic University','Adventist University of West Africa','Starz University','BlueCrest University College','African Methodist Episcopal Zion University','William R. Tolbert Baptist University','Liberia International Christian College','Liberia Institute of Public Administration (LIPA)','Booker Washington Institute','Kakata Community College','Nimba County Community College','Bong County Technical College','Grand Bassa Community College','Lofa County Community College','Tubman National Institute of Medical Arts','Other / Not listed'];
  const countries=['Liberia','Sierra Leone','Guinea','Côte d’Ivoire','Ghana','Nigeria','The Gambia','Senegal','Mali','Burkina Faso','Togo','Benin','Cameroon','United States','United Kingdom','Canada','France','Germany','China','India','Other'];
@@ -476,6 +840,12 @@ async function renderProfile(){
  const professions=['Student','Teacher / Lecturer','Healthcare worker','Business owner / Entrepreneur','Government worker / Civil servant','Farmer / Agriculture','Engineer / Technician','Lawyer / Legal professional','Accountant / Finance','IT / Technology','Driver / Transport worker','Construction worker','Trader / Shopkeeper','Hospitality / Tourism','Security services','NGO / Development worker','Media / Communications','Artist / Creative','Skilled trades / Artisan','Unemployed','Retired','Other'];
  const sectors=['Government / Public service','Private company','Business / Self-employed','Education','Healthcare','Banking / Finance','Telecommunications','NGO / Non-profit','Agriculture','Manufacturing / Factory','Transport / Logistics','Hospitality / Tourism','Construction','Security','Other','Not currently working'];
  const networks=['Lonestar Cell MTN','Orange Liberia','LTC Mobile','Other'];
+ const dailyHabits=['Reading books','Exercising / walking','Prayer / meditation','Studying / learning','Drinking enough water','Eating healthy','Working / running a business','Listening to music','Helping others','Practising a skill','Spending time with family','Planning daily activities','Gardening / farming','Volunteering','Resting / self-care'];
+ const habitsResult=await supabaseClient.from('profile_habits').select('habits,is_public').eq('user_id',currentUser.id).maybeSingle();
+ const savedHabits=habitsResult.data||{habits:[],is_public:false};
+ const personalityOptions=['Political figure','Church leader','Pastor','Imam','Youth advocate','Human rights advocate','Lawyer','Social entrepreneur / social business','Individual / General public'];
+ const personalitiesResult=await supabaseClient.from('profile_personalities').select('roles,is_public').eq('user_id',currentUser.id).maybeSingle();
+ const savedPersonalities=personalitiesResult.data||{roles:[],is_public:false};
  const escOpts=(items,selected)=>'<option value="">Select an option</option>'+items.map(x=>'<option value="'+esc(x)+'" '+(selected===x?'selected':'')+'>'+esc(x)+'</option>').join('');
  const input=(id,label,value,type='text',placeholder='')=>'<div class="field"><label>'+label+'</label><input id="'+id+'" type="'+type+'" maxlength="160" value="'+esc(value||'')+'" placeholder="'+placeholder+'"></div>';
  const select=(id,label,items,value)=>'<div class="field"><label>'+label+'</label><select id="'+id+'">'+escOpts(items,value)+'</select></div>';
@@ -488,21 +858,28 @@ async function renderProfile(){
  '<div class="field"><label>Bio</label><textarea id="profileBio" rows="3" maxlength="300">'+esc(d.bio||'')+'</textarea></div></div>'+
  '<div class="feature" style="grid-column:1/-1"><h3>Education</h3>'+select('profileEducation','Highest education level',education,v.education_level)+select('profileStudyStatus','Education status',studyStatus,v.education_status)+select('profileInstitution','School / college / university',institutions,v.institution)+input('profileOtherInstitution','If not listed, enter institution name',v.other_institution)+'</div>'+
  '<div class="feature" style="grid-column:1/-1"><h3>Location</h3>'+select('profileCountry','Country',countries,v.country||'Liberia')+input('profileOtherCountry','If your country is not listed, enter it here',v.other_country)+select('profileCounty','County (Liberia)',counties,v.county)+
- '<div class="field"><label>City / town</label><input id="profileCity" list="liberiaTownOptions" maxlength="100" value="'+esc(v.city||'')+'" placeholder="Select or type your city / town"><datalist id="liberiaTownOptions">'+towns.map(x=>'<option value="'+esc(x)+'"></option>').join('')+'</datalist></div>'+
+ '<div id="countyFlagPreview" class="county-flag-preview" aria-live="polite"></div><div class="field"><label>City / town</label><input id="profileCity" list="liberiaTownOptions" maxlength="100" value="'+esc(v.city||'')+'" placeholder="Select or type your city / town"><datalist id="liberiaTownOptions">'+towns.map(x=>'<option value="'+esc(x)+'"></option>').join('')+'</datalist></div>'+
  input('profileHouse','House number / street address (private)',v.house_number)+'</div>'+
  '<div class="feature" style="grid-column:1/-1"><h3>Work and profession</h3>'+select('profileProfession','Profession / occupation',professions,v.profession)+select('profileWorkSector','Work sector',sectors,v.work_sector)+input('profileWorkplace','Workplace / employer name',v.workplace)+'</div>'+
+ '<div class="feature" style="grid-column:1/-1"><h3>Daily habits</h3><p class="muted">Choose the activities you usually do. This section is optional. You can keep it private or choose to show it on your public profile.</p><div id="dailyHabitsChoices" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px">'+dailyHabits.map((habit,i)=>'<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="daily-habit-choice" value="'+esc(habit)+'" '+(savedHabits.habits.includes(habit)?'checked':'')+'> '+esc(habit)+'</label>').join('')+'</div><div class="field" style="margin-top:12px"><label for="customDailyHabit">Add your own habit (optional)</label><input id="customDailyHabit" maxlength="60" placeholder="Type another everyday habit"></div><label style="display:flex;gap:8px;align-items:center;margin:12px 0"><input id="dailyHabitsPublic" type="checkbox" '+(savedHabits.is_public?'checked':'')+'> Show my selected habits on my public profile</label><button class="btn btn-light" id="saveDailyHabitsBtn" type="button">Save daily habits</button><p class="muted" id="dailyHabitsNotice">'+(habitsResult.error?'Daily habits need the profile-habits database setup before they can be saved.':'You can change these choices at any time.')+'</p></div>'+
+ '<div class="feature" style="grid-column:1/-1"><h3>Personality / Public role</h3><p class="muted">Select the roles or public identities that describe you. This is optional and self-declared; selecting a role does not mean Connect Liberia has verified it. Keep it private by default, or choose to display it publicly.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px">'+personalityOptions.map(role=>'<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="personality-choice" value="'+esc(role)+'" '+(savedPersonalities.roles.includes(role)?'checked':'')+'> '+esc(role)+'</label>').join('')+'</div><label style="display:flex;gap:8px;align-items:center;margin:12px 0"><input id="personalitiesPublic" type="checkbox" '+(savedPersonalities.is_public?'checked':'')+'> Show my selected roles on my public profile</label><button class="btn btn-light" id="savePersonalitiesBtn" type="button">Save profile roles</button><p class="muted" id="personalitiesNotice">'+(personalitiesResult.error?'Profile roles need the profile-personalities database setup before they can be saved.':'You can select more than one role and change them at any time.')+'</p></div>'+
  '<div class="feature" style="grid-column:1/-1"><h3>Public profile name</h3>'+input('profileFullName','Display name',d.full_name)+ '<button class="btn btn-primary" id="saveProfileBtn">Save all profile information</button></div>'+
- '<div class="feature" style="grid-column:1/-1"><b>Account</b><small>'+esc(currentUser.email||'')+'</small><p>Email verification: '+(currentUser.email_confirmed_at?'Confirmed':'Pending')+'</p></div>';
+ '<div class="feature" style="grid-column:1/-1"><b>Account</b><small>Current email: '+esc(currentUser.email||'')+'</small><p>Email verification: '+(currentUser.email_confirmed_at?'Confirmed':'Pending')+'</p><div class="field"><label for="profileNewEmail">Change email address</label><input id="profileNewEmail" type="email" maxlength="160" autocomplete="email" placeholder="Enter your new email address"></div><button class="btn btn-light" id="changeEmailBtn" type="button">Send email-change confirmation</button><p class="muted">Your email changes only after you open the confirmation link sent by Supabase. Keep access to your current account until confirmation is complete.</p></div>';
+ $('changeEmailBtn').onclick=async()=>{const email=$('profileNewEmail').value.trim();if(!email)return toast('Enter the new email address first.');if(email.toLowerCase()===(currentUser.email||'').toLowerCase())return toast('That is already your current email address.');const button=$('changeEmailBtn');button.disabled=true;button.textContent='Sending confirmation…';try{const {error}=await supabaseClient.auth.updateUser({email});if(error)throw error;toast('Confirmation sent to the new email address. Your email changes after you confirm it.');$('profileNewEmail').value=''}catch(e){toast('Could not request email change: '+e.message)}finally{button.disabled=false;button.textContent='Send email-change confirmation'}};
+ $('savePersonalitiesBtn').onclick=async()=>{const selected=[...document.querySelectorAll('.personality-choice:checked')].map(el=>el.value);if(selected.length>5)return toast('Please select no more than 5 roles.');const btn=$('savePersonalitiesBtn');btn.disabled=true;btn.textContent='Saving…';try{const result=await supabaseClient.from('profile_personalities').upsert({user_id:currentUser.id,roles:selected,is_public:$('personalitiesPublic').checked,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(result.error)throw result.error;$('personalitiesNotice').textContent='Your profile roles have been saved.';toast('Profile roles saved.');}catch(e){$('personalitiesNotice').textContent='Profile roles are not saved yet. The profile_personalities database migration must be applied by an administrator.';toast('Could not save profile roles: '+e.message)}finally{btn.disabled=false;btn.textContent='Save profile roles'}};
+ $('saveDailyHabitsBtn').onclick=async()=>{const selected=[...document.querySelectorAll('.daily-habit-choice:checked')].map(el=>el.value);const custom=$('customDailyHabit').value.trim();if(custom&&!selected.includes(custom))selected.push(custom);if(selected.length>20)return toast('Please select no more than 20 habits.');const btn=$('saveDailyHabitsBtn');btn.disabled=true;btn.textContent='Saving…';try{const result=await supabaseClient.from('profile_habits').upsert({user_id:currentUser.id,habits:selected,is_public:$('dailyHabitsPublic').checked,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(result.error)throw result.error;$('dailyHabitsNotice').textContent='Your daily habits have been saved.';toast('Daily habits saved.');}catch(e){$('dailyHabitsNotice').textContent='Daily habits are not saved yet. The profile_habits database migration must be applied by an administrator.';toast('Could not save daily habits: '+e.message)}finally{btn.disabled=false;btn.textContent='Save daily habits'}};
  $('profileCountry').onchange=()=>{const liberia=$('profileCountry').value==='Liberia';$('profileCounty').disabled=!liberia;if(!liberia)$('profileCounty').value=''};
  $('profileCountry').dispatchEvent(new Event('change'));
+ const updateCountyFlag=()=>{const county=$('profileCounty').value,preview=$('countyFlagPreview');if(!county||!countyFlagFiles[county]){preview.innerHTML='';return}const src='https://commons.wikimedia.org/wiki/Special:FilePath/'+countyFlagFiles[county];preview.innerHTML='<img src="'+src+'" alt="'+esc(county)+' County flag" loading="lazy"><span>🇱🇷 '+esc(county)+' County</span>';const flagImage=preview.querySelector('img');flagImage.onerror=()=>{preview.innerHTML='<span>🇱🇷 '+esc(county)+' County · flag image unavailable</span>'}};
+ $('profileCounty').onchange=updateCountyFlag;updateCountyFlag();
  $('uploadAvatarBtn').onclick=async()=>{
   const file=$('avatarFile').files&&$('avatarFile').files[0];
   if(!file)return toast('Choose a photo first.');
   if(!['image/jpeg','image/png','image/webp'].includes(file.type))return toast('Use JPG, PNG or WebP.');
   if(file.size>5*1024*1024)return toast('Photo must be 5 MB or smaller.');
   const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
-  const path=currentUser.id+'/avatar.'+ext;const btn=$('uploadAvatarBtn');btn.disabled=true;btn.textContent='Uploading…';
-  try{const up=await supabaseClient.storage.from('avatars').upload(path,file,{upsert:true,contentType:file.type,cacheControl:'3600'});if(up.error)throw up.error;
+  const path=currentUser.id+'/avatar-'+Date.now()+'.'+ext;const btn=$('uploadAvatarBtn');btn.disabled=true;btn.textContent='Uploading…';
+  try{const up=await supabaseClient.storage.from('avatars').upload(path,file,{upsert:false,contentType:file.type,cacheControl:'3600'});if(up.error)throw up.error;
    const url=supabaseClient.storage.from('avatars').getPublicUrl(path).data.publicUrl;
    const saved=await supabaseClient.from('profiles').update({avatar_url:url,updated_at:new Date().toISOString()}).eq('id',currentUser.id);if(saved.error)throw saved.error;
    currentProfile=Object.assign({},currentProfile||{}, {avatar_url:url});toast('Profile photo uploaded.');await updateAuth();await renderProfile();
@@ -521,10 +898,197 @@ async function renderProfile(){
   }catch(e){toast('Could not save profile: '+e.message)}finally{btn.disabled=false;btn.textContent='Save all profile information'}
  };
 }
+function renderHelpAssistant(){
+ const root=$('featureGrid');
+ root.innerHTML='<div class="feature" style="grid-column:1/-1"><h3>Connect Liberia Help Assistant</h3><p class="muted">Choose a topic or ask a question. This first version uses built-in help guidance and does not send your private messages or profile information to an AI service.</p><div style="display:flex;gap:8px;flex-wrap:wrap" id="helpTopics"><button class="tiny-btn" data-topic="account">Account & password</button><button class="tiny-btn" data-topic="profile">Profile & photos</button><button class="tiny-btn" data-topic="posts">Posts & uploads</button><button class="tiny-btn" data-topic="market">Marketplace & business</button><button class="tiny-btn" data-topic="groups">Groups & messaging</button><button class="tiny-btn" data-topic="safety">Safety & privacy</button><button class="tiny-btn" data-topic="app">Install the app</button></div><div id="helpAnswer" class="feature" style="margin-top:14px;white-space:pre-wrap">Welcome! Select a topic above or type your question below.</div><form id="helpAskForm" style="display:flex;gap:8px;margin-top:12px"><input id="helpQuestion" maxlength="300" required placeholder="Ask how to use Connect Liberia…" style="min-width:0;flex:1;padding:12px;border:1px solid var(--line);border-radius:9px"><button class="btn btn-primary">Ask</button></form><p class="muted" style="font-size:12px">For personal account problems, contact support. Never share your password or verification code.</p></div>';
+ const answers={
+ account:'To create an account, use your email address and a password, then open the confirmation email. If you forget your password, choose “Forgot password?” on the sign-in screen, enter your email, open the reset link, and choose a new password. To change your email, open My profile → Account and request a confirmation to the new address. If you cannot remember the email used for your account, contact support for a manual identity-checked recovery; the site does not reveal account emails to unauthenticated visitors.',
+ profile:'Open My profile to add your name, biography, phone contact, education, work and location. Use Upload profile photo to add a JPG, PNG or WebP image up to 5 MB. Save your profile changes before leaving the page.',
+ posts:'On Home, write a message and optionally choose a photo or video, then select Share post. Use the feed buttons to react, comment, save or report content. Upload limits and accepted file types are shown beside each upload control.',
+ market:'Open Marketplace to search products, businesses and services. A business listing can require a registration document and administrator review. Do not publish false business details; keep your contact phone and email accurate.',
+ groups:'Open Groups to discover public communities, join a group and read or send group messages. Private groups require an invitation. Messenger lets you find a member and send a private message.',
+ safety:'Use a unique password, keep your email account secure, sign out on shared devices and report suspicious posts. Connect Liberia must never store your fingerprint image. Any future biometric sign-in should be optional and handled by your device.',
+ app:'On a supported phone browser, open Connect Liberia and use Install app if the browser offers it. The Android test APK is a development build; it is not yet a signed Play Store release. Use the same account on the website and app.',
+ calls:'Audio/video calls and live streaming are planned features and are not yet available. They require secure real-time signaling, permissions, moderation and reliable media infrastructure.'
+ };
+ const answer=$('helpAnswer');
+ const show=key=>{answer.textContent=answers[key]||'I could not match that question to the built-in help topics. Try Account, Profile, Posts, Marketplace, Groups, Safety or App, or contact Connect Liberia support.'};
+ $('helpTopics').querySelectorAll('button').forEach(b=>b.onclick=()=>show(b.dataset.topic));
+ $('helpAskForm').onsubmit=e=>{e.preventDefault();const q=$('helpQuestion').value.trim().toLowerCase();$('helpQuestion').value='';let key='';if(/password|email|login|sign in|account|forgot/.test(q))key='account';else if(/profile|photo|picture|avatar|location/.test(q))key='profile';else if(/post|video|audio|upload|share|story/.test(q))key='posts';else if(/market|business|listing|seller|document/.test(q))key='market';else if(/group|message|chat|friend/.test(q))key='groups';else if(/safe|privacy|finger|biometric|report|block/.test(q))key='safety';else if(/install|app|android/.test(q))key='app';else if(/call|live|stream/.test(q))key='calls';show(key)};
+}
 function renderContact(){const root=$('featureGrid');root.innerHTML='<div class="feature" style="grid-column:1/-1"><h3>Connect Liberia Support</h3><p>For account, posting, messaging or other website problems, contact our support team.</p><p><b>Email</b><br><a href="mailto:myinternetproject2026@gmail.com">myinternetproject2026@gmail.com</a></p><p><b>Phone</b><br><a href="tel:+231775553191">+231 (077) 555-3191</a></p><p class="muted">Describe the problem and include a screenshot if possible. Never send your password or verification codes.</p><p><a class="btn btn-primary" href="mailto:myinternetproject2026@gmail.com?subject=Connect%20Liberia%20Support">Email us</a> <a class="btn btn-light" href="tel:+231775553191">Call us</a></p></div>'}
-async function renderNotifications(){const root=$('featureGrid');const {data,error}=await supabaseClient.from('notifications').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(50);if(error){root.textContent=error.message;return}if(!data?.length){root.textContent='No notifications yet.';return}root.innerHTML='';for(const n of data){const row=document.createElement('div');row.className='feature';row.innerHTML=`<b>${esc(n.message||n.notification_type||'Notification')}</b><small>${new Date(n.created_at).toLocaleString()}</small>${n.is_read?'':'<p><small>Unread</small></p>'}`;row.onclick=async()=>{if(!n.is_read){await supabaseClient.from('notifications').update({is_read:true}).eq('id',n.id);row.querySelector('small').textContent='Read'}};root.append(row)}}
+async function renderSavedPosts(){
+ const root=$('featureGrid');
+ root.innerHTML='<p class="muted">Loading your saved posts…</p>';
+ const {data:saves,error}=await supabaseClient.from('saved_posts').select('post_id,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(100);
+ if(error){root.textContent='Could not load saved posts: '+error.message;return}
+ if(!saves?.length){root.innerHTML='<div class="feature"><b>No saved posts yet</b><p class="muted">Use the Save button on any community post to keep it here.</p><button class="btn btn-light" type="button" onclick="showPage(\'home\')">Explore the feed</button></div>';return}
+ const ids=saves.map(x=>x.post_id);
+ const {data:posts,error:postError}=await supabaseClient.from('posts').select('*').in('id',ids);
+ if(postError){root.textContent='Could not load saved posts: '+postError.message;return}
+ const rows=posts||[];
+ const {data:authors}=rows.length?await supabaseClient.from('profiles').select('id,username,full_name,avatar_url').in('id',[...new Set(rows.map(p=>p.user_id))]):{data:[]};
+ const authorMap=new Map((authors||[]).map(p=>[p.id,p]));
+ const byId=new Map(rows.map(p=>[p.id,p]));
+ root.innerHTML='';
+ for(const save of saves){
+  const post=byId.get(save.post_id);
+  if(!post)continue;
+  const author=authorMap.get(post.user_id)||{full_name:'Connect Liberia member'};
+  const card=document.createElement('article');card.className='feature';
+  const heading=document.createElement('b');heading.textContent=author.full_name||author.username||'Member';
+  const date=document.createElement('small');date.style.display='block';date.style.color='var(--muted)';date.textContent=new Date(post.created_at).toLocaleString();
+  card.append(heading,date);
+  if(post.content){const body=document.createElement('p');body.textContent=post.content;card.append(body)}
+  if(post.media_url){
+   const media=post.media_type==='video'?document.createElement('video'):document.createElement('img');
+   media.src=post.media_url;media.controls=post.media_type==='video';media.alt=post.media_type==='video'?'Saved video':'Saved post image';media.style.maxWidth='100%';media.style.maxHeight='420px';media.style.borderRadius='12px';card.append(media);
+  }
+  const remove=document.createElement('button');remove.type='button';remove.className='tiny-btn';remove.textContent='Remove from saved';remove.onclick=async()=>{
+   remove.disabled=true;
+   const {error}=await supabaseClient.from('saved_posts').delete().eq('post_id',post.id).eq('user_id',currentUser.id);
+   if(error){remove.disabled=false;toast('Could not remove saved post: '+error.message);return}
+   card.remove();toast('Post removed from saved items.');
+   if(!root.querySelector('.feature'))renderSavedPosts();
+  };
+  card.append(remove);root.append(card);
+ }
+ if(!root.children.length)root.innerHTML='<div class="feature"><b>No saved posts are available.</b><p class="muted">The original posts may have been removed.</p></div>';
+}
 
+async function renderNotifications(){const root=$('featureGrid');const {data,error}=await supabaseClient.from('notifications').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(50);if(error){root.textContent=error.message;return}if(!data?.length){root.textContent='No notifications yet.';return}root.innerHTML='';const unread=data.filter(n=>!n.is_read).length;const summary=document.createElement('p');summary.className='muted';summary.textContent=unread?unread+' unread notification'+(unread===1?'':'s'):'You are all caught up.';root.append(summary);for(const n of data){const row=document.createElement('div');row.className='feature';const message=document.createElement('b');message.textContent=n.message||n.notification_type||'Notification';const time=document.createElement('small');time.style.display='block';time.style.color='var(--muted)';time.textContent=n.created_at?new Date(n.created_at).toLocaleString():'';const status=document.createElement('p');status.className='muted';status.textContent=n.is_read?'Read':'Unread';row.append(message,time,status);if(!n.is_read){const button=document.createElement('button');button.type='button';button.className='tiny-btn';button.textContent='Mark as read';button.onclick=async()=>{button.disabled=true;const saved=await supabaseClient.from('notifications').update({is_read:true}).eq('id',n.id).eq('user_id',currentUser.id);if(saved.error){button.disabled=false;return toast('Could not update notification: '+saved.error.message)}status.textContent='Read';button.remove();n.is_read=true;const left=data.filter(item=>!item.is_read).length;summary.textContent=left?left+' unread notification'+(left===1?'':'s'):'You are all caught up.'};row.append(button)}root.append(row)}}
+
+// Register the installable web app shell. Private Supabase data is never cached.
+if('serviceWorker' in navigator && location.protocol==='https:'){
+ navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('App shell registration unavailable:',err));
+}
+let pendingInstallPrompt=null;
+const installButton=$('installAppButton');
+window.addEventListener('beforeinstallprompt',event=>{
+ event.preventDefault();
+ pendingInstallPrompt=event;
+ if(installButton)installButton.classList.remove('hidden');
+});
+if(installButton){
+ installButton.addEventListener('click',async()=>{
+  if(!pendingInstallPrompt)return;
+  pendingInstallPrompt.prompt();
+  await pendingInstallPrompt.userChoice;
+  pendingInstallPrompt=null;
+  installButton.classList.add('hidden');
+ });
+}
+window.addEventListener('appinstalled',()=>{
+ pendingInstallPrompt=null;
+ if(installButton)installButton.classList.add('hidden');
+ toast('Connect Liberia has been installed on this device.');
+});
 updateAuth();
+</script>
+
+<script>
+/* Connect Liberia one-to-one WebRTC call prototype.
+   Requires the realtime-call-signaling-setup.sql migration and a configured TURN relay for reliable production use. */
+(()=>{
+ let callChannel=null, channelReady=false, callPeer=null, localStream=null, remoteStream=null, queuedIce=[], callMode='audio', callPeerId=null, callBusy=false, muted=false, cameraOff=false;
+ const $c=id=>document.getElementById(id);
+ const topicFor=other=> 'call:'+ [currentUser.id,other].sort().join(':');
+ const callSend=async payload=>{
+   if(!callChannel) throw new Error('Call signaling is not connected. Reopen this conversation.');
+   const result=await callChannel.send({type:'broadcast',event:'signal',payload:{...payload,from:currentUser.id,to:callPeerId,at:Date.now()}});
+   if(result!=='ok') throw new Error('Could not send call signal ('+result+'). Check the Realtime SQL setup.');
+ };
+ const showPanel=(status)=>{
+   const p=$c('callPanel');if(p)p.style.display='block';
+   const s=$c('callStatus');if(s)s.textContent=status;
+ };
+ const cleanup=async(notify=false)=>{
+   if(notify&&callChannel&&callPeerId){try{await callSend({kind:'hangup'})}catch(_){}}
+   if(callPeer){callPeer.ontrack=null;callPeer.onicecandidate=null;callPeer.close();callPeer=null}
+   if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null}
+   remoteStream=null;queuedIce=[];callBusy=false;muted=false;cameraOff=false;
+   const local=$c('localCallVideo'),remote=$c('remoteCallVideo'),panel=$c('callPanel');
+   if(local)local.srcObject=null;if(remote)remote.srcObject=null;if(panel)panel.style.display='none';
+   const m=$c('toggleCallMute'),v=$c('toggleCallCamera');if(m)m.textContent='Mute microphone';if(v)v.textContent='Turn camera off';
+ };
+ const makePeer=()=>{
+   const pc=new RTCPeerConnection({iceServers:[
+     {urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}
+     /* Add your TURN server credentials here only after deploying a protected TURN service. */
+   ]});
+   remoteStream=new MediaStream();const remote=$c('remoteCallVideo');if(remote)remote.srcObject=remoteStream;
+   pc.ontrack=e=>{e.streams[0]?.getTracks().forEach(t=>remoteStream.addTrack(t));if(remote)remote.play().catch(()=>{})};
+   pc.onicecandidate=e=>{if(e.candidate)callSend({kind:'ice',candidate:e.candidate}).catch(err=>toast(err.message))};
+   pc.onconnectionstatechange=()=>{if(['connected','failed','disconnected'].includes(pc.connectionState)){const s=$c('callStatus');if(s)s.textContent='Call '+pc.connectionState+'. '+(pc.connectionState==='failed'?'A TURN relay may be required.':'')}};
+   return pc;
+ };
+ const getMedia=async(mode)=>{
+   if(!navigator.mediaDevices?.getUserMedia)throw new Error('Camera/microphone access requires HTTPS and a supported device.');
+   localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:mode==='video'?{facingMode:'user'}:false});
+   const local=$c('localCallVideo');if(local){local.srcObject=localStream;local.style.display=mode==='video'?'block':'none'}
+   return localStream;
+ };
+ const acceptOffer=async payload=>{
+   if(callBusy)return;
+   const accept=window.confirm('Incoming '+(payload.mode==='video'?'video':'voice')+' call. Accept?');
+   if(!accept){await callSend({kind:'decline'});return}
+   callBusy=true;callMode=payload.mode||'audio';callPeerId=payload.from;
+   try{
+     showPanel('Connecting… requesting microphone/camera permission.');
+     await getMedia(callMode);callPeer=makePeer();localStream.getTracks().forEach(t=>callPeer.addTrack(t,localStream));
+     await callPeer.setRemoteDescription(new RTCSessionDescription(payload.offer));
+     for(const c of queuedIce.splice(0)){try{await callPeer.addIceCandidate(new RTCIceCandidate(c))}catch(_){}}
+     const answer=await callPeer.createAnswer();await callPeer.setLocalDescription(answer);
+     await callSend({kind:'answer',answer:callPeer.localDescription});
+     showPanel('Connecting '+(callMode==='video'?'video':'voice')+' call…');
+   }catch(err){toast('Could not answer call: '+err.message);await cleanup(true)}
+ };
+ const handleSignal=async payload=>{
+   if(!payload||payload.to!==currentUser.id||payload.from===currentUser.id)return;
+   if(payload.kind==='offer'){await acceptOffer(payload);return}
+   if(payload.kind==='decline'){toast('The member declined the call.');await cleanup(false);return}
+   if(payload.kind==='hangup'){toast('The other member ended the call.');await cleanup(false);return}
+   if(payload.kind==='answer'&&callPeer){await callPeer.setRemoteDescription(new RTCSessionDescription(payload.answer));for(const c of queuedIce.splice(0)){try{await callPeer.addIceCandidate(new RTCIceCandidate(c))}catch(_){}}showPanel('Call connected or negotiating media…');return}
+   if(payload.kind==='ice'&&payload.candidate){if(callPeer?.remoteDescription){try{await callPeer.addIceCandidate(new RTCIceCandidate(payload.candidate))}catch(_){}}else queuedIce.push(payload.candidate)}
+ };
+ const connectChannel=async(other)=>{
+   if(callChannel&&callPeerId===other&&channelReady)return;
+   if(callChannel){await supabaseClient.removeChannel(callChannel);callChannel=null}
+   channelReady=false;callPeerId=other;
+   callChannel=supabaseClient.channel(topicFor(other),{config:{private:true,broadcast:{ack:true,self:false}}});
+   callChannel.on('broadcast',{event:'signal'},({payload})=>{handleSignal(payload).catch(err=>{toast('Call signaling error: '+err.message);cleanup(false)})});
+   const joining=callChannel;
+   const status=await new Promise(resolve=>{const timer=setTimeout(()=>resolve('timeout'),10000);joining.subscribe(state=>{if(state==='SUBSCRIBED'){clearTimeout(timer);channelReady=true;resolve('ok')}else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT'){clearTimeout(timer);channelReady=false;resolve(state)}else if(state==='CLOSED'){channelReady=false}})});
+   if(status!=='ok'){
+     channelReady=false;
+     if(callChannel===joining){await supabaseClient.removeChannel(joining);callChannel=null;callPeerId=null}
+     throw new Error('Could not join secure call signaling channel. Apply realtime-call-signaling-setup.sql and check Supabase Realtime.');
+   }
+ };
+ const startCall=async(mode)=>{
+   if(callBusy)return toast('A call is already active.');
+   try{
+     callBusy=true;callMode=mode;showPanel('Preparing '+(mode==='video'?'video':'voice')+' call…');
+     await connectChannel(window.__connectLiberiaChatPersonId);
+     await getMedia(mode);callPeer=makePeer();localStream.getTracks().forEach(t=>callPeer.addTrack(t,localStream));
+     const offer=await callPeer.createOffer();await callPeer.setLocalDescription(offer);
+     await callSend({kind:'offer',offer:callPeer.localDescription,mode});
+     showPanel('Calling… waiting for the other member to answer. Keep this conversation open.');
+   }catch(err){toast('Call could not start: '+err.message);await cleanup(false)}
+ };
+ const attach=async person=>{
+   window.__connectLiberiaChatPersonId=person.id;
+   const voice=$c('startVoiceCall'),video=$c('startVideoCall');
+   if(voice)voice.onclick=()=>startCall('audio');if(video)video.onclick=()=>startCall('video');
+   const end=$c('endCallButton');if(end)end.onclick=()=>cleanup(true);
+   const mute=$c('toggleCallMute');if(mute)mute.onclick=()=>{muted=!muted;localStream?.getAudioTracks().forEach(t=>t.enabled=!muted);mute.textContent=muted?'Unmute microphone':'Mute microphone'};
+   const cam=$c('toggleCallCamera');if(cam)cam.onclick=()=>{cameraOff=!cameraOff;localStream?.getVideoTracks().forEach(t=>t.enabled=!cameraOff);cam.textContent=cameraOff?'Turn camera on':'Turn camera off'};
+   try{await connectChannel(person.id)}catch(err){toast('Calling is not ready yet: '+err.message)}
+ };
+ window.__connectLiberiaAttachCallControls=attach;
+ window.addEventListener('beforeunload',()=>{if(localStream)localStream.getTracks().forEach(t=>t.stop());if(callPeer)callPeer.close()});
+})();
 </script>
 </body>
 </html>
+<!-- Trigger fresh Android build for latest development branch; no app behavior changed. -->

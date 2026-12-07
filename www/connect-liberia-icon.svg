@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs><clipPath id="flagClip"><rect width="512" height="512" rx="92"/></clipPath></defs>
+  <g clip-path="url(#flagClip)">
+    <rect width="512" height="512" fill="#bf0a30"/>
+    <path fill="#fff" d="M0 46.55h512v46.54H0zM0 139.64h512v46.54H0zM0 232.73h512v46.54H0zM0 325.82h512v46.54H0zM0 418.91h512v46.54H0z"/>
+    <path fill="#002868" d="M0 0h226v256H0z"/>
+    <path fill="#fff" d="m113 45 15.2 46.8h49.2l-39.8 28.9 15.2 46.8L113 138.6l-39.8 28.9 15.2-46.8-39.8-28.9h49.2z"/>
+  </g>
+</svg>

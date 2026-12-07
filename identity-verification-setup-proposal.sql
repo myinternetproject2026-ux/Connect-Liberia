@@ -1,0 +1,6 @@
+-- SUPERSEDED: use release-hardening-and-identity-verification-proposal.sql.
+-- This earlier proposal is retained only as history. It must NOT be executed because
+-- the current admin helper and policy design were re-audited on 2026-12-07.
+-- The newer proposal fixes the recursive admin_users policy, migrates policies to a
+-- non-exposed private helper, protects identity status transitions, and includes the
+-- exact private storage and release acceptance tests.
