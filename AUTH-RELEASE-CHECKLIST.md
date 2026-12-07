@@ -14,7 +14,7 @@ The SQL file is a proposal and has not been executed against production.
 
 ## Authentication protection
 
-In Supabase Dashboard → Authentication → Security and Protection, enable leaked password protection. This cannot be enabled by the SQL proposal.
+In Supabase Dashboard → Authentication → Security and Protection, enable leaked password protection. This cannot be enabled by the SQL proposal. Supabase documents this feature as available on Pro and above; if the toggle is unavailable, check the project's current plan and pricing before making any upgrade decision.
 
 Keep email verification enabled. Do not enable phone OTP; the current Connect Liberia requirement is email verification, with phone numbers optional and not OTP-verified.
 
