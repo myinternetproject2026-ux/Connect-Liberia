@@ -2,19 +2,6 @@ name: Deploy Connect Liberia Preview
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - modernization-work-2026-12-05
-    paths:
-      - 'index.html'
-      - 'manifest.webmanifest'
-      - 'service-worker.js'
-      - 'connect-liberia-icon.svg'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'scripts/**'
-      - 'wrangler.preview.jsonc'
-      - '.github/workflows/cloudflare-preview.yml'
 
 permissions:
   contents: read
