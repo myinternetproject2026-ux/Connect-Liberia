@@ -70,8 +70,8 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
 @media(max-width:680px){.market-search-row{grid-template-columns:1fr 1fr}.market-search-row #marketSearch{grid-column:1/-1}.market-results-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}}
 @media(max-width:460px){.market-search-row{grid-template-columns:1fr}.market-search-row #marketSearch{grid-column:auto}.market-results-grid{grid-template-columns:1fr 1fr;gap:10px}.market-card-image,.market-card-placeholder{height:135px}.market-card-content{padding:10px}.market-card-content h3{font-size:14px}.market-card-description{font-size:12px;min-height:48px}.market-card-actions .tiny-btn{display:none}.market-detail-body{padding:15px}}
 /* In-app Connect Liberia Guide */
-.help-launcher{position:fixed;right:14px;bottom:14px;z-index:90;border:0;border-radius:24px;min-width:52px;height:48px;padding:0 14px;background:linear-gradient(120deg,#0038a8,#c8102e);color:#fff;font-weight:850;box-shadow:0 5px 16px #001c5845;cursor:pointer;touch-action:manipulation}
-.help-panel{position:fixed;right:14px;bottom:72px;z-index:91;width:min(390px,calc(100vw - 28px));height:min(560px,calc(100vh - 92px));background:var(--card);border:1px solid var(--line);border-radius:19px;box-shadow:0 18px 60px #10182740;display:flex;flex-direction:column;overflow:hidden}
+.help-top-button{border:0;border-radius:20px;padding:9px 12px;background:linear-gradient(120deg,#0038a8,#c8102e);color:#fff;font-weight:800;cursor:pointer;white-space:nowrap}
+.help-panel{position:fixed;right:14px;top:72px;z-index:91;width:min(390px,calc(100vw - 28px));height:min(560px,calc(100vh - 92px));background:var(--card);border:1px solid var(--line);border-radius:19px;box-shadow:0 18px 60px #10182740;display:flex;flex-direction:column;overflow:hidden}
 .help-panel.hidden{display:none}
 .help-head{display:flex;align-items:center;gap:10px;padding:14px;background:linear-gradient(120deg,#0038a8,#c8102e);color:#fff;user-select:none}
 .help-avatar{width:38px;height:38px;border-radius:13px;background:#ffffff25;display:grid;place-items:center;font-size:20px}
@@ -87,7 +87,7 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
 .help-form input{min-width:0;flex:1;border:1px solid var(--line);border-radius:22px;padding:11px 13px;background:var(--soft);color:var(--ink)}
 .help-form button{border:0;border-radius:50%;width:42px;height:42px;background:#0038a8;color:white;font-size:18px}
 .help-note{font-size:10px;color:var(--muted);padding:0 13px 9px}
-@media(max-width:480px){.help-launcher{right:10px;bottom:10px}.help-panel{right:8px;bottom:66px;width:calc(100vw - 16px);height:min(540px,calc(100vh - 78px))}}
+@media(max-width:480px){.help-top-button{padding:8px 9px;font-size:12px}.help-panel{right:8px;top:64px;width:calc(100vw - 16px);height:min(540px,calc(100vh - 78px))}}
 
 </style>
 </head>
@@ -119,6 +119,7 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
   <a class="brand" href="#" onclick="return showPage('home')"><span class="brand-mark">C</span><span>Connect<span>Liberia</span></span></a>
   <div class="searchbox"><b>⌕</b><input id="searchInput" placeholder="Search Connect Liberia"></div>
   <div class="top-actions">
+   <button type="button" id="connectHelpLauncher" class="help-top-button" aria-label="Open AI help">✦ Help</button>
    <button class="icon-btn" title="Messenger" aria-label="Messenger" onclick="showPage('messages')">✉</button>
    <button class="icon-btn" title="Notifications" onclick="showPage('notifications')">♧</button>
    <button class="icon-btn" title="Toggle dark mode" onclick="toggleDark()">☾</button>
@@ -651,7 +652,7 @@ updateAuth();
  <form id="connectHelpForm" class="help-form"><input id="connectHelpInput" maxlength="1200" autocomplete="off" placeholder="Ask how to use Connect Liberia…" aria-label="Ask Connect Liberia Guide"><button type="submit" aria-label="Send message">➤</button></form>
  <div class="help-note">Assistant contact: <a href="mailto:myinternetproject2026@gmail.com" style="color:var(--green2)">myinternetproject2026@gmail.com</a>. Never share your password, verification code or payment details in chat.</div>
 </div>
-<button type="button" id="connectHelpLauncher" class="help-launcher">✦ Help</button>
+
 
 </body>
 </html>
