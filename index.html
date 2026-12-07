@@ -206,34 +206,7 @@ async function toggleSave(postId,saved){const q=saved?supabaseClient.from('saved
 async function sharePost(postId){const url=location.href.split('#')[0]+'#post-'+postId;if(navigator.share){try{await navigator.share({title:'Connect Liberia',url})}catch(e){}}else{try{await navigator.clipboard.writeText(url);toast('Post link copied.')}catch(e){toast(url)}}}
 $('publishButton').addEventListener('click',async()=>{let content=$('postText').value.trim();const file=$('postFile').files[0];if(!content&&!file)return toast('Write something or choose a photo/video.');if(!currentUser)return toast('Please sign in first.');if(file){const isVideo=file.type.startsWith('video/'),isImage=file.type.startsWith('image/');if(!isVideo&&!isImage)return toast('Choose an image or video file.');const max=isVideo?50*1024*1024:10*1024*1024;if(file.size>max)return toast(isVideo?'Video must be 50 MB or smaller.':'Photo must be 10 MB or smaller.');}if(currentFeeling)content=(currentFeeling+' — '+content).trim();const btn=$('publishButton');btn.disabled=true;btn.textContent='Sharing…';let media_url=null,media_type=null;try{if(file){media_type=file.type.startsWith('video/')?'video':'image';const ext=(file.name.split('.').pop()|| (media_type==='video'?'mp4':'jpg')).toLowerCase().replace(/[^a-z0-9]/g,'');const path=currentUser.id+'/posts/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;const up=await supabaseClient.storage.from('liberia-connect-media').upload(path,file,{upsert:false,contentType:file.type,cacheControl:'3600'});if(up.error)throw up.error;media_url=supabaseClient.storage.from('liberia-connect-media').getPublicUrl(path).data.publicUrl;}const {error}=await supabaseClient.from('posts').insert({user_id:currentUser.id,content,media_url,media_type});if(error)throw error;$('postText').value='';$('postFile').value='';currentFeeling='';$('feelingButton').textContent='☺ Feeling / activity';toast('Your post is now published.');await loadFeed()}catch(err){toast('Post was not saved: '+(err.message||'Check Storage and database permissions.'));}finally{btn.disabled=false;btn.textContent='Share post'}});
 async function showProfile(){showPage('profile');if(!currentUser)return;const {data,error}=await supabaseClient.from('profiles').select('*').eq('id',currentUser.id).maybeSingle();if(error)return toast(error.message);const bio=prompt('Edit your profile bio:',data?.bio||'');if(bio===null)return;const name=prompt('Your display name:',data?.full_name||'');if(name===null)return;const {error:saveError}=await supabaseClient.from('profiles').update({bio,full_name:name,updated_at:new Date().toISOString()}).eq('id',currentUser.id);if(saveError)return toast(saveError.message);await 
-const connectHelpHistory=[];
-function addConnectHelpBubble(content,role){
- const area=$('connectHelpMessages');const bubble=document.createElement('div');bubble.className='help-bubble '+(role==='user'?'user':'assistant');bubble.textContent=content;area.append(bubble);area.scrollTop=area.scrollHeight;return bubble;
-}
-async function sendConnectHelpMessage(message){
- const textValue=String(message||'').trim();if(!textValue)return;
- if(textValue.length>1200){toast('Please keep your question under 1,200 characters.');return}
- addConnectHelpBubble(textValue,'user');connectHelpHistory.push({role:'user',content:textValue});
- const pending=addConnectHelpBubble('Let me check that for you…','assistant');
- const input=$('connectHelpInput');if(input)input.disabled=true;
- try{
-  if(!supabaseClient||!currentUser){pending.textContent='Please sign in to use the AI chat. You can still browse the website, and Contact & Help is available for support.';return}
-  const result=await supabaseClient.functions.invoke('connect-liberia-assistant',{body:{message:textValue,history:connectHelpHistory.slice(-8,-1)}});
-  if(result.error||result.data?.error)throw new Error(result.data?.error||result.error.message||'The AI Guide is unavailable.');
-  const answer=String(result.data?.answer||'I could not prepare an answer. Please try again.');pending.textContent=answer;connectHelpHistory.push({role:'assistant',content:answer});
- }catch(error){pending.textContent=error.message||'The AI Guide is temporarily unavailable. Please try again later.'}
- finally{if(input){input.disabled=false;input.focus()}}
-}
-function initConnectHelp(){
- const panel=$('connectHelpPanel'),launcher=$('connectHelpLauncher'),close=$('connectHelpClose'),form=$('connectHelpForm'),input=$('connectHelpInput');
- if(!panel||!launcher||!form||!input)return;
- launcher.onclick=()=>{panel.classList.toggle('hidden');if(!panel.classList.contains('hidden'))input.focus()};
- close.onclick=()=>panel.classList.add('hidden');
- form.onsubmit=e=>{e.preventDefault();const value=input.value;input.value='';sendConnectHelpMessage(value)};
- document.querySelectorAll('[data-help-prompt]').forEach(b=>b.onclick=()=>sendConnectHelpMessage(b.dataset.helpPrompt));
-}
 
-initConnectHelp();
 updateAuth();toast('Profile updated.')}
 async function searchPeople(term){if(!term.trim())return;const {data,error}=await supabaseClient.from('profiles').select('id,username,full_name,bio').or(`username.ilike.%${term}%,full_name.ilike.%${term}%`).limit(20);if(error)return toast(error.message);if(!data?.length)return toast('No matching members found.');const choice=prompt('Members found:\n'+data.map((p,i)=>`${i+1}. ${p.full_name||p.username} (@${p.username})`).join('\n')+'\n\nEnter a number to follow:');const i=Number(choice)-1;if(!Number.isInteger(i)||!data[i]||data[i].id===currentUser.id)return;const {error:followError}=await supabaseClient.from('followers').insert({follower_id:currentUser.id,following_id:data[i].id});if(followError){if(followError.code==='23505')return toast('You already follow this member.');return toast(followError.message)}toast('You are now following '+(data[i].full_name||data[i].username)+'.')}
 $('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter')searchPeople(e.target.value)});
@@ -640,6 +613,34 @@ async function renderProfile(){
 function renderContact(){const root=$('featureGrid');root.innerHTML='<div class="feature" style="grid-column:1/-1"><h3>Connect Liberia Support</h3><p>For account, posting, messaging or other website problems, contact our support team.</p><p><b>Email</b><br><a href="mailto:myinternetproject2026@gmail.com">myinternetproject2026@gmail.com</a></p><p><b>Phone</b><br><a href="tel:+231775553191">+231 (077) 555-3191</a></p><p class="muted">Describe the problem and include a screenshot if possible. Never send your password or verification codes.</p><p><a class="btn btn-primary" href="mailto:myinternetproject2026@gmail.com?subject=Connect%20Liberia%20Support">Email us</a> <a class="btn btn-light" href="tel:+231775553191">Call us</a></p></div>'}
 async function renderNotifications(){const root=$('featureGrid');const {data,error}=await supabaseClient.from('notifications').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(50);if(error){root.textContent=error.message;return}if(!data?.length){root.textContent='No notifications yet.';return}root.innerHTML='';for(const n of data){const row=document.createElement('div');row.className='feature';row.innerHTML=`<b>${esc(n.message||n.notification_type||'Notification')}</b><small>${new Date(n.created_at).toLocaleString()}</small>${n.is_read?'':'<p><small>Unread</small></p>'}`;row.onclick=async()=>{if(!n.is_read){await supabaseClient.from('notifications').update({is_read:true}).eq('id',n.id);row.querySelector('small').textContent='Read'}};root.append(row)}}
 
+const connectHelpHistory=[];
+function addConnectHelpBubble(content,role){
+ const area=$('connectHelpMessages');const bubble=document.createElement('div');bubble.className='help-bubble '+(role==='user'?'user':'assistant');bubble.textContent=content;area.append(bubble);area.scrollTop=area.scrollHeight;return bubble;
+}
+async function sendConnectHelpMessage(message){
+ const textValue=String(message||'').trim();if(!textValue)return;
+ if(textValue.length>1200){toast('Please keep your question under 1,200 characters.');return}
+ addConnectHelpBubble(textValue,'user');connectHelpHistory.push({role:'user',content:textValue});
+ const pending=addConnectHelpBubble('Let me check that for you…','assistant');
+ const input=$('connectHelpInput');if(input)input.disabled=true;
+ try{
+  if(!supabaseClient||!currentUser){pending.textContent='Please sign in to use the AI chat. You can still browse the website, and Contact & Help is available for support.';return}
+  const result=await supabaseClient.functions.invoke('connect-liberia-assistant',{body:{message:textValue,history:connectHelpHistory.slice(-8,-1)}});
+  if(result.error||result.data?.error)throw new Error(result.data?.error||result.error.message||'The AI Guide is unavailable.');
+  const answer=String(result.data?.answer||'I could not prepare an answer. Please try again.');pending.textContent=answer;connectHelpHistory.push({role:'assistant',content:answer});
+ }catch(error){pending.textContent=error.message||'The AI Guide is temporarily unavailable. Please try again later.'}
+ finally{if(input){input.disabled=false;input.focus()}}
+}
+function initConnectHelp(){
+ const panel=$('connectHelpPanel'),launcher=$('connectHelpLauncher'),close=$('connectHelpClose'),form=$('connectHelpForm'),input=$('connectHelpInput');
+ if(!panel||!launcher||!form||!input)return;
+ launcher.onclick=()=>{panel.classList.toggle('hidden');if(!panel.classList.contains('hidden'))input.focus()};
+ close.onclick=()=>panel.classList.add('hidden');
+ form.onsubmit=e=>{e.preventDefault();const value=input.value;input.value='';sendConnectHelpMessage(value)};
+ document.querySelectorAll('[data-help-prompt]').forEach(b=>b.onclick=()=>sendConnectHelpMessage(b.dataset.helpPrompt));
+}
+
+document.addEventListener('DOMContentLoaded',initConnectHelp);
 updateAuth();
 </script>
 
