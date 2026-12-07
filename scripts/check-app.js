@@ -24,6 +24,11 @@ inlineScripts.forEach((source, index) => {
 
 JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
 
+// Validate the Cloudflare Worker entrypoint before deployment.
+new vm.Script(fs.readFileSync(path.join(root, 'worker.js'), 'utf8'), { filename: 'worker.js' });
+JSON.parse(fs.readFileSync(path.join(root, 'wrangler.jsonc'), 'utf8'));
+JSON.parse(fs.readFileSync(path.join(root, 'wrangler.preview.jsonc'), 'utf8'));
+
 for (const file of ['service-worker.js', 'connect-liberia-icon.svg']) {
   if (!fs.existsSync(path.join(root, file))) {
     throw new Error('Required app asset is missing: ' + file);
