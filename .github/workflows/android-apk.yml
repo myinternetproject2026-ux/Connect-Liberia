@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - modernization-work-2026-12-05
+      - integration-review-2026-12-07
     paths:
       - 'index.html'
       - 'manifest.webmanifest'
