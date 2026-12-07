@@ -366,7 +366,7 @@ begin
   end if;
 
   if old.user_id <> requester
-     or not (old.document_path is null or old.verification_status = 'rejected')
+     or not ((old.verification_status = 'pending' and old.document_path is null) or old.verification_status = 'rejected')
      or new.verification_status <> 'pending'
      or new.document_path is null
      or split_part(new.document_path, '/', 1) <> requester::text
@@ -404,7 +404,7 @@ for update
 to authenticated
 using (
   user_id = (select auth.uid())
-  and (document_path is null or verification_status = 'rejected')
+  and ((verification_status = 'pending' and document_path is null) or verification_status = 'rejected')
 )
 with check (
   user_id = (select auth.uid())
@@ -419,6 +419,23 @@ for update
 to authenticated
 using ((select private.is_connect_liberia_admin()))
 with check ((select private.is_connect_liberia_admin()));
+
+-- Owners may remove only unlinked uploads (e.g. after a failed submission or replacement).
+-- A document currently referenced by their verification row cannot be deleted.
+drop policy if exists "Identity owners can delete unlinked documents" on storage.objects;
+create policy "Identity owners can delete unlinked documents"
+on storage.objects
+for delete
+to authenticated
+using (
+  bucket_id = 'identity-verification-documents'
+  and (storage.foldername(name))[1] = (select auth.uid())::text
+  and not exists (
+    select 1 from public.identity_verifications v
+    where v.user_id = (select auth.uid())
+      and v.document_path = name
+  )
+);
 
 -- Private object policies: owner can upload/read only their UUID folder;
 -- administrators can read documents for review. No public read/delete policy.

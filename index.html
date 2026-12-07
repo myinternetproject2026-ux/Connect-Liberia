@@ -176,18 +176,22 @@ async function renderIdentityVerification(){
   if(!['application/pdf','image/jpeg','image/png'].includes(file.type))return toast('Use a PDF, JPG or PNG document.');
   if(file.size>10*1024*1024)return toast('Your document must be 10 MB or smaller.');
   button.disabled=true;button.textContent='Uploading securely…';
+  let uploadedPath=null;const previousPath=row?.document_path||null;
   try{
    const ext=file.type==='application/pdf'?'pdf':file.type==='image/png'?'png':'jpg';
    const random=window.crypto?.randomUUID?window.crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);
-   const path=currentUser.id+'/'+Date.now()+'-'+random+'.'+ext;
+   const path=currentUser.id+'/'+Date.now()+'-'+random+'.'+ext;uploadedPath=path;
    const upload=await supabaseClient.storage.from('identity-verification-documents').upload(path,file,{upsert:false,contentType:file.type});
    if(upload.error)throw upload.error;
    const payload={user_id:currentUser.id,document_type:type,document_country:country,document_path:path,verification_status:'pending',rejection_reason:null,reviewed_at:null,reviewed_by:null,submitted_at:new Date().toISOString()};
    const saved=row?await supabaseClient.from('identity_verifications').update(payload).eq('user_id',currentUser.id).select('id').single():await supabaseClient.from('identity_verifications').insert(payload).select('id').single();
    if(saved.error)throw saved.error;
-   toast('Your identity document was submitted securely.');await renderIdentityVerification();
-  }catch(err){notice.textContent='Submission could not be completed: '+(err.message||'Please try again after the secure identity setup is applied.');toast('Identity submission failed.')}
-  finally{button.disabled=false;button.textContent='Submit identity document securely'}
+   if(previousPath&&previousPath!==path){const removed=await supabaseClient.storage.from('identity-verification-documents').remove([previousPath]);if(removed.error)console.warn('Old unlinked identity file cleanup:',removed.error.message)}
+   uploadedPath=null;toast('Your identity document was submitted securely.');await renderIdentityVerification();
+  }catch(err){
+   if(uploadedPath){const removed=await supabaseClient.storage.from('identity-verification-documents').remove([uploadedPath]);if(removed.error)console.warn('Unlinked identity upload cleanup:',removed.error.message)}
+   notice.textContent='Submission could not be completed: '+(err.message||'Please try again after the secure identity setup is applied.');toast('Identity submission failed.')
+  }finally{button.disabled=false;button.textContent='Submit identity document securely'}
  };
 }
 async function renderIdentityAdmin(){
