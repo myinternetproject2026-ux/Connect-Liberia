@@ -132,6 +132,9 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
 /* Connect Liberia — connected to the existing Supabase tables. */
 const SUPABASE_URL='https://hojvmimwroulakwyhfin.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_klAQtZshYH6D5eSuPgtcNA_TAHSWrxR';
+// Keep identity enforcement off during website testing until its private storage bucket and reviewed database policies are installed.
+// The verification page remains available; enabling this gate requires a completed backend migration and acceptance tests.
+const IDENTITY_VERIFICATION_GATE_ENABLED=false;
 const REDIRECT_URL=window.location.origin+window.location.pathname;
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 let authMode='login',currentUser=null,currentProfile=null,feedBusy=false,currentFeeling='',recoveryMode=false;
@@ -215,7 +218,7 @@ async function renderIdentityAdmin(){
  }
 }
 
-async function updateAuth(){const {data,error}=await supabaseClient.auth.getUser();if(error)console.warn('Session check:',error.message);currentUser=data?.user||null;if(recoveryMode){$('authView').classList.remove('hidden');$('appView').classList.add('hidden');return}$('authView').classList.toggle('hidden',!!currentUser);$('appView').classList.toggle('hidden',!currentUser);if(currentUser){try{await ensureProfile(currentUser)}catch(err){console.warn('Profile setup:',err.message)}try{await refreshAdminAccess()}catch(err){console.warn('Admin access check:',err.message)}try{await refreshIdentityStatus()}catch(err){identityVerified=false}const name=currentProfile?.full_name||currentProfile?.username||(currentUser.email||'Member').split('@')[0];$('topName').textContent=name;$('welcomeTitle').textContent='Welcome, '+name+'!';const photo=currentProfile&&currentProfile.avatar_url;if(photo){$('topAvatar').innerHTML='<img src="'+esc(photo)+'" alt="Profile photo">';$('composerAvatar').innerHTML='<img src="'+esc(photo)+'" alt="Profile photo">'}else{$('topAvatar').textContent=name.slice(0,1).toUpperCase();$('composerAvatar').textContent=name.slice(0,1).toUpperCase()}await loadFeed();if(!identityVerified)await showPage('identity')}}
+async function updateAuth(){const {data,error}=await supabaseClient.auth.getUser();if(error)console.warn('Session check:',error.message);currentUser=data?.user||null;if(recoveryMode){$('authView').classList.remove('hidden');$('appView').classList.add('hidden');return}$('authView').classList.toggle('hidden',!!currentUser);$('appView').classList.toggle('hidden',!currentUser);if(currentUser){try{await ensureProfile(currentUser)}catch(err){console.warn('Profile setup:',err.message)}try{await refreshAdminAccess()}catch(err){console.warn('Admin access check:',err.message)}try{await refreshIdentityStatus()}catch(err){identityVerified=false}const name=currentProfile?.full_name||currentProfile?.username||(currentUser.email||'Member').split('@')[0];$('topName').textContent=name;$('welcomeTitle').textContent='Welcome, '+name+'!';const photo=currentProfile&&currentProfile.avatar_url;if(photo){$('topAvatar').innerHTML='<img src="'+esc(photo)+'" alt="Profile photo">';$('composerAvatar').innerHTML='<img src="'+esc(photo)+'" alt="Profile photo">'}else{$('topAvatar').textContent=name.slice(0,1).toUpperCase();$('composerAvatar').textContent=name.slice(0,1).toUpperCase()}await loadFeed();if(IDENTITY_VERIFICATION_GATE_ENABLED&&!identityVerified)await showPage('identity')}}
 supabaseClient.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){recoveryMode=true;$('authView').classList.remove('hidden');$('appView').classList.add('hidden');$('authForm').classList.add('hidden');$('recoveryForm').classList.remove('hidden');authMessage('Enter and confirm your new password.','success')}setTimeout(updateAuth,0)});
 function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function normalizeMemberSearch(value){return String(value||'').normalize('NFKC').replace(/[^\p{L}\p{N}\s-]/gu,' ').replace(/\s+/g,' ').trim().slice(0,60)}
@@ -567,7 +570,7 @@ async function renderWatch(){
  });
 }
 async function showPage(page){
- if(currentUser&&!identityVerified&&!['identity','identity-admin'].includes(page)){toast('Please complete identity verification before using Connect Liberia.');page='identity'}
+ if(IDENTITY_VERIFICATION_GATE_ENABLED&&currentUser&&!identityVerified&&!['identity','identity-admin'].includes(page)){toast('Please complete identity verification before using Connect Liberia.');page='identity'}
  $('homePage').classList.toggle('hidden',page!=='home');$('otherPage').classList.toggle('hidden',page==='home');document.querySelectorAll('.navitem').forEach(n=>n.classList.toggle('active',n.dataset.page===page));
  const titles={profile:'My profile',identity:'Identity verification','identity-admin':'Identity verification review',friends:'Find people',groups:'Groups & communities',saved:'Saved posts',watch:'Watch & Reels',marketplace:'Marketplace',admin:'Business verification documents',events:'Events',jobs:'Jobs',messages:'Messenger',notifications:'Notifications',contact:'Contact & Help'};
  $('otherTitle').textContent=titles[page]||'Connect Liberia';$('otherDescription').textContent='';$('featureGrid').innerHTML='';
