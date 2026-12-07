@@ -146,29 +146,61 @@ $('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter')searchPeople(
 function toggleDark(){document.body.classList.toggle('dark')}
 async function renderFriends(){
  const root=$('featureGrid');
- if(!currentUser){root.innerHTML='<div class="feature">Please sign in to find and follow members.</div>';return}
- root.innerHTML='<section class="feature" style="grid-column:1/-1"><h3>Find people</h3><p class="muted">Discover members and follow their updates.</p><input id="friendsSearch" class="input" placeholder="Search by name or username" aria-label="Search members"></section><div id="friendsResults" style="grid-column:1/-1;display:grid;gap:12px">Loading members…</div>';
- const search=$('friendsSearch'), results=$('friendsResults');
+ if(!currentUser){root.innerHTML='<div class="feature">Please sign in to find members and send friend requests.</div>';return}
+ root.innerHTML='<section class="feature" style="grid-column:1/-1"><h3>Find people</h3><p class="muted">Discover members, follow their updates, add friends and message them.</p><input id="friendsSearch" class="input" placeholder="Search by name or username" aria-label="Search members"></section><section class="feature" style="grid-column:1/-1"><h3>Friend requests</h3><div id="friendRequestsList">Loading requests…</div></section><div id="friendsResults" style="grid-column:1/-1;display:grid;gap:12px">Loading members…</div>';
+ const search=$('friendsSearch'),results=$('friendsResults'),requestsBox=$('friendRequestsList');
  let timer;
  async function load(){
   const term=search.value.trim();
   let query=supabaseClient.from('profiles').select('id,username,full_name,bio').neq('id',currentUser.id).limit(40);
-  if(term) query=query.or('username.ilike.%'+term+'%,full_name.ilike.%'+term+'%');
-  const [people,following]=await Promise.all([query, supabaseClient.from('followers').select('following_id').eq('follower_id',currentUser.id)]);
+  if(term)query=query.or('username.ilike.%'+term+'%,full_name.ilike.%'+term+'%');
+  const [people,following,requests]=await Promise.all([
+   query,
+   supabaseClient.from('followers').select('following_id').eq('follower_id',currentUser.id),
+   supabaseClient.from('friend_requests').select('id,sender_id,receiver_id,status,created_at').or('sender_id.eq.'+currentUser.id+',receiver_id.eq.'+currentUser.id).order('created_at',{ascending:false})
+  ]);
   if(people.error){results.textContent='Could not load members: '+people.error.message;return}
   if(following.error){results.textContent='Could not load follow status: '+following.error.message;return}
+  if(requests.error){requestsBox.textContent='Could not load friend requests: '+requests.error.message;return}
   const followed=new Set((following.data||[]).map(x=>x.following_id));
+  const requestByPerson=new Map();
+  (requests.data||[]).forEach(r=>{const other=r.sender_id===currentUser.id?r.receiver_id:r.sender_id;if(!requestByPerson.has(other)||r.status==='pending')requestByPerson.set(other,r)});
+  const incoming=(requests.data||[]).filter(r=>r.receiver_id===currentUser.id&&r.status==='pending');
+  requestsBox.innerHTML='';
+  if(!incoming.length){requestsBox.textContent='No new friend requests.'}
+  else{
+   const ids=[...new Set(incoming.map(r=>r.sender_id))];
+   const {data:senders,error}=await supabaseClient.from('profiles').select('id,username,full_name').in('id',ids);
+   if(error){requestsBox.textContent='Could not load request senders: '+error.message}
+   else incoming.forEach(req=>{
+    const person=(senders||[]).find(p=>p.id===req.sender_id)||{};
+    const row=document.createElement('div');row.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--line)';
+    const label=document.createElement('b');label.textContent=person.full_name||person.username||'Connect Liberia member';
+    const actions=document.createElement('div');actions.style.cssText='display:flex;gap:7px;flex-wrap:wrap';
+    const accept=document.createElement('button');accept.className='btn btn-primary';accept.type='button';accept.textContent='Accept';
+    accept.onclick=async()=>{accept.disabled=true;const {error}=await supabaseClient.from('friend_requests').update({status:'accepted',updated_at:new Date().toISOString()}).eq('id',req.id).eq('status','pending');if(error){accept.disabled=false;toast('Could not accept request: '+error.message);return}toast('You are now friends.');await load()};
+    const decline=document.createElement('button');decline.className='btn btn-light';decline.type='button';decline.textContent='Decline';
+    decline.onclick=async()=>{decline.disabled=true;const {error}=await supabaseClient.from('friend_requests').update({status:'declined',updated_at:new Date().toISOString()}).eq('id',req.id).eq('status','pending');if(error){decline.disabled=false;toast('Could not decline request: '+error.message);return}await load()};
+    actions.append(accept,decline);row.append(label,actions);requestsBox.append(row);
+   });
+  }
   if(!people.data?.length){results.textContent='No members found. Try another search.';return}
   results.innerHTML='';
   for(const p of people.data){
    const card=document.createElement('article');card.className='feature';
    const name=p.full_name||p.username||'Connect Liberia member';
-   card.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><b>'+esc(name)+'</b><p class="muted" style="margin:4px 0">@'+esc(p.username||'member')+'</p><p style="margin:4px 0">'+esc(p.bio||'')+'</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-light message-member" type="button">Message</button><button class="btn '+(followed.has(p.id)?'btn-light':'btn-primary')+' follow-member" type="button">'+(followed.has(p.id)?'Following':'Follow')+'</button></div></div>';
-   const messageBtn=card.querySelector('.message-member');
-   messageBtn.addEventListener('click',async()=>{pendingMessageUser={id:p.id,username:p.username,full_name:p.full_name};await showPage('messages')});
-   const btn=card.querySelector('.follow-member');
-   btn.disabled=followed.has(p.id);
-   btn.addEventListener('click',async()=>{btn.disabled=true;const saved=await supabaseClient.from('followers').insert({follower_id:currentUser.id,following_id:p.id});if(saved.error){btn.disabled=false;toast(saved.error.code==='23505'?'You already follow this member.':saved.error.message);return}btn.textContent='Following';btn.className='btn btn-light follow-member';toast('You are now following '+name+'.')});
+   const req=requestByPerson.get(p.id);
+   let friendLabel='Add friend',friendDisabled=false,friendAction=null;
+   if(req?.status==='accepted'){friendLabel='Friends';friendDisabled=true}
+   else if(req?.status==='pending'&&req.sender_id===currentUser.id){friendLabel='Request sent';friendDisabled=true}
+   else if(req?.status==='pending'&&req.receiver_id===currentUser.id){friendLabel='Respond above';friendDisabled=true}
+   else if(req?.status==='declined'){friendLabel='Request closed';friendDisabled=true}
+   else friendAction=async button=>{button.disabled=true;const {error}=await supabaseClient.from('friend_requests').insert({sender_id:currentUser.id,receiver_id:p.id,status:'pending'});if(error){button.disabled=false;toast(error.code==='23505'?'A friend request already exists.':error.message);return}toast('Friend request sent to '+name+'.');await load()};
+   card.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><b>'+esc(name)+'</b><p class="muted" style="margin:4px 0">@'+esc(p.username||'member')+'</p><p style="margin:4px 0">'+esc(p.bio||'')+'</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-light message-member" type="button">Message</button><button class="btn '+(friendDisabled?'btn-light':'btn-primary')+' friend-member" type="button">'+friendLabel+'</button><button class="btn '+(followed.has(p.id)?'btn-light':'btn-primary')+' follow-member" type="button">'+(followed.has(p.id)?'Following':'Follow')+'</button></div></div>';
+   card.querySelector('.message-member').addEventListener('click',async()=>{pendingMessageUser={id:p.id,username:p.username,full_name:p.full_name};await showPage('messages')});
+   const friendBtn=card.querySelector('.friend-member');friendBtn.disabled=friendDisabled;if(friendAction)friendBtn.addEventListener('click',()=>friendAction(friendBtn));
+   const followBtn=card.querySelector('.follow-member');followBtn.disabled=followed.has(p.id);
+   followBtn.addEventListener('click',async()=>{followBtn.disabled=true;const saved=await supabaseClient.from('followers').insert({follower_id:currentUser.id,following_id:p.id});if(saved.error){followBtn.disabled=false;toast(saved.error.code==='23505'?'You already follow this member.':saved.error.message);return}followBtn.textContent='Following';followBtn.className='btn btn-light follow-member';toast('You are now following '+name+'.')});
    results.append(card);
   }
  }
