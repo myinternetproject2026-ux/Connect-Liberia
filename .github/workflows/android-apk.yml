@@ -59,6 +59,9 @@ jobs:
       - name: Prepare shared website files
         run: npm run build:web
 
+      - name: Validate Cloudflare Worker bundle without deploying
+        run: npx wrangler deploy --dry-run --config wrangler.jsonc
+
       - name: Generate Android project
         run: npx cap add android
 
