@@ -175,7 +175,78 @@ async function renderFriends(){
  search.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(load,250)});
  await load();
 }
-async function renderGroups(){const root=$('featureGrid');root.innerHTML='<div class="feature" style="grid-column:1/-1"><h3>Groups & communities</h3><p>Group pages are not connected to the database yet. Your existing group data will not be changed. This section needs its membership and group-message fields connected before it can safely create or join groups.</p></div>'}
+async function renderGroups(){
+ const root=$('featureGrid');
+ if(!currentUser){root.innerHTML='<div class="feature">Please sign in to use Groups & communities.</div>';return}
+ root.innerHTML='<section class="feature" style="grid-column:1/-1"><h3>Groups & communities</h3><p class="muted">Create a community, join public groups and have free group discussions.</p><form id="createGroupForm" style="display:grid;gap:9px"><input class="input" id="newGroupName" maxlength="80" placeholder="Community name" required><textarea class="input" id="newGroupDescription" maxlength="500" placeholder="What is this group about?"></textarea><label style="display:flex;gap:8px;align-items:center"><input id="newGroupPrivate" type="checkbox"> Private group (only you can see it until invited members are added)</label><button class="btn btn-primary" type="submit">＋ Create group</button></form></section><section class="feature" style="grid-column:1/-1"><h3>Discover communities</h3><div id="groupsList">Loading groups…</div></section><section class="feature hidden" id="groupRoom" style="grid-column:1/-1"><div id="groupRoomContent"></div></section>';
+ const list=$('groupsList'),room=$('groupRoom'),roomContent=$('groupRoomContent');
+ async function loadGroups(){
+  list.textContent='Loading groups…';
+  const [g,m]=await Promise.all([
+   supabaseClient.from('groups').select('id,name,description,creator_id,is_private,created_at').or('is_private.eq.false,creator_id.eq.'+currentUser.id).order('created_at',{ascending:false}).limit(60),
+   supabaseClient.from('group_members').select('group_id').eq('user_id',currentUser.id)
+  ]);
+  if(g.error){list.textContent='Could not load groups: '+g.error.message;return}
+  if(m.error){list.textContent='Could not load your memberships: '+m.error.message;return}
+  const joined=new Set((m.data||[]).map(x=>x.group_id));
+  if(!g.data?.length){list.textContent='No communities yet. Create the first one.';return}
+  list.innerHTML='';
+  g.data.forEach(group=>{
+   const card=document.createElement('article');card.className='feature';card.style.marginBottom='9px';
+   const details=document.createElement('div');
+   const title=document.createElement('b');title.textContent=group.name;
+   const desc=document.createElement('p');desc.className='muted';desc.textContent=group.description||'A Connect Liberia community.';
+   const meta=document.createElement('small');meta.textContent=(group.is_private?'Private':'Public')+' community';
+   details.append(title,desc,meta);
+   const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:10px';
+   const open=document.createElement('button');open.className='btn btn-light';open.type='button';open.textContent=joined.has(group.id)?'Open discussion':'View group';
+   open.onclick=()=>openGroup(group,joined.has(group.id));
+   actions.append(open);
+   if(!joined.has(group.id)){
+    const join=document.createElement('button');join.className='btn btn-primary';join.type='button';join.textContent='Join group';
+    join.onclick=async()=>{join.disabled=true;const {error}=await supabaseClient.from('group_members').insert({group_id:group.id,user_id:currentUser.id,role:'member'});if(error){join.disabled=false;toast(error.code==='23505'?'You already joined this group.':error.message);return}toast('You joined '+group.name+'.');await loadGroups();await openGroup(group,true)};
+    actions.append(join);
+   }else if(group.creator_id!==currentUser.id){
+    const leave=document.createElement('button');leave.className='btn btn-light';leave.type='button';leave.textContent='Leave group';
+    leave.onclick=async()=>{if(!confirm('Leave '+group.name+'?'))return;const {error}=await supabaseClient.from('group_members').delete().eq('group_id',group.id).eq('user_id',currentUser.id);if(error)return toast(error.message);toast('You left the group.');room.classList.add('hidden');await loadGroups()};
+    actions.append(leave);
+   }
+   card.append(details,actions);list.append(card);
+  });
+ }
+ async function openGroup(group,isMember){
+  room.classList.remove('hidden');
+  if(!isMember){roomContent.innerHTML='<h3>'+esc(group.name)+'</h3><p class="muted">Join this public group to read and take part in its discussion.</p>';return}
+  roomContent.innerHTML='<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><div><h3>'+esc(group.name)+'</h3><p class="muted">'+esc(group.description||'Community discussion')+'</p></div><button class="btn btn-light" id="refreshGroupChat" type="button">Refresh</button></div><div id="groupChatMessages" style="display:grid;gap:9px;max-height:360px;overflow:auto;padding:8px 0">Loading discussion…</div><form id="groupChatForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><input class="input" id="groupChatInput" maxlength="2000" placeholder="Write a message to the group…" required style="flex:1;min-width:180px"><button class="btn btn-primary" type="submit">Send</button></form>';
+  const messagesBox=$('groupChatMessages');
+  async function loadMessages(){
+   messagesBox.textContent='Loading discussion…';
+   const {data,error}=await supabaseClient.from('group_messages').select('id,sender_id,content,created_at').eq('group_id',group.id).order('created_at',{ascending:true}).limit(100);
+   if(error){messagesBox.textContent='Could not load discussion: '+error.message;return}
+   if(!data?.length){messagesBox.textContent='No messages yet. Start the conversation.';return}
+   const ids=[...new Set(data.map(x=>x.sender_id))];
+   const {data:profiles}=await supabaseClient.from('profiles').select('id,full_name,username').in('id',ids);
+   const names=new Map((profiles||[]).map(x=>[x.id,x.full_name||x.username||'Member']));
+   messagesBox.innerHTML='';
+   data.forEach(msg=>{const item=document.createElement('div');item.style.cssText='background:var(--soft);padding:10px 12px;border-radius:12px';const author=document.createElement('b');author.textContent=names.get(msg.sender_id)||'Member';const body=document.createElement('p');body.style.margin='5px 0';body.textContent=msg.content||'';const time=document.createElement('small');time.className='muted';time.textContent=new Date(msg.created_at).toLocaleString();item.append(author,body,time);messagesBox.append(item)});
+   messagesBox.scrollTop=messagesBox.scrollHeight;
+  }
+  $('refreshGroupChat').onclick=loadMessages;
+  $('groupChatForm').onsubmit=async e=>{e.preventDefault();const input=$('groupChatInput'),content=input.value.trim();if(!content)return;const send=e.submitter;send.disabled=true;const {error}=await supabaseClient.from('group_messages').insert({group_id:group.id,sender_id:currentUser.id,content});send.disabled=false;if(error){toast('Message not sent: '+error.message);return}input.value='';await loadMessages()};
+  await loadMessages();
+ }
+ $('createGroupForm').onsubmit=async e=>{
+  e.preventDefault();const name=$('newGroupName').value.trim(),description=$('newGroupDescription').value.trim(),is_private=$('newGroupPrivate').checked;
+  if(!name)return;const submit=e.submitter;submit.disabled=true;
+  const {data,error}=await supabaseClient.from('groups').insert({name,description,creator_id:currentUser.id,is_private}).select('id,name,description,creator_id,is_private,created_at').single();
+  if(error){submit.disabled=false;toast('Could not create group: '+error.message);return}
+  const membership=await supabaseClient.from('group_members').insert({group_id:data.id,user_id:currentUser.id,role:'admin'});
+  submit.disabled=false;
+  if(membership.error){toast('Group created, but membership could not be added: '+membership.error.message);return}
+  $('createGroupForm').reset();toast('Your community has been created.');await loadGroups();await openGroup(data,true);
+ };
+ await loadGroups();
+}
 let messageChannel=null,activeMessageUser=null,messageRefreshTimer=null,pendingMessageUser=null;
 async function renderMessages(){
  const root=$('featureGrid');
