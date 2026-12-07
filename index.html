@@ -174,7 +174,48 @@ async function renderFriends(){
  await load();
 }
 async function renderGroups(){const root=$('featureGrid');root.innerHTML='<div class="feature" style="grid-column:1/-1"><h3>Groups & communities</h3><p>Group pages are not connected to the database yet. Your existing group data will not be changed. This section needs its membership and group-message fields connected before it can safely create or join groups.</p></div>'}
-async function renderMessages(){const root=$('featureGrid');root.innerHTML='<div class="feature" style="grid-column:1/-1"><h3>Messenger</h3><p>Messaging is not connected to the website interface yet. No messages have been changed or deleted. This section needs the message conversation and delivery fields connected before sending can be enabled.</p></div>'}
+let messageChannel=null,activeMessageUser=null,messageRefreshTimer=null;
+async function renderMessages(){
+ const root=$('featureGrid');
+ if(!currentUser){root.innerHTML='<div class="feature">Please sign in to use Messenger.</div>';return}
+ if(messageChannel){await supabaseClient.removeChannel(messageChannel);messageChannel=null}
+ root.innerHTML='<section class="feature" style="grid-column:1/-1"><h3>Messenger</h3><p class="muted">Send private text messages to other Connect Liberia members. Messaging is free.</p><input id="messageSearch" class="input" placeholder="Find a member by name or username" aria-label="Find a member"><div id="messagePeople" style="display:grid;gap:8px;margin-top:10px"></div></section><section class="feature" style="grid-column:1/-1"><div id="messageConversation"><p class="muted">Choose a member to open a conversation.</p></div></section>';
+ const peopleBox=$('messagePeople'), conversationBox=$('messageConversation'), search=$('messageSearch');
+ async function loadPeople(){
+  const term=search.value.trim();
+  let q=supabaseClient.from('profiles').select('id,username,full_name,avatar_url').neq('id',currentUser.id).limit(30);
+  if(term)q=q.or('username.ilike.%'+term+'%,full_name.ilike.%'+term+'%');
+  const {data,error}=await q;
+  if(error){peopleBox.textContent='Could not find members: '+error.message;return}
+  peopleBox.innerHTML='';
+  if(!data?.length){peopleBox.textContent=term?'No matching members.':'No other members are available yet.';return}
+  data.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='btn btn-light';b.style.textAlign='left';b.textContent=(p.full_name||p.username||'Member')+(p.username?' (@'+p.username+')':'');b.onclick=()=>openConversation(p);peopleBox.append(b)})
+ }
+ async function openConversation(person){
+  activeMessageUser=person;
+  conversationBox.innerHTML='<p>Loading conversation…</p>';
+  await loadConversation();
+ }
+ async function loadConversation(){
+  if(!activeMessageUser)return;
+  const {data,error}=await supabaseClient.from('messages').select('*').or('and(sender_id.eq.'+currentUser.id+',receiver_id.eq.'+activeMessageUser.id+'),and(sender_id.eq.'+activeMessageUser.id+',receiver_id.eq.'+currentUser.id+')').order('created_at',{ascending:true}).limit(200);
+  if(error){conversationBox.textContent='Could not load messages: '+error.message+'. The existing messages table may use different column names or permissions; no database changes were made.';return}
+  conversationBox.innerHTML='';
+  const heading=document.createElement('h3');heading.textContent=activeMessageUser.full_name||activeMessageUser.username||'Member';conversationBox.append(heading);
+  const list=document.createElement('div');list.style.cssText='display:grid;gap:8px;max-height:360px;overflow:auto;padding:8px 0';
+  (data||[]).forEach(m=>{const bubble=document.createElement('div');bubble.style.cssText='padding:10px 12px;border-radius:12px;max-width:85%;background:'+(m.sender_id===currentUser.id?'#dbeafe':'#f1f5f9')+';justify-self:'+(m.sender_id===currentUser.id?'end':'start');bubble.textContent=m.content??m.message??'[Message text unavailable]';const time=document.createElement('small');time.style.display='block';time.textContent=m.created_at?new Date(m.created_at).toLocaleString():'';bubble.append(time);list.append(bubble)});
+  if(!data?.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='No messages yet. Say hello!';list.append(empty)}
+  conversationBox.append(list);
+  const form=document.createElement('form');form.style.cssText='display:flex;gap:8px;margin-top:10px';
+  const input=document.createElement('input');input.className='input';input.placeholder='Write a message…';input.maxLength=5000;input.required=true;input.style.flex='1';
+  const send=document.createElement('button');send.className='btn btn-primary';send.type='submit';send.textContent='Send';
+  form.append(input,send);form.onsubmit=async e=>{e.preventDefault();const content=input.value.trim();if(!content)return;send.disabled=true;const {error:sendError}=await supabaseClient.from('messages').insert({sender_id:currentUser.id,receiver_id:activeMessageUser.id,content});send.disabled=false;if(sendError){toast('Message not sent: '+sendError.message);return}input.value='';await loadConversation()};
+  conversationBox.append(form);list.scrollTop=list.scrollHeight;
+ }
+ let timer;search.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(loadPeople,250)});
+ await loadPeople();
+ messageChannel=supabaseClient.channel('connect-liberia-messages-'+currentUser.id).on('postgres_changes',{event:'*',schema:'public',table:'messages'},payload=>{const m=payload.new||payload.old;if(activeMessageUser&&m&&(m.sender_id===activeMessageUser.id||m.receiver_id===activeMessageUser.id)){clearTimeout(messageRefreshTimer);messageRefreshTimer=setTimeout(loadConversation,250)}}).subscribe();
+}
 async function renderWatch(){const root=$('featureGrid');root.innerHTML='<div class="feature" style="grid-column:1/-1"><h3>Watch & Reels</h3><p>Video upload, playback and live streaming are not connected yet. I have left this section safe rather than showing buttons that cannot work.</p></div>'}
 async function showPage(page){
  $('homePage').classList.toggle('hidden',page!=='home');$('otherPage').classList.toggle('hidden',page==='home');document.querySelectorAll('.navitem').forEach(n=>n.classList.toggle('active',n.dataset.page===page));
