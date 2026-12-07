@@ -73,7 +73,7 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
 .help-launcher{position:fixed;right:18px;bottom:22px;z-index:80;border:0;border-radius:28px;padding:13px 18px;background:linear-gradient(120deg,#0038a8,#c8102e);color:#fff;font-weight:850;box-shadow:0 8px 25px #001c5860}
 .help-panel{position:fixed;right:18px;bottom:82px;z-index:81;width:min(390px,calc(100vw - 28px));height:min(590px,calc(100vh - 112px));background:var(--card);border:1px solid var(--line);border-radius:19px;box-shadow:0 18px 60px #10182740;display:flex;flex-direction:column;overflow:hidden}
 .help-panel.hidden{display:none}
-.help-head{display:flex;align-items:center;gap:10px;padding:14px;background:linear-gradient(120deg,#0038a8,#c8102e);color:#fff}
+.help-head{display:flex;align-items:center;gap:10px;padding:14px;background:linear-gradient(120deg,#0038a8,#c8102e);color:#fff;cursor:move;touch-action:none;user-select:none}.help-head:after{content:'Drag to move';font-size:10px;opacity:.8;white-space:nowrap}.help-panel.is-dragging{transition:none!important;user-select:none}
 .help-avatar{width:38px;height:38px;border-radius:13px;background:#ffffff25;display:grid;place-items:center;font-size:20px}
 .help-head-copy{flex:1;min-width:0}.help-head-copy b{display:block}.help-head-copy small{opacity:.86}
 .help-close{border:0;background:#ffffff22;color:#fff;border-radius:50%;width:34px;height:34px;font-size:20px}
@@ -610,7 +610,7 @@ async function renderProfile(){
   }catch(e){toast('Could not save profile: '+e.message)}finally{btn.disabled=false;btn.textContent='Save all profile information'}
  };
 }
-function renderContact(){const root=$('featureGrid');root.innerHTML='<div class="feature" style="grid-column:1/-1"><h3>Connect Liberia Support</h3><p>For account, posting, messaging or other website problems, contact our support team.</p><p><b>Email</b><br><a href="mailto:myinternetproject2026@gmail.com">myinternetproject2026@gmail.com</a></p><p><b>Phone</b><br><a href="tel:+231775553191">+231 (077) 555-3191</a></p><p class="muted">Describe the problem and include a screenshot if possible. Never send your password or verification codes.</p><p><a class="btn btn-primary" href="mailto:myinternetproject2026@gmail.com?subject=Connect%20Liberia%20Support">Email us</a> <a class="btn btn-light" href="tel:+231775553191">Call us</a></p></div>'}
+function renderContact(){const root=$('featureGrid');root.innerHTML='<div class="feature" style="grid-column:1/-1"><h3>Connect Liberia Support</h3><p>For account, posting, messaging or other website problems, contact our support team.</p><p><b>Assistant email</b><br><a href="mailto:myinterperject2026@gmail.com">myinterperject2026@gmail.com</a></p><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:12px 0"><img src="assets/connect-liberia-owner.webp" alt="Connect Liberia contact person" style="width:92px;height:112px;object-fit:cover;object-position:center 25%;border-radius:13px;border:2px solid #e6e9ee"><div><b>Phone</b><br><a href="tel:+231775553191">+231 (077) 555-3191</a><p class="muted" style="margin:7px 0 0">Connect Liberia contact</p></div></div><p class="muted">Describe the problem and include a screenshot if possible. Never send your password or verification codes.</p><p><a class="btn btn-primary" href="mailto:myinterperject2026@gmail.com?subject=Connect%20Liberia%20Support">Email us</a> <a class="btn btn-light" href="tel:+231775553191">Call us</a></p></div>'}
 async function renderNotifications(){const root=$('featureGrid');const {data,error}=await supabaseClient.from('notifications').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(50);if(error){root.textContent=error.message;return}if(!data?.length){root.textContent='No notifications yet.';return}root.innerHTML='';for(const n of data){const row=document.createElement('div');row.className='feature';row.innerHTML=`<b>${esc(n.message||n.notification_type||'Notification')}</b><small>${new Date(n.created_at).toLocaleString()}</small>${n.is_read?'':'<p><small>Unread</small></p>'}`;row.onclick=async()=>{if(!n.is_read){await supabaseClient.from('notifications').update({is_read:true}).eq('id',n.id);row.querySelector('small').textContent='Read'}};root.append(row)}}
 
 const connectHelpHistory=[];
@@ -632,12 +632,31 @@ async function sendConnectHelpMessage(message){
  finally{if(input){input.disabled=false;input.focus()}}
 }
 function initConnectHelp(){
- const panel=$('connectHelpPanel'),launcher=$('connectHelpLauncher'),close=$('connectHelpClose'),form=$('connectHelpForm'),input=$('connectHelpInput');
+ const panel=$('connectHelpPanel'),launcher=$('connectHelpLauncher'),close=$('connectHelpClose'),form=$('connectHelpForm'),input=$('connectHelpInput'),handle=panel&&panel.querySelector('.help-head');
  if(!panel||!launcher||!form||!input)return;
  launcher.onclick=()=>{panel.classList.toggle('hidden');if(!panel.classList.contains('hidden'))input.focus()};
  close.onclick=()=>panel.classList.add('hidden');
  form.onsubmit=e=>{e.preventDefault();const value=input.value;input.value='';sendConnectHelpMessage(value)};
  document.querySelectorAll('[data-help-prompt]').forEach(b=>b.onclick=()=>sendConnectHelpMessage(b.dataset.helpPrompt));
+ // Drag the open assistant by its colored title bar; works with mouse and touch.
+ if(handle){
+  let drag=null;
+  handle.addEventListener('pointerdown',e=>{
+   if(e.target.closest('button'))return;
+   const r=panel.getBoundingClientRect();drag={x:e.clientX-r.left,y:e.clientY-r.top};
+   panel.style.left=r.left+'px';panel.style.top=r.top+'px';panel.style.right='auto';panel.style.bottom='auto';
+   panel.classList.add('is-dragging');handle.setPointerCapture(e.pointerId);e.preventDefault();
+  });
+  handle.addEventListener('pointermove',e=>{
+   if(!drag)return;
+   const w=panel.offsetWidth,h=panel.offsetHeight;
+   const x=Math.max(6,Math.min(window.innerWidth-w-6,e.clientX-drag.x));
+   const y=Math.max(6,Math.min(window.innerHeight-h-6,e.clientY-drag.y));
+   panel.style.left=x+'px';panel.style.top=y+'px';
+  });
+  const stop=()=>{drag=null;panel.classList.remove('is-dragging')};
+  handle.addEventListener('pointerup',stop);handle.addEventListener('pointercancel',stop);
+ }
 }
 
 document.addEventListener('DOMContentLoaded',initConnectHelp);
@@ -649,7 +668,7 @@ updateAuth();
  <div id="connectHelpMessages" class="help-messages" aria-live="polite"><div class="help-bubble assistant">Hello! 👋 I'm your Connect Liberia Guide. Ask me how to use the website, or choose a quick topic below.</div></div>
  <div class="help-quick"><button type="button" data-help-prompt="How do I create an account and verify my email?">Create account</button><button type="button" data-help-prompt="How do I upload a profile photo?">Profile photo</button><button type="button" data-help-prompt="How do I create a post and share it?">Posts & sharing</button><button type="button" data-help-prompt="How do I buy or sell something in Marketplace?">Marketplace</button></div>
  <form id="connectHelpForm" class="help-form"><input id="connectHelpInput" maxlength="1200" autocomplete="off" placeholder="Ask how to use Connect Liberia…" aria-label="Ask Connect Liberia Guide"><button type="submit" aria-label="Send message">➤</button></form>
- <div class="help-note">Never share your password, verification code or payment details in chat.</div>
+ <div class="help-note">Assistant contact: <a href="mailto:myinterperject2026@gmail.com" style="color:var(--green2)">myinterperject2026@gmail.com</a>. Never share your password, verification code or payment details in chat.</div>
 </div>
 <button type="button" id="connectHelpLauncher" class="help-launcher">✦ Ask for help</button>
 
