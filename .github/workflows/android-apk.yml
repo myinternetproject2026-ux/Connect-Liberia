@@ -8,6 +8,8 @@ on:
       - integration-review-2026-12-07
     paths:
       - 'index.html'
+      - 'www/**'
+      - '.github/workflows/**'
       - 'manifest.webmanifest'
       - 'service-worker.js'
       - 'connect-liberia-icon.svg'
