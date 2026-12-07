@@ -1,6 +1,17 @@
 name: Deploy Connect Liberia Preview
 
 on:
+  push:
+    branches:
+      - integration-review-2026-12-07
+    paths:
+      - 'index.html'
+      - 'www/**'
+      - 'worker.js'
+      - 'wrangler*.jsonc'
+      - 'package.json'
+      - 'scripts/**'
+      - '.github/workflows/cloudflare-preview.yml'
   workflow_dispatch:
 
 permissions:
