@@ -201,7 +201,7 @@ async function ensureProfile(user){if(!user)return null;const fallback=(user.ema
 let isConnectAdmin=false;
 async function refreshAdminAccess(){isConnectAdmin=false;const n=$('adminNav');if(!currentUser){if(n)n.classList.add('hidden');return}const q=await supabaseClient.from('admin_users').select('user_id').eq('user_id',currentUser.id).maybeSingle();isConnectAdmin=!!q.data&&!q.error;if(n)n.classList.toggle('hidden',!isConnectAdmin)}
 async function renderBusinessAdmin(){const root=$('featureGrid');root.innerHTML='<div class="feature" style="grid-column:1/-1"><h3>Business verification documents</h3><div id="businessReviewList">Loading…</div></div>';const q=await supabaseClient.from('business_verifications').select('*').order('submitted_at',{ascending:false});const box=$('businessReviewList');if(q.error){box.textContent=q.error.message;return}if(!q.data?.length){box.textContent='No applications yet.';return}box.innerHTML='';for(const app of q.data){const c=document.createElement('div');c.className='feature';c.innerHTML='<b>'+esc(app.business_name)+'</b><p>'+esc(app.category)+' · '+esc(app.location)+'</p><p>'+esc(app.proof_type)+' · '+esc(app.status)+'</p><a target="_blank" rel="noopener">Open private proof document</a><p><textarea placeholder="Reason if rejecting"></textarea></p><button class="btn btn-primary">Approve</button> <button class="btn btn-light">Reject</button>';const link=c.querySelector('a');const signed=await supabaseClient.storage.from('business-registration-documents').createSignedUrl(app.document_path,300);if(signed.data?.signedUrl){link.href=signed.data.signedUrl}else link.textContent='Document unavailable';const buttons=c.querySelectorAll('button');buttons[0].onclick=async()=>{let x=await supabaseClient.from('business_verifications').update({status:'approved',reviewed_at:new Date().toISOString(),reviewed_by:currentUser.id,rejection_reason:null}).eq('id',app.id);if(x.error)return toast(x.error.message);x=await supabaseClient.from('marketplace_listings').update({business_verification_status:'approved',status:'active'}).eq('id',app.listing_id);if(x.error)return toast(x.error.message);toast('Business approved.');renderBusinessAdmin()};buttons[1].onclick=async()=>{const reason=c.querySelector('textarea').value.trim();if(!reason)return toast('Enter a rejection reason.');let x=await supabaseClient.from('business_verifications').update({status:'rejected',rejection_reason:reason,reviewed_at:new Date().toISOString(),reviewed_by:currentUser.id}).eq('id',app.id);if(x.error)return toast(x.error.message);x=await supabaseClient.from('marketplace_listings').update({business_verification_status:'rejected'}).eq('id',app.listing_id);if(x.error)return toast(x.error.message);toast('Application rejected.');renderBusinessAdmin()};box.append(c)}}
-let presenceTimer=null;
+let presenceTimer=null,presenceViewTimer=null;
 async function heartbeatPresence(){if(!currentUser||document.visibilityState==='hidden')return;const {error}=await supabaseClient.from('user_presence').upsert({user_id:currentUser.id,last_seen:new Date().toISOString(),updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)console.warn('Presence heartbeat:',error.message)}
 function startPresence(){if(presenceTimer)clearInterval(presenceTimer);heartbeatPresence();presenceTimer=setInterval(heartbeatPresence,30000)}
 function stopPresence(){if(presenceTimer)clearInterval(presenceTimer);presenceTimer=null}
@@ -291,6 +291,7 @@ async function renderFriends(){
  }
  search.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(load,250)});
  await load();
+ presenceViewTimer=setInterval(load,30000);
 }
 async function renderSavedPosts(){
  const root=$('featureGrid');
@@ -442,6 +443,7 @@ async function renderMessages(){
  let timer;search.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(loadPeople,250)});
  await loadPeople();
  if(pendingMessageUser){const person=pendingMessageUser;pendingMessageUser=null;await openConversation(person)}
+ presenceViewTimer=setInterval(loadPeople,30000);
  messageChannel=supabaseClient.channel('connect-liberia-messages-'+currentUser.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},payload=>{const m=payload.new;if(activeMessageUser&&m&&(m.sender_id===activeMessageUser.id||m.receiver_id===activeMessageUser.id)){clearTimeout(messageRefreshTimer);messageRefreshTimer=setTimeout(loadConversation,250)}}).subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')toast('Messenger live updates are temporarily unavailable. Refresh the conversation to see new messages.')});
 }
 async function renderWatch(){
@@ -472,6 +474,7 @@ async function renderWatch(){
  });
 }
 async function showPage(page){
+ if(presenceViewTimer){clearInterval(presenceViewTimer);presenceViewTimer=null}
  $('homePage').classList.toggle('hidden',page!=='home');$('otherPage').classList.toggle('hidden',page==='home');document.querySelectorAll('.navitem').forEach(n=>n.classList.toggle('active',n.dataset.page===page));
  const titles={profile:'My profile',friends:'Find people',groups:'Groups & communities',saved:'Saved posts',watch:'Watch & Reels',marketplace:'Marketplace',admin:'Business verification documents',events:'Events',jobs:'Jobs',messages:'Messenger',notifications:'Notifications',contact:'Contact & Help'};
  $('otherTitle').textContent=titles[page]||'Connect Liberia';$('otherDescription').textContent='';$('featureGrid').innerHTML='';
