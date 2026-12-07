@@ -163,10 +163,12 @@ async function renderFriends(){
   for(const p of people.data){
    const card=document.createElement('article');card.className='feature';
    const name=p.full_name||p.username||'Connect Liberia member';
-   card.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><b>'+esc(name)+'</b><p class="muted" style="margin:4px 0">@'+esc(p.username||'member')+'</p><p style="margin:4px 0">'+esc(p.bio||'')+'</p></div><button class="btn '+(followed.has(p.id)?'btn-light':'btn-primary')+'" type="button">'+(followed.has(p.id)?'Following':'Follow')+'</button></div>';
-   const btn=card.querySelector('button');
+   card.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><b>'+esc(name)+'</b><p class="muted" style="margin:4px 0">@'+esc(p.username||'member')+'</p><p style="margin:4px 0">'+esc(p.bio||'')+'</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-light message-member" type="button">Message</button><button class="btn '+(followed.has(p.id)?'btn-light':'btn-primary')+' follow-member" type="button">'+(followed.has(p.id)?'Following':'Follow')+'</button></div></div>';
+   const messageBtn=card.querySelector('.message-member');
+   messageBtn.addEventListener('click',async()=>{pendingMessageUser={id:p.id,username:p.username,full_name:p.full_name};await showPage('messages')});
+   const btn=card.querySelector('.follow-member');
    btn.disabled=followed.has(p.id);
-   btn.addEventListener('click',async()=>{btn.disabled=true;const saved=await supabaseClient.from('followers').insert({follower_id:currentUser.id,following_id:p.id});if(saved.error){btn.disabled=false;toast(saved.error.code==='23505'?'You already follow this member.':saved.error.message);return}btn.textContent='Following';btn.className='btn btn-light';toast('You are now following '+name+'.')});
+   btn.addEventListener('click',async()=>{btn.disabled=true;const saved=await supabaseClient.from('followers').insert({follower_id:currentUser.id,following_id:p.id});if(saved.error){btn.disabled=false;toast(saved.error.code==='23505'?'You already follow this member.':saved.error.message);return}btn.textContent='Following';btn.className='btn btn-light follow-member';toast('You are now following '+name+'.')});
    results.append(card);
   }
  }
@@ -174,7 +176,7 @@ async function renderFriends(){
  await load();
 }
 async function renderGroups(){const root=$('featureGrid');root.innerHTML='<div class="feature" style="grid-column:1/-1"><h3>Groups & communities</h3><p>Group pages are not connected to the database yet. Your existing group data will not be changed. This section needs its membership and group-message fields connected before it can safely create or join groups.</p></div>'}
-let messageChannel=null,activeMessageUser=null,messageRefreshTimer=null;
+let messageChannel=null,activeMessageUser=null,messageRefreshTimer=null,pendingMessageUser=null;
 async function renderMessages(){
  const root=$('featureGrid');
  if(!currentUser){root.innerHTML='<div class="feature">Please sign in to use Messenger.</div>';return}
@@ -219,6 +221,7 @@ async function renderMessages(){
  }
  let timer;search.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(loadPeople,250)});
  await loadPeople();
+ if(pendingMessageUser){const person=pendingMessageUser;pendingMessageUser=null;await openConversation(person)}
  messageChannel=supabaseClient.channel('connect-liberia-messages-'+currentUser.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},payload=>{const m=payload.new;if(activeMessageUser&&m&&(m.sender_id===activeMessageUser.id||m.receiver_id===activeMessageUser.id)){clearTimeout(messageRefreshTimer);messageRefreshTimer=setTimeout(loadConversation,250)}}).subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')toast('Messenger live updates are temporarily unavailable. Refresh the conversation to see new messages.')});
 }
 async function renderWatch(){const root=$('featureGrid');root.innerHTML='<div class="feature" style="grid-column:1/-1"><h3>Watch & Reels</h3><p>Video upload, playback and live streaming are not connected yet. I have left this section safe rather than showing buttons that cannot work.</p></div>'}
