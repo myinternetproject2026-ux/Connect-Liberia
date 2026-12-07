@@ -69,6 +69,7 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
     <button class="navitem" data-page="profile" onclick="showPage('profile')"><span class="ico">◉</span>My profile</button>
     <button class="navitem" data-page="friends" onclick="showPage('friends')"><span class="ico">♧</span>Friends</button>
     <button class="navitem" data-page="groups" onclick="showPage('groups')"><span class="ico">◎</span>Groups</button>
+    <button class="navitem" data-page="saved" onclick="showPage('saved')"><span class="ico">★</span>Saved posts</button>
     <button class="navitem" data-page="watch" onclick="showPage('watch')"><span class="ico">▷</span>Watch & Reels</button>
     <button class="navitem" data-page="marketplace" onclick="showPage('marketplace')"><span class="ico">▣</span>Marketplace</button>
     <button class="navitem hidden" id="adminNav" data-page="admin" onclick="showPage('admin')"><span class="ico">✓</span>Business verification</button>
@@ -207,6 +208,37 @@ async function renderFriends(){
  search.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(load,250)});
  await load();
 }
+async function renderSavedPosts(){
+ const root=$('featureGrid');
+ if(!currentUser){root.innerHTML='<div class="feature">Please sign in to view saved posts.</div>';return}
+ root.innerHTML='<div class="feature" style="grid-column:1/-1"><h3>Saved posts</h3><p class="muted">Only you can see the posts you save.</p></div><div id="savedPostsList" style="grid-column:1/-1;display:grid;gap:14px">Loading saved posts…</div>';
+ const box=$('savedPostsList');
+ const {data:saves,error}=await supabaseClient.from('saved_posts').select('post_id,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(100);
+ if(error){box.textContent='Could not load saved posts: '+error.message;return}
+ if(!saves?.length){box.innerHTML='<div class="feature">You have not saved any posts yet. Use the Save button on a post to keep it here.</div>';return}
+ const ids=saves.map(s=>s.post_id);
+ const {data:posts,error:postError}=await supabaseClient.from('posts').select('id,user_id,content,media_url,media_type,created_at').in('id',ids);
+ if(postError){box.textContent='Could not load saved posts: '+postError.message;return}
+ const byId=new Map((posts||[]).map(p=>[p.id,p]));
+ const ordered=ids.map(id=>byId.get(id)).filter(Boolean);
+ const profileIds=[...new Set(ordered.map(p=>p.user_id))];
+ const {data:profiles,error:profileError}=profileIds.length?await supabaseClient.from('profiles').select('id,username,full_name,avatar_url').in('id',profileIds):{data:[],error:null};
+ if(profileError){box.textContent='Could not load post authors: '+profileError.message;return}
+ const people=new Map((profiles||[]).map(p=>[p.id,p]));
+ box.innerHTML='';
+ ordered.forEach(post=>{
+  const person=people.get(post.user_id)||{};
+  const card=document.createElement('article');card.className='card post';
+  const head=document.createElement('div');head.className='post-head';head.innerHTML=avatarHTML(person)+'<div class="post-meta"><strong>'+esc(person.full_name||person.username||'Connect Liberia member')+'</strong><small>'+new Date(post.created_at).toLocaleString()+'</small></div>';
+  card.append(head);
+  if(post.content){const caption=document.createElement('p');caption.className='post-text';caption.textContent=post.content;card.append(caption)}
+  if(post.media_url){if(post.media_type==='video'){const video=document.createElement('video');video.controls=true;video.playsInline=true;video.preload='metadata';video.src=post.media_url;video.className='post-media';card.append(video)}else{const img=document.createElement('img');img.src=post.media_url;img.alt='Saved post media';img.className='post-media';card.append(img)}}
+  const actions=document.createElement('div');actions.className='post-actions';
+  const remove=document.createElement('button');remove.type='button';remove.textContent='★ Remove from saved';remove.onclick=async()=>{remove.disabled=true;const {error}=await supabaseClient.from('saved_posts').delete().eq('post_id',post.id).eq('user_id',currentUser.id);if(error){remove.disabled=false;toast(error.message);return}toast('Removed from saved posts.');await renderSavedPosts()};
+  const share=document.createElement('button');share.type='button';share.textContent='↗ Share';share.onclick=()=>sharePost(post.id);
+  actions.append(remove,share);card.append(actions);box.append(card);
+ });
+}
 async function renderGroups(){
  const root=$('featureGrid');
  if(!currentUser){root.innerHTML='<div class="feature">Please sign in to use Groups & communities.</div>';return}
@@ -327,14 +359,41 @@ async function renderMessages(){
  if(pendingMessageUser){const person=pendingMessageUser;pendingMessageUser=null;await openConversation(person)}
  messageChannel=supabaseClient.channel('connect-liberia-messages-'+currentUser.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},payload=>{const m=payload.new;if(activeMessageUser&&m&&(m.sender_id===activeMessageUser.id||m.receiver_id===activeMessageUser.id)){clearTimeout(messageRefreshTimer);messageRefreshTimer=setTimeout(loadConversation,250)}}).subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')toast('Messenger live updates are temporarily unavailable. Refresh the conversation to see new messages.')});
 }
-async function renderWatch(){const root=$('featureGrid');root.innerHTML='<div class="feature" style="grid-column:1/-1"><h3>Watch & Reels</h3><p>Video upload, playback and live streaming are not connected yet. I have left this section safe rather than showing buttons that cannot work.</p></div>'}
+async async function renderWatch(){
+ const root=$('featureGrid');
+ if(!currentUser){root.innerHTML='<div class="feature">Please sign in to watch community videos.</div>';return}
+ root.innerHTML='<section class="feature" style="grid-column:1/-1"><h3>Watch & Reels</h3><p class="muted">Watch videos shared by Connect Liberia members. Video sharing is free.</p><button class="btn btn-primary" id="shareVideoGoHome" type="button">＋ Share a video</button></section><div id="watchVideos" style="grid-column:1/-1;display:grid;gap:14px">Loading videos…</div>';
+ $('shareVideoGoHome').onclick=()=>showPage('home');
+ const box=$('watchVideos');
+ const {data:videos,error}=await supabaseClient.from('posts').select('id,user_id,content,media_url,media_type,created_at').eq('media_type','video').not('media_url','is',null).order('created_at',{ascending:false}).limit(60);
+ if(error){box.textContent='Could not load videos: '+error.message;return}
+ if(!videos?.length){box.innerHTML='<div class="feature"><b>No videos yet.</b><p class="muted">When members share videos, they will appear here. You can upload a video using the post composer on Home.</p></div>';return}
+ const ids=[...new Set(videos.map(v=>v.user_id))];
+ const {data:profiles,error:profileError}=await supabaseClient.from('profiles').select('id,username,full_name,avatar_url').in('id',ids);
+ if(profileError){box.textContent='Could not load video creators: '+profileError.message;return}
+ const people=new Map((profiles||[]).map(p=>[p.id,p]));
+ box.innerHTML='';
+ videos.forEach(video=>{
+  const person=people.get(video.user_id)||{};
+  const card=document.createElement('article');card.className='card post';
+  const head=document.createElement('div');head.className='post-head';head.innerHTML=avatarHTML(person)+'<div class="post-meta"><strong>'+esc(person.full_name||person.username||'Connect Liberia member')+'</strong><small>'+new Date(video.created_at).toLocaleString()+'</small></div>';
+  const player=document.createElement('video');player.controls=true;player.preload='metadata';player.playsInline=true;player.src=video.media_url;player.className='post-media';player.style.maxHeight='620px';
+  card.append(head);
+  if(video.content){const caption=document.createElement('p');caption.className='post-text';caption.textContent=video.content;card.append(caption)}
+  card.append(player);
+  const actions=document.createElement('div');actions.className='post-actions';
+  const share=document.createElement('button');share.type='button';share.textContent='↗ Share';share.onclick=()=>sharePost(video.id);
+  actions.append(share);card.append(actions);box.append(card);
+ });
+}
 async function showPage(page){
  $('homePage').classList.toggle('hidden',page!=='home');$('otherPage').classList.toggle('hidden',page==='home');document.querySelectorAll('.navitem').forEach(n=>n.classList.toggle('active',n.dataset.page===page));
- const titles={profile:'My profile',friends:'Find people',groups:'Groups & communities',watch:'Watch & Reels',marketplace:'Marketplace',admin:'Business verification documents',events:'Events',jobs:'Jobs',messages:'Messenger',notifications:'Notifications',contact:'Contact & Help'};
+ const titles={profile:'My profile',friends:'Find people',groups:'Groups & communities',saved:'Saved posts',watch:'Watch & Reels',marketplace:'Marketplace',admin:'Business verification documents',events:'Events',jobs:'Jobs',messages:'Messenger',notifications:'Notifications',contact:'Contact & Help'};
  $('otherTitle').textContent=titles[page]||'Connect Liberia';$('otherDescription').textContent='';$('featureGrid').innerHTML='';
  if(page==='profile'){await renderProfile()}
  else if(page==='friends'){await renderFriends()}
  else if(page==='groups'){await renderGroups()}
+ else if(page==='saved'){await renderSavedPosts()}
  else if(page==='messages'){await renderMessages()}
  else if(page==='notifications'){await renderNotifications()}
  else if(page==='contact'){renderContact()}
