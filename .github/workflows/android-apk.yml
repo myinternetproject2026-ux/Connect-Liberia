@@ -45,7 +45,10 @@ jobs:
       - name: Report dependency security audit
         run: |
           npm audit --json > npm-audit-report.json || true
-          node -e "const r=require('./npm-audit-report.json'); console.log('Dependency audit summary:', JSON.stringify(r.metadata?.vulnerabilities || {})); for (const [name,v] of Object.entries(r.vulnerabilities || {})) console.log(name, JSON.stringify({severity:v.severity, direct:v.isDirect, range:v.range, via:(v.via||[]).map(x=>typeof x==='string'?x:{name:x.name,title:x.title,url:x.url,range:x.range})}));"
+          node -e "const r=require('./npm-audit-report.json'); console.log('Dependency audit summary:', JSON.stringify(r.metadata?.vulnerabilities || {})); for (const [name,v] of Object.entries(r.vulnerabilities || {})) console.log(name, JSON.stringify({severity:v.severity, direct:v.isDirect, range:v.range, nodes:v.nodes, fixAvailable:v.fixAvailable, via:(v.via||[]).map(x=>typeof x==='string'?x:{name:x.name,title:x.title,url:x.url,range:x.range})}));"
+          npm ls tar --all || true
+          npm audit fix --dry-run --json > npm-audit-fix-preview.json || true
+          node -e "const r=require('./npm-audit-fix-preview.json'); console.log('Audit fix dry-run summary:', JSON.stringify(r.metadata?.vulnerabilities || {}), 'added:', r.added, 'removed:', r.removed, 'changed:', r.changed);"
 
       - name: Validate website JavaScript and app assets
         run: npm run check:app
