@@ -472,7 +472,7 @@ async function renderMessages(){
  if(pendingMessageUser){const person=pendingMessageUser;pendingMessageUser=null;await openConversation(person)}
  messageChannel=supabaseClient.channel('connect-liberia-messages-'+currentUser.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},payload=>{const m=payload.new;if(activeMessageUser&&m&&(m.sender_id===activeMessageUser.id||m.receiver_id===activeMessageUser.id)){clearTimeout(messageRefreshTimer);messageRefreshTimer=setTimeout(loadConversation,250)}}).subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')toast('Messenger live updates are temporarily unavailable. Refresh the conversation to see new messages.')});
 }
-async async function renderWatch(){
+async function renderWatch(){
  const root=$('featureGrid');
  if(!currentUser){root.innerHTML='<div class="feature">Please sign in to watch community videos.</div>';return}
  root.innerHTML='<section class="feature" style="grid-column:1/-1"><h3>Watch & Reels</h3><p class="muted">Watch videos shared by Connect Liberia members. Video sharing is free.</p><button class="btn btn-primary" id="shareVideoGoHome" type="button">＋ Share a video</button></section><div id="watchVideos" style="grid-column:1/-1;display:grid;gap:14px">Loading videos…</div>';
