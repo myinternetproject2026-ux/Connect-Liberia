@@ -38,6 +38,15 @@ for (const file of ['service-worker.js', 'connect-liberia-icon.svg']) {
   }
 }
 
+// Cloudflare may deploy directly without running a separate build command.
+// Keep a committed www/ fallback and verify it matches the source website files.
+for (const file of ['index.html', 'manifest.webmanifest', 'service-worker.js', 'connect-liberia-icon.svg']) {
+  const source = fs.readFileSync(path.join(root, file));
+  const deployed = path.join(root, 'www', file);
+  assert(fs.existsSync(deployed), 'Cloudflare website asset is missing: www/' + file);
+  assert(fs.readFileSync(deployed).equals(source), 'Cloudflare website asset is out of date: www/' + file);
+}
+
 const capacitor = JSON.parse(fs.readFileSync(path.join(root, 'capacitor.config.json'), 'utf8'));
 assert(capacitor.appId === 'com.connectliberia.app', 'Unexpected Capacitor app ID.');
 assert(capacitor.appName === 'Connect Liberia', 'Unexpected Capacitor app name.');
