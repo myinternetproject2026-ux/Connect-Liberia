@@ -82,14 +82,14 @@
     if(active){notify('Please finish your current call first.');return;}
     try{
       const media=await navigator.mediaDevices.getUserMedia({audio:true,video:type==='video'});
-      const {data:row,error}=await supabaseClient.from('call_history').insert({caller_id:currentUser.id,receiver_id:person.id,call_type:type,status:'initiated'}).select().single();
+      const {data:row,error}=await supabaseClient.from('call_history').insert({caller_id:currentUser.id,receiver_id:person.id,call_type:type==='video'?'video':'voice',status:'initiated'}).select().single();
       if(error)throw error;
       active={id:row.id,type,person,role:'caller',localStream:media,pc:null,channel:null,startedAt:null};
       showCall((person.full_name||person.username||'Member'), 'Calling…');
       $c('clLocalVideo').srcObject=media;
       active.channel=await subscribeCallChannel(row.id);
       setStatus('Ringing '+(person.full_name||person.username||'member')+'…');
-      active.ringTimer=setTimeout(()=>{if(active?.id===row.id&&!active.startedAt)finishCall('no_answer',true)},35000);
+      active.ringTimer=setTimeout(()=>{if(active?.id===row.id&&!active.startedAt)finishCall('missed',true)},35000);
     }catch(err){if(active?.localStream)active.localStream.getTracks().forEach(t=>t.stop());active=null;notify(err.message||'Could not start the call.');}
   }
   async function handleIncoming(row) {
@@ -113,7 +113,7 @@
       $c('clIncomingActions').style.display='none';$c('clCallVideos').style.display='grid';$c('clCallButtons').style.display='flex';
       await sendSignal('accepted');
       setStatus('Connecting call…');
-    }catch(err){notify(err.message||'Could not accept the call.');finishCall('failed',true);}
+    }catch(err){notify(err.message||'Could not accept the call.');finishCall('ended',true);}
     finally{$c('clAccept').disabled=false;$c('clReject').disabled=false;}
   }
   async function handleSignal(p) {
