@@ -1122,7 +1122,39 @@ async function renderProfile(){
  };
 }
 function renderContact(){const root=$('featureGrid');root.innerHTML='<div class="feature" style="grid-column:1/-1"><h3>Connect Liberia Support</h3><p>For account, posting, messaging or other website problems, contact our support team.</p><p><b>Assistant email</b><br><a href="mailto:myinternetproject2026@gmail.com">myinternetproject2026@gmail.com</a></p><div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:16px 0"><img src="https://connectlr.online/assets/connect-liberia-owner.webp" alt="Connect Liberia support contact" style="width:132px;height:160px;object-fit:cover;object-position:center 25%;border-radius:14px;border:2px solid #e6e9ee"><div><b>Phone</b><br><a href="tel:+231775553191">+231 (077) 555-3191</a></div></div><p class="muted">Describe the problem and include a screenshot if possible. Never send your password or verification codes.</p><p><a class="btn btn-primary" href="mailto:myinternetproject2026@gmail.com?subject=Connect%20Liberia%20Support">Email us</a> <a class="btn btn-light" href="tel:+231775553191">Call us</a></p></div>'}
-async function renderNotifications(){const root=$('featureGrid');const {data,error}=await supabaseClient.from('notifications').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(50);if(error){root.textContent=error.message;return}if(!data?.length){root.textContent='No notifications yet.';return}root.innerHTML='';for(const n of data){const row=document.createElement('div');row.className='feature';row.innerHTML=`<b>${esc(n.message||n.notification_type||'Notification')}</b><small>${new Date(n.created_at).toLocaleString()}</small>${n.is_read?'':'<p><small>Unread</small></p>'}`;row.onclick=async()=>{if(!n.is_read){await supabaseClient.from('notifications').update({is_read:true}).eq('id',n.id);row.querySelector('small').textContent='Read'}};root.append(row)}}
+async function renderNotifications(){
+ const root=$('featureGrid');
+ if(!currentUser){root.innerHTML='<div class="feature">Please sign in to view notifications.</div>';return}
+ root.innerHTML='<section class="feature" style="grid-column:1/-1"><div class="section-head" style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><div><h3 style="margin:0">Your notifications</h3><p class="muted" id="notificationSummary" style="margin:5px 0 0">Loading your updates…</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-light" id="refreshNotifications" type="button">Refresh</button><button class="btn btn-primary" id="markAllNotificationsRead" type="button" disabled>Mark all read</button></div></div></section><section class="feature" style="grid-column:1/-1"><div id="notificationsList" style="display:grid;gap:10px">Loading notifications…</div></section>';
+ const list=$('notificationsList'),summary=$('notificationSummary'),markAll=$('markAllNotificationsRead');
+ async function loadNotifications(){
+  list.textContent='Loading notifications…';summary.textContent='Checking for updates…';
+  const {data,error}=await supabaseClient.from('notifications').select('id,message,notification_type,created_at,is_read').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(50);
+  if(error){list.textContent='Could not load notifications: '+error.message;summary.textContent='';markAll.disabled=true;return}
+  const rows=data||[],unread=rows.filter(n=>!n.is_read);
+  summary.textContent=rows.length+' recent notification'+(rows.length===1?'':'s')+' · '+unread.length+' unread';
+  markAll.disabled=!unread.length;
+  if(!rows.length){list.textContent='You are all caught up. New updates will appear here.';return}
+  list.innerHTML='';
+  rows.forEach(n=>{
+   const row=document.createElement('article');row.className='feature';row.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;'+(n.is_read?'opacity:.82':'border-left:4px solid #c8102e');
+   const copy=document.createElement('div');copy.style.cssText='min-width:0;flex:1';
+   const message=document.createElement('b');message.textContent=n.message||n.notification_type||'Connect Liberia notification';
+   const time=document.createElement('small');time.className='muted';time.style.display='block';time.textContent=n.created_at?new Date(n.created_at).toLocaleString():'';
+   const status=document.createElement('small');status.className='muted';status.textContent=n.is_read?'Read':'Unread';
+   copy.append(message,time,status);row.append(copy);
+   if(!n.is_read){
+    const action=document.createElement('button');action.className='btn btn-light';action.type='button';action.textContent='Mark read';
+    action.onclick=async()=>{action.disabled=true;const result=await supabaseClient.from('notifications').update({is_read:true}).eq('id',n.id).eq('user_id',currentUser.id);if(result.error){toast('Could not update notification: '+result.error.message);action.disabled=false;return}await loadNotifications()};
+    row.append(action);
+   }
+   list.append(row);
+  });
+ }
+ $('refreshNotifications').onclick=loadNotifications;
+ markAll.onclick=async()=>{if(markAll.disabled)return;markAll.disabled=true;const {error}=await supabaseClient.from('notifications').update({is_read:true}).eq('user_id',currentUser.id).eq('is_read',false);if(error){toast('Could not mark notifications read: '+error.message);markAll.disabled=false;return}toast('All recent notifications marked as read.');await loadNotifications()};
+ await loadNotifications();
+}
 
 const connectHelpHistory=[];
 function addConnectHelpBubble(content,role){
