@@ -453,6 +453,7 @@ function toggleDark(){const enabled=document.body.classList.toggle('dark');try{l
 async function showPublicProfile(userId){
  if(!currentUser||!userId)return;
  await showPage('friends');
+ if(presenceViewTimer){clearInterval(presenceViewTimer);presenceViewTimer=null}
  const root=$('featureGrid');root.innerHTML='<div class="feature">Loading member profile…</div>';
  try{
   const [profileResult,postsResult,followersResult,followingResult]=await Promise.all([
@@ -468,14 +469,15 @@ async function showPublicProfile(userId){
    supabaseClient.from('followers').select('following_id').eq('follower_id',currentUser.id).eq('following_id',p.id).maybeSingle(),
    supabaseClient.from('friend_requests').select('id,status,sender_id,receiver_id').or('and(sender_id.eq.'+currentUser.id+',receiver_id.eq.'+p.id+'),and(sender_id.eq.'+p.id+',receiver_id.eq.'+currentUser.id+')').order('created_at',{ascending:false}).limit(1)
   ]);
+  if(friendState.error)throw friendState.error;
   const fr=(friendState.data||[])[0];
-  root.innerHTML='<section class="feature" style="grid-column:1/-1"><button class="btn btn-light" id="publicProfileBack">← Back to people</button><div style="display:flex;align-items:center;gap:15px;flex-wrap:wrap;margin-top:16px">'+avatarHTML(p)+'<div><h2 style="margin:0">'+esc(p.full_name||p.username||'Connect Liberia member')+'</h2><p class="muted" style="margin:4px 0">@'+esc(p.username||'member')+'</p>'+(p.country?'<small class="muted">📍 '+esc(p.country)+'</small>':'')+'</div></div><p>'+esc(p.bio||'This member has not added a bio yet.')+'</p><p class="muted">'+(followersResult.count||0)+' followers · '+(followingResult.count||0)+' following · '+(postsResult.data||[]).length+' recent posts</p><div style="display:flex;gap:8px;flex-wrap:wrap">'+(isMe?'<button class="btn btn-primary" id="editOwnPublicProfile">Edit my profile</button>':'<button class="btn btn-primary" id="publicFollowBtn">'+(followState.data?'Following':'Follow')+'</button><button class="btn btn-light" id="publicMessageBtn">Message</button><button class="btn btn-light" id="publicFriendBtn">'+(fr?.status==='accepted'?'Friends':fr?.status==='pending'?(fr.sender_id===currentUser.id?'Request sent':'Respond to request'):'Add friend')+'</button>')+'</div></section><section class="feature" style="grid-column:1/-1"><h3>Recent public posts</h3><div id="publicProfilePosts">Loading posts…</div></section>';
+  root.innerHTML='<section class="feature" style="grid-column:1/-1"><button class="btn btn-light" id="publicProfileBack">← Back to people</button><div style="display:flex;align-items:center;gap:15px;flex-wrap:wrap;margin-top:16px">'+avatarHTML(p)+'<div><h2 style="margin:0">'+esc(p.full_name||p.username||'Connect Liberia member')+'</h2><p class="muted" style="margin:4px 0">@'+esc(p.username||'member')+'</p>'+(p.country?'<small class="muted">📍 '+esc(p.country)+'</small>':'')+'</div></div><p>'+esc(p.bio||'This member has not added a bio yet.')+'</p><p class="muted">'+(followersResult.count||0)+' followers · '+(followingResult.count||0)+' following · '+(postsResult.data||[]).length+' recent posts</p><div style="display:flex;gap:8px;flex-wrap:wrap">'+(isMe?'<button class="btn btn-primary" id="editOwnPublicProfile">Edit my profile</button>':'<button class="btn btn-primary" id="publicFollowBtn">'+(followState.data?'Following':'Follow')+'</button><button class="btn btn-light" id="publicMessageBtn">Message</button><button class="btn btn-light" id="publicFriendBtn">'+(fr?.status==='accepted'?'Friends':fr?.status==='pending'?(fr.sender_id===currentUser.id?'Request sent':'Accept request'):'Add friend')+'</button>')+'</div></section><section class="feature" style="grid-column:1/-1"><h3>Recent public posts</h3><div id="publicProfilePosts">Loading posts…</div></section>';
   $('publicProfileBack').onclick=()=>showPage('friends');
   if(isMe)$('editOwnPublicProfile').onclick=()=>showPage('profile');
   else{
    $('publicFollowBtn').onclick=async()=>{const b=$('publicFollowBtn');b.disabled=true;if(followState.data){const x=await supabaseClient.from('followers').delete().eq('follower_id',currentUser.id).eq('following_id',p.id);if(x.error){toast(x.error.message);b.disabled=false;return}b.textContent='Follow'}else{const x=await supabaseClient.from('followers').insert({follower_id:currentUser.id,following_id:p.id});if(x.error){toast(x.error.message);b.disabled=false;return}b.textContent='Following'}};
    $('publicMessageBtn').onclick=async()=>{pendingMessageUser={id:p.id,username:p.username,full_name:p.full_name};await showPage('messages')};
-   $('publicFriendBtn').onclick=async()=>{if(fr?.status==='accepted'||fr?.status==='pending'){toast(fr.status==='accepted'?'You are already friends.':'A friend request is already pending.');return}const x=await supabaseClient.from('friend_requests').insert({sender_id:currentUser.id,receiver_id:p.id,status:'pending'});if(x.error){toast(x.error.message);return}toast('Friend request sent.');await showPublicProfile(p.id)};
+   $('publicFriendBtn').onclick=async()=>{const b=$('publicFriendBtn');b.disabled=true;if(fr?.status==='accepted'){toast('You are already friends.');b.disabled=false;return}if(fr?.status==='pending'&&fr.sender_id===currentUser.id){toast('Your friend request is waiting for a response.');b.disabled=false;return}if(fr?.status==='pending'&&fr.receiver_id===currentUser.id){const x=await supabaseClient.from('friend_requests').update({status:'accepted',updated_at:new Date().toISOString()}).eq('id',fr.id).eq('status','pending');if(x.error){toast('Could not accept request: '+x.error.message);b.disabled=false;return}toast('You are now friends.');await showPublicProfile(p.id);return}const x=await supabaseClient.from('friend_requests').insert({sender_id:currentUser.id,receiver_id:p.id,status:'pending'});if(x.error){toast(x.error.message);b.disabled=false;return}toast('Friend request sent.');await showPublicProfile(p.id)};
   }
   const postBox=$('publicProfilePosts');
   if(postsResult.error){postBox.textContent='Could not load posts: '+postsResult.error.message;return}
@@ -621,12 +623,13 @@ async function renderGroups(){
   });
  }
  async function openGroup(group,isMember){
+  if(presenceViewTimer){clearInterval(presenceViewTimer);presenceViewTimer=null}
   room.classList.remove('hidden');
   if(!isMember){roomContent.innerHTML='<h3>'+esc(group.name)+'</h3><p class="muted">Join this public group to read and take part in its discussion.</p>';return}
   roomContent.innerHTML='<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><div><h3>'+esc(group.name)+'</h3><p class="muted">'+esc(group.description||'Community discussion')+'</p></div><button class="btn btn-light" id="refreshGroupChat" type="button">Refresh</button></div><div id="groupChatMessages" style="display:grid;gap:9px;max-height:360px;overflow:auto;padding:8px 0">Loading discussion…</div><form id="groupChatForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><input class="input" id="groupChatInput" maxlength="2000" placeholder="Write a message to the group…" required style="flex:1;min-width:180px"><button class="btn btn-primary" type="submit">Send</button></form>';
   const messagesBox=$('groupChatMessages');
-  async function loadMessages(){
-   messagesBox.textContent='Loading discussion…';
+  async function loadMessages(silent=false){
+   if(!silent)messagesBox.textContent='Loading discussion…';
    const {data,error}=await supabaseClient.from('group_messages').select('id,sender_id,content,created_at').eq('group_id',group.id).order('created_at',{ascending:true}).limit(100);
    if(error){messagesBox.textContent='Could not load discussion: '+error.message;return}
    if(!data?.length){messagesBox.textContent='No messages yet. Start the conversation.';return}
@@ -640,6 +643,7 @@ async function renderGroups(){
   $('refreshGroupChat').onclick=loadMessages;
   $('groupChatForm').onsubmit=async e=>{e.preventDefault();const input=$('groupChatInput'),content=input.value.trim();if(!content)return;const send=e.submitter;send.disabled=true;const {error}=await supabaseClient.from('group_messages').insert({group_id:group.id,sender_id:currentUser.id,content});send.disabled=false;if(error){toast('Message not sent: '+error.message);return}input.value='';await loadMessages()};
   await loadMessages();
+  presenceViewTimer=setInterval(()=>{if(document.visibilityState==='visible'&&document.getElementById('groupChatMessages')===messagesBox)loadMessages(true)},15000);
  }
  $('createGroupForm').onsubmit=async e=>{
   e.preventDefault();const name=$('newGroupName').value.trim(),description=$('newGroupDescription').value.trim(),is_private=$('newGroupPrivate').checked;
