@@ -62,6 +62,7 @@
     const iceServers=await getTurnServers();
     const pc=new RTCPeerConnection({iceServers,iceTransportPolicy:'all'});
     active.pc=pc;
+    active.pendingIce=[];
     active.localStream.getTracks().forEach(track=>pc.addTrack(track,active.localStream));
     pc.onicecandidate=e=>{if(e.candidate)sendSignal('ice',{candidate:e.candidate.toJSON()}).catch(console.warn)};
     pc.ontrack=e=>{
@@ -105,6 +106,7 @@
     try{
       $c('clAccept').disabled=true;$c('clReject').disabled=true;
       setStatus('Preparing your '+(active.type==='video'?'camera and microphone':'microphone')+'…');
+      clearTimeout(active.incomingTimer);
       active.localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:active.type==='video'});
       $c('clLocalVideo').srcObject=active.localStream;
       active.channel=await subscribeCallChannel(active.id);
@@ -130,6 +132,7 @@
       try{
         await createPeer();
         await active.pc.setRemoteDescription(new RTCSessionDescription(p.description));
+        for(const candidate of active.pendingIce.splice(0)){try{await active.pc.addIceCandidate(new RTCIceCandidate(candidate));}catch(e){console.warn('Queued ICE candidate failed:',e.message);}}
         const answer=await active.pc.createAnswer();
         await active.pc.setLocalDescription(answer);
         await sendSignal('answer',{description:active.pc.localDescription});
@@ -137,9 +140,10 @@
       }catch(e){notify('Could not answer the call: '+e.message);finishCall('failed',true);}
     } else if(p.event==='answer'&&active.role==='caller'&&active.pc){
       await active.pc.setRemoteDescription(new RTCSessionDescription(p.description));
+      for(const candidate of active.pendingIce.splice(0)){try{await active.pc.addIceCandidate(new RTCIceCandidate(candidate));}catch(e){console.warn('Queued ICE candidate failed:',e.message);}}
       active.startedAt=Date.now();
     } else if(p.event==='ice'&&active.pc&&p.candidate){
-      try{await active.pc.addIceCandidate(new RTCIceCandidate(p.candidate));}catch(e){console.warn('ICE candidate could not be added:',e.message);}
+      if(active.pc.remoteDescription){try{await active.pc.addIceCandidate(new RTCIceCandidate(p.candidate));}catch(e){console.warn('ICE candidate could not be added:',e.message);}}else{active.pendingIce.push(p.candidate);}
     } else if(p.event==='hangup'){
       finishCall('ended',false);
     } else if(p.event==='rejected'){
