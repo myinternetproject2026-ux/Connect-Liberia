@@ -458,7 +458,7 @@ async function renderFriends(){
  let timer;
  async function load(){
   const term=search.value.trim();
-  let query=supabaseClient.from('profiles').select('id,username,full_name,bio').neq('id',currentUser.id).limit(40);
+  let query=supabaseClient.from('profiles').select('id,username,full_name,bio,avatar_url,country').neq('id',currentUser.id).limit(40);
   if(term)query=query.or('username.ilike.%'+term+'%,full_name.ilike.%'+term+'%');
   const [people,following,requests]=await Promise.all([
    query,
@@ -503,7 +503,7 @@ async function renderFriends(){
    else if(req?.status==='pending'&&req.receiver_id===currentUser.id){friendLabel='Respond above';friendDisabled=true}
    else if(req?.status==='declined'){friendLabel='Request closed';friendDisabled=true}
    else friendAction=async button=>{button.disabled=true;const {error}=await supabaseClient.from('friend_requests').insert({sender_id:currentUser.id,receiver_id:p.id,status:'pending'});if(error){button.disabled=false;toast(error.code==='23505'?'A friend request already exists.':error.message);return}toast('Friend request sent to '+name+'.');await load()};
-   card.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><b>'+esc(name)+'</b><p style="margin:3px 0;font-size:13px">'+(presence.has(p.id)?presenceLabel(presence.get(p.id)):'<span class="muted">Add as a friend to see status</span>')+'</p><p class="muted" style="margin:4px 0">@'+esc(p.username||'member')+'</p><p style="margin:4px 0">'+esc(p.bio||'')+'</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-light message-member" type="button">Message</button><button class="btn '+(friendDisabled?'btn-light':'btn-primary')+' friend-member" type="button">'+friendLabel+'</button><button class="btn '+(followed.has(p.id)?'btn-light':'btn-primary')+' follow-member" type="button">'+(followed.has(p.id)?'Following':'Follow')+'</button></div></div>';
+   card.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div style="display:flex;align-items:center;gap:12px;min-width:0">'+avatarHTML(p)+'<div style="min-width:0"><b>'+esc(name)+'</b><p style="margin:3px 0;font-size:13px">'+(presence.has(p.id)?presenceLabel(presence.get(p.id)):'<span class="muted">Add as a friend to see status</span>')+'</p><p class="muted" style="margin:4px 0">@'+esc(p.username||'member')+'</p><p style="margin:4px 0">'+esc(p.bio||'')+'</p>'+(p.country?'<small class="muted">📍 '+esc(p.country)+'</small>':'')+'</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-light message-member" type="button">Message</button><button class="btn '+(friendDisabled?'btn-light':'btn-primary')+' friend-member" type="button">'+friendLabel+'</button><button class="btn '+(followed.has(p.id)?'btn-light':'btn-primary')+' follow-member" type="button">'+(followed.has(p.id)?'Following':'Follow')+'</button></div></div>';
    card.querySelector('.message-member').addEventListener('click',async()=>{pendingMessageUser={id:p.id,username:p.username,full_name:p.full_name};await showPage('messages')});
    const friendBtn=card.querySelector('.friend-member');friendBtn.disabled=friendDisabled;if(friendAction)friendBtn.addEventListener('click',()=>friendAction(friendBtn));
    const followBtn=card.querySelector('.follow-member');followBtn.disabled=followed.has(p.id);
