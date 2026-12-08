@@ -195,11 +195,19 @@
   }
   async function initCalls(){
     buildCallUI();
-    const {data}=await supabaseClient.auth.getUser();
-    if(data?.user){startInbox();}
+    const {data,error}=await supabaseClient.auth.getUser();
+    if(error)console.warn('Call inbox could not read the signed-in session:',error.message);
+    if(data?.user){currentUser=data.user;startInbox();}
     supabaseClient.auth.onAuthStateChange((event,session)=>{
-      if(event==='SIGNED_OUT'){if(active)finishCall('ended',false);if(inbox)supabaseClient.removeChannel(inbox);inbox=null;if(inboxPoll)clearInterval(inboxPoll);inboxPoll=null;}
-      if(session?.user){setTimeout(startInbox,0);}
+      if(event==='SIGNED_OUT'){
+        currentUser=null;
+        if(active)finishCall('ended',false);
+        if(inbox)supabaseClient.removeChannel(inbox);
+        inbox=null;
+        if(inboxPoll)clearInterval(inboxPoll);
+        inboxPoll=null;
+      }
+      if(session?.user){currentUser=session.user;setTimeout(startInbox,0);}
     });
   }
   window.startConnectCall=startConnectCall;
