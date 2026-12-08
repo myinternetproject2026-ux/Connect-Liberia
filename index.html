@@ -148,7 +148,7 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
   <div class="top-actions">
    <button type="button" id="connectHelpLauncher" class="help-top-button" aria-label="Open AI help">✦ Help</button>
    <button class="icon-btn" title="Messenger" aria-label="Messenger" onclick="showPage('messages')">✉</button>
-   <button class="icon-btn" title="Notifications" onclick="showPage('notifications')">♧</button>
+   <button class="icon-btn" id="notificationBell" title="Notifications" aria-label="Notifications" onclick="showPage('notifications')" style="position:relative">♧<span id="notificationBadge" class="hidden" style="position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:#c8102e;color:#fff;font-size:10px;font-weight:800;line-height:18px;text-align:center"></span></button>
    <button class="icon-btn" title="Toggle dark mode" onclick="toggleDark()">☾</button>
    <button class="user-pill" onclick="showPage('profile')"><span class="avatar" id="topAvatar">CL</span><span id="topName">Member</span></button>
    <button class="btn btn-light" id="signOutButton">Sign out</button>
@@ -372,14 +372,17 @@ async function renderCreatorAdmin(){
  }
 }
 
-let presenceTimer=null,presenceViewTimer=null;
+let presenceTimer=null,presenceViewTimer=null,notificationBadgeTimer=null;
+async function refreshNotificationBadge(){if(!currentUser)return;const badge=$('notificationBadge');if(!badge)return;const {count,error}=await supabaseClient.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',currentUser.id).eq('is_read',false);if(error){console.warn('Notification count:',error.message);return}badge.textContent=count>99?'99+':String(count||'');badge.classList.toggle('hidden',!count);const bell=$('notificationBell');if(bell)bell.setAttribute('aria-label',(count||0)+' unread notifications')}
+function startNotificationBadge(){if(notificationBadgeTimer)clearInterval(notificationBadgeTimer);refreshNotificationBadge();notificationBadgeTimer=setInterval(()=>{if(document.visibilityState==='visible')refreshNotificationBadge()},60000)}
+function stopNotificationBadge(){if(notificationBadgeTimer)clearInterval(notificationBadgeTimer);notificationBadgeTimer=null;const badge=$('notificationBadge');if(badge){badge.textContent='';badge.classList.add('hidden')}}
 async function heartbeatPresence(){if(!currentUser||document.visibilityState==='hidden')return;const {error}=await supabaseClient.from('user_presence').upsert({user_id:currentUser.id,last_seen:new Date().toISOString(),updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)console.warn('Presence heartbeat:',error.message)}
 function startPresence(){if(presenceTimer)clearInterval(presenceTimer);heartbeatPresence();presenceTimer=setInterval(heartbeatPresence,30000)}
 function stopPresence(){if(presenceTimer)clearInterval(presenceTimer);presenceTimer=null}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')heartbeatPresence()});
 async function fetchFriendPresence(ids){if(!ids?.length)return new Map();const {data,error}=await supabaseClient.from('user_presence').select('user_id,last_seen').in('user_id',ids);if(error){console.warn('Could not load friend presence:',error.message);return new Map()}const now=Date.now(),map=new Map();(data||[]).forEach(x=>map.set(x.user_id,{online:now-new Date(x.last_seen).getTime()<90000,lastSeen:x.last_seen}));return map}
 function presenceLabel(p){if(!p)return '<span class="muted">Status unavailable</span>';if(p.online)return '<span style="color:#16a34a;font-weight:800">● Online now</span>';const age=Date.now()-new Date(p.lastSeen).getTime();let ago='';if(Number.isFinite(age)&&age>=0){const mins=Math.floor(age/60000);ago=mins<1?'just now':mins<60?mins+' min ago':mins<1440?Math.floor(mins/60)+' hr ago':Math.floor(mins/1440)+' days ago'}return '<span style="color:#64748b">○ Offline'+(ago?' · Last active '+ago:'')+'</span>'}
-async function updateAuth(){if(!supabaseClient){$('authView').classList.remove('hidden');$('appView').classList.add('hidden');return}const {data,error}=await supabaseClient.auth.getUser();if(error)console.warn('Session check:',error.message);currentUser=data?.user||null;if(recoveryMode){stopPresence();$('authView').classList.remove('hidden');$('appView').classList.add('hidden');return}$('authView').classList.toggle('hidden',!!currentUser);$('appView').classList.toggle('hidden',!currentUser);if(currentUser){try{await ensureProfile(currentUser)}catch(err){console.warn('Profile setup:',err.message)}startPresence();try{await refreshAdminAccess()}catch(err){console.warn('Admin access check:',err.message)}const name=currentProfile?.full_name||currentProfile?.username||(currentUser.email||'Member').split('@')[0];$('topName').textContent=name;$('welcomeTitle').textContent='Welcome, '+name+'!';const photo=currentProfile&&currentProfile.avatar_url;if(photo){$('topAvatar').innerHTML='<img src="'+esc(photo)+'" alt="Profile photo">';$('composerAvatar').innerHTML='<img src="'+esc(photo)+'" alt="Profile photo">'}else{$('topAvatar').textContent=name.slice(0,1).toUpperCase();$('composerAvatar').textContent=name.slice(0,1).toUpperCase()}await loadFeed()}else stopPresence()}
+async function updateAuth(){if(!supabaseClient){$('authView').classList.remove('hidden');$('appView').classList.add('hidden');return}const {data,error}=await supabaseClient.auth.getUser();if(error)console.warn('Session check:',error.message);currentUser=data?.user||null;if(recoveryMode){stopPresence();$('authView').classList.remove('hidden');$('appView').classList.add('hidden');return}$('authView').classList.toggle('hidden',!!currentUser);$('appView').classList.toggle('hidden',!currentUser);if(currentUser){try{await ensureProfile(currentUser)}catch(err){console.warn('Profile setup:',err.message)}startPresence();startNotificationBadge();try{await refreshAdminAccess()}catch(err){console.warn('Admin access check:',err.message)}const name=currentProfile?.full_name||currentProfile?.username||(currentUser.email||'Member').split('@')[0];$('topName').textContent=name;$('welcomeTitle').textContent='Welcome, '+name+'!';const photo=currentProfile&&currentProfile.avatar_url;if(photo){$('topAvatar').innerHTML='<img src="'+esc(photo)+'" alt="Profile photo">';$('composerAvatar').innerHTML='<img src="'+esc(photo)+'" alt="Profile photo">'}else{$('topAvatar').textContent=name.slice(0,1).toUpperCase();$('composerAvatar').textContent=name.slice(0,1).toUpperCase()}await loadFeed()}else{stopPresence();stopNotificationBadge()}}
 if(supabaseClient)supabaseClient.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){recoveryMode=true;$('authView').classList.remove('hidden');$('appView').classList.add('hidden');$('authForm').classList.add('hidden');$('forgotRow').classList.add('hidden');$('recoveryForm').classList.remove('hidden');authMessage('Enter and confirm your new password.','success')}setTimeout(updateAuth,0)});
 function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function avatarHTML(profile){const name=profile?.full_name||profile?.username||'Member';return profile?.avatar_url?`<div class="avatar"><img src="${esc(profile.avatar_url)}" alt=""></div>`:`<div class="avatar">${esc(name.slice(0,1).toUpperCase())}</div>`}
@@ -1127,11 +1130,12 @@ async function renderNotifications(){
  if(!currentUser){root.innerHTML='<div class="feature">Please sign in to view notifications.</div>';return}
  root.innerHTML='<section class="feature" style="grid-column:1/-1"><div class="section-head" style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><div><h3 style="margin:0">Your notifications</h3><p class="muted" id="notificationSummary" style="margin:5px 0 0">Loading your updates…</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-light" id="refreshNotifications" type="button">Refresh</button><button class="btn btn-primary" id="markAllNotificationsRead" type="button" disabled>Mark all read</button></div></div></section><section class="feature" style="grid-column:1/-1"><div id="notificationsList" style="display:grid;gap:10px">Loading notifications…</div></section>';
  const list=$('notificationsList'),summary=$('notificationSummary'),markAll=$('markAllNotificationsRead');
- async function loadNotifications(){
-  list.textContent='Loading notifications…';summary.textContent='Checking for updates…';
+ async function loadNotifications(silent=false){
+  if(!silent){list.textContent='Loading notifications…';summary.textContent='Checking for updates…'}
   const {data,error}=await supabaseClient.from('notifications').select('id,message,notification_type,created_at,is_read').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(50);
   if(error){list.textContent='Could not load notifications: '+error.message;summary.textContent='';markAll.disabled=true;return}
   const rows=data||[],unread=rows.filter(n=>!n.is_read);
+  refreshNotificationBadge();
   summary.textContent=rows.length+' recent notification'+(rows.length===1?'':'s')+' · '+unread.length+' unread';
   markAll.disabled=!unread.length;
   if(!rows.length){list.textContent='You are all caught up. New updates will appear here.';return}
@@ -1151,7 +1155,9 @@ async function renderNotifications(){
    list.append(row);
   });
  }
- $('refreshNotifications').onclick=loadNotifications;
+ $('refreshNotifications').onclick=()=>loadNotifications();
+ if(presenceViewTimer)clearInterval(presenceViewTimer);
+ presenceViewTimer=setInterval(()=>{if(document.visibilityState==='visible'&&document.getElementById('notificationsList')===list)loadNotifications(true)},30000);
  markAll.onclick=async()=>{if(markAll.disabled)return;markAll.disabled=true;const {error}=await supabaseClient.from('notifications').update({is_read:true}).eq('user_id',currentUser.id).eq('is_read',false);if(error){toast('Could not mark notifications read: '+error.message);markAll.disabled=false;return}toast('All recent notifications marked as read.');await loadNotifications()};
  await loadNotifications();
 }
