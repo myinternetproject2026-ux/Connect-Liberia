@@ -70,26 +70,6 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
 .market-detail-contacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 @media(max-width:680px){.market-search-row{grid-template-columns:1fr 1fr}.market-search-row #marketSearch{grid-column:1/-1}.market-results-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}}
 @media(max-width:460px){.market-search-row{grid-template-columns:1fr}.market-search-row #marketSearch{grid-column:auto}.market-results-grid{grid-template-columns:1fr 1fr;gap:10px}.market-card-image,.market-card-placeholder{height:135px}.market-card-content{padding:10px}.market-card-content h3{font-size:14px}.market-card-description{font-size:12px;min-height:48px}.market-card-actions .tiny-btn{display:none}.market-detail-body{padding:15px}}
-/* In-app Connect Liberia Guide */
-.help-top-button{border:0;border-radius:20px;padding:9px 12px;background:linear-gradient(120deg,#0038a8,#c8102e);color:#fff;font-weight:800;cursor:pointer;white-space:nowrap}
-.help-panel{position:fixed;right:14px;top:72px;z-index:91;width:min(390px,calc(100vw - 28px));height:min(560px,calc(100vh - 92px));background:var(--card);border:1px solid var(--line);border-radius:19px;box-shadow:0 18px 60px #10182740;display:flex;flex-direction:column;overflow:hidden}
-.help-panel.hidden{display:none}
-.help-head{display:flex;align-items:center;gap:10px;padding:14px;background:linear-gradient(120deg,#0038a8,#c8102e);color:#fff;user-select:none}
-.help-avatar{width:38px;height:38px;border-radius:13px;background:#ffffff25;display:grid;place-items:center;font-size:20px}
-.help-head-copy{flex:1;min-width:0}.help-head-copy b{display:block}.help-head-copy small{opacity:.86}
-.help-close{border:0;background:#ffffff22;color:#fff;border-radius:50%;width:34px;height:34px;font-size:20px}
-.help-messages{flex:1;overflow:auto;padding:14px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
-.help-bubble{max-width:88%;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
-.help-bubble.user{align-self:flex-end;background:#eaf0fb;border-color:#c9d8f5}
-.help-bubble.assistant{align-self:flex-start}
-.help-quick{display:flex;gap:7px;overflow-x:auto;padding:10px 12px;border-top:1px solid var(--line)}
-.help-quick button{flex:0 0 auto;border:1px solid var(--line);border-radius:18px;background:var(--soft);padding:7px 10px;font-size:11px;color:var(--ink)}
-.help-form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
-.help-form input{min-width:0;flex:1;border:1px solid var(--line);border-radius:22px;padding:11px 13px;background:var(--soft);color:var(--ink)}
-.help-form button{border:0;border-radius:50%;width:42px;height:42px;background:#0038a8;color:white;font-size:18px}
-.help-note{font-size:10px;color:var(--muted);padding:0 13px 9px}
-@media(max-width:480px){.help-top-button{padding:8px 9px;font-size:12px}.help-panel{right:8px;top:64px;width:calc(100vw - 16px);height:min(540px,calc(100vh - 78px))}}
-
 
 .story-thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.story-name{position:relative;z-index:1;text-shadow:0 1px 5px #000;overflow-wrap:anywhere}.story-viewer{display:none;position:fixed;inset:0;z-index:120;background:#080d18eF;align-items:center;justify-content:center;padding:16px}.story-viewer.open{display:flex}.story-viewer-panel{position:relative;width:min(430px,100%);max-height:92vh;overflow:auto;background:#111827;color:#fff;border-radius:18px;padding:16px;box-shadow:0 20px 70px #0008}.story-viewer-close{position:absolute;right:12px;top:10px;z-index:2;border:0;border-radius:50%;width:36px;height:36px;background:#ffffff25;color:#fff;font-size:25px}.story-viewer-author{font-weight:800;padding:5px 45px 13px 2px}.story-viewer-image{display:block;width:100%;max-height:68vh;object-fit:contain;border-radius:12px;background:#000}.story-viewer-caption{white-space:pre-wrap;overflow-wrap:anywhere;margin:13px 2px}.story-viewer-time{display:block;color:#cbd5e1;font-size:11px;margin:8px 2px 2px}
 /* Messenger-style private chat and county background themes */
@@ -137,7 +117,6 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
   <p class="auth-switch"><span id="authSwitchText">Don't have an account?</span> <button id="authSwitch" class="text-btn" type="button">Create account</button></p>
   <p id="forgotRow" style="text-align:center;margin:12px 0 0"><button id="forgotPassword" class="text-btn" type="button">Forgot password?</button></p>
   <p class="fineprint">Email and password only. No Google sign-in and no phone-number OTP.</p>
-  <p class="fineprint" style="margin:14px 0 8px"><button id="connectHelpAuthLauncher" type="button" class="help-top-button">✦ Chat with our AI assistant</button><br><span class="muted">Ask questions before you sign in or create an account.</span></p>
   <p class="fineprint" style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px">Need help? <a href="mailto:myinternetproject2026@gmail.com">Email support</a> · <svg role="img" aria-label="Flag of Liberia" width="30" height="19" viewBox="0 0 30 19" style="display:inline-block;vertical-align:middle;flex:none;border:1px solid #ddd;border-radius:2px"><rect width="30" height="19" fill="#fff"/><path fill="#bf0a30" d="M0 0h30v1.73H0zm0 3.46h30v1.73H0zm0 6.92h30v1.73H0zm0 3.46h30v1.73H0zm0 3.46h30V19H0z"/><rect width="11" height="10.4" fill="#002868"/><path fill="#fff" d="m5.5 1.6 1.05 2.55 2.75.15-2.12 1.75.72 2.65L5.5 7.2 3.1 8.7l.72-2.65L1.7 4.3l2.75-.15z"/></svg> <a href="tel:+231775553191">Call +231 (077) 555-3191</a></p>
  </section>
 </div>
@@ -147,7 +126,6 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
   <a class="brand" href="#" onclick="return showPage('home')"><span class="brand-mark">C</span><span>Connect<span>Liberia</span></span></a>
   <div class="searchbox"><b>⌕</b><input id="searchInput" placeholder="Search Connect Liberia"></div>
   <div class="top-actions">
-   <button type="button" id="connectHelpLauncher" class="help-top-button" aria-label="Open AI help">✦ Help</button>
    <button class="icon-btn" title="Messenger" aria-label="Messenger" onclick="showPage('messages')">✉</button>
    <button class="icon-btn" id="notificationBell" title="Notifications" aria-label="Notifications" onclick="showPage('notifications')" style="position:relative">♧<span id="notificationBadge" class="hidden" style="position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:#c8102e;color:#fff;font-size:10px;font-weight:800;line-height:18px;text-align:center"></span></button>
    <button class="icon-btn" title="Toggle dark mode" onclick="toggleDark()">☾</button>
@@ -1169,46 +1147,8 @@ async function renderNotifications(){
  await loadNotifications();
 }
 
-const connectHelpHistory=[];
-function addConnectHelpBubble(content,role){
- const area=$('connectHelpMessages');const bubble=document.createElement('div');bubble.className='help-bubble '+(role==='user'?'user':'assistant');bubble.textContent=content;area.append(bubble);area.scrollTop=area.scrollHeight;return bubble;
-}
-async function sendConnectHelpMessage(message){
- const textValue=String(message||'').trim();if(!textValue)return;
- if(textValue.length>1200){toast('Please keep your question under 1,200 characters.');return}
- addConnectHelpBubble(textValue,'user');connectHelpHistory.push({role:'user',content:textValue});
- const pending=addConnectHelpBubble('Let me check that for you…','assistant');
- const input=$('connectHelpInput');if(input)input.disabled=true;
- try{
-  if(!supabaseClient){pending.textContent='The AI chat service did not load. Please refresh the page and try again.';return}
-  const result=await supabaseClient.functions.invoke('connect-liberia-assistant',{body:{message:textValue,history:connectHelpHistory.slice(-8,-1)}});
-  if(result.error||result.data?.error)throw new Error(result.data?.error||result.error.message||'The AI Guide is unavailable.');
-  const answer=String(result.data?.answer||'I could not prepare an answer. Please try again.');pending.textContent=answer;connectHelpHistory.push({role:'assistant',content:answer});
- }catch(error){pending.textContent=error.message||'The AI Guide is temporarily unavailable. Please try again later.'}
- finally{if(input){input.disabled=false;input.focus()}}
-}
-function initConnectHelp(){
- const panel=$('connectHelpPanel'),launchers=[$('connectHelpLauncher'),$('connectHelpAuthLauncher')].filter(Boolean),close=$('connectHelpClose'),form=$('connectHelpForm'),input=$('connectHelpInput');
- if(!panel||!launchers.length||!form||!input)return;
- const openChat=()=>{panel.classList.remove('hidden');input.focus()};
- launchers.forEach(launcher=>launcher.onclick=openChat);
- close.onclick=()=>panel.classList.add('hidden');
- form.onsubmit=e=>{e.preventDefault();const value=input.value;input.value='';sendConnectHelpMessage(value)};
- document.querySelectorAll('[data-help-prompt]').forEach(b=>b.onclick=()=>sendConnectHelpMessage(b.dataset.helpPrompt));
-}
-document.addEventListener('DOMContentLoaded',initConnectHelp);
 updateAuth();
 </script>
-
-<div id="connectHelpPanel" class="help-panel hidden" aria-label="Connect Liberia AI Guide">
- <div class="help-head"><div class="help-avatar">✦</div><div class="help-head-copy"><b>Connect Liberia Guide</b><small>Your friendly website & app tutor</small></div><button type="button" class="help-close" id="connectHelpClose" aria-label="Close help chat">×</button></div>
- <div id="connectHelpMessages" class="help-messages" aria-live="polite"><div class="help-bubble assistant">Hello! 👋 I'm your Connect Liberia Guide. Ask me how to use the website, or choose a quick topic below.</div></div>
- <div class="help-quick"><button type="button" data-help-prompt="How do I create an account and verify my email?">Create account</button><button type="button" data-help-prompt="How do I upload a profile photo?">Profile photo</button><button type="button" data-help-prompt="How do I create a post and share it?">Posts & sharing</button><button type="button" data-help-prompt="How do I buy or sell something in Marketplace?">Marketplace</button></div>
- <form id="connectHelpForm" class="help-form"><input id="connectHelpInput" maxlength="1200" autocomplete="off" placeholder="Ask how to use Connect Liberia…" aria-label="Ask Connect Liberia Guide"><button type="submit" aria-label="Send message">➤</button></form>
- <div class="help-note">Available before and after sign-in. Never share your password, verification code, payment details or identity documents in chat.</div>
-</div>
-
-
 
 <script>
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
