@@ -172,7 +172,7 @@
     if($c('clLocalVideo'))$c('clLocalVideo').srcObject=null;
     if($c('clRemoteVideo'))$c('clRemoteVideo').srcObject=null;
     if($c('clCallOverlay'))$c('clCallOverlay').style.display='none';
-    try{await supabaseClient.from('call_history').update({status,ended_at:new Date().toISOString(),duration_seconds:call.startedAt?Math.max(0,Math.floor((Date.now()-call.startedAt)/1000)):0}).eq('id',call.id);}catch(e){console.warn('Call history update failed:',e.message);}
+    try{const savedStatus=status==='failed'?'ended':status;const {error}=await supabaseClient.from('call_history').update({status:savedStatus,ended_at:new Date().toISOString(),duration_seconds:call.startedAt?Math.max(0,Math.floor((Date.now()-call.startedAt)/1000)):0}).eq('id',call.id);if(error)console.warn('Call history update failed:',error.message);}catch(e){console.warn('Call history update failed:',e.message);}
   }
   function startInbox(){
     if(!supabaseClient||!currentUser||inbox)return;
