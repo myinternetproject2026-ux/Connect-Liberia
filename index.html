@@ -450,6 +450,41 @@ updateAuth();toast('Profile updated.')}
 async function searchPeople(term){if(!term.trim())return;const {data,error}=await supabaseClient.from('profiles').select('id,username,full_name,bio').or(`username.ilike.%${term}%,full_name.ilike.%${term}%`).limit(20);if(error)return toast(error.message);if(!data?.length)return toast('No matching members found.');const choice=prompt('Members found:\n'+data.map((p,i)=>`${i+1}. ${p.full_name||p.username} (@${p.username})`).join('\n')+'\n\nEnter a number to follow:');const i=Number(choice)-1;if(!Number.isInteger(i)||!data[i]||data[i].id===currentUser.id)return;const {error:followError}=await supabaseClient.from('followers').insert({follower_id:currentUser.id,following_id:data[i].id});if(followError){if(followError.code==='23505')return toast('You already follow this member.');return toast(followError.message)}toast('You are now following '+(data[i].full_name||data[i].username)+'.')}
 $('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter')searchPeople(e.target.value)});
 function toggleDark(){const enabled=document.body.classList.toggle('dark');try{localStorage.setItem('cl_theme',enabled?'dark':'light')}catch(e){}const control=document.querySelector('[title="Toggle dark mode"]');if(control){control.setAttribute('aria-pressed',String(enabled));control.title=enabled?'Switch to light mode':'Switch to dark mode'}}
+async function showPublicProfile(userId){
+ if(!currentUser||!userId)return;
+ await showPage('friends');
+ const root=$('featureGrid');root.innerHTML='<div class="feature">Loading member profile…</div>';
+ try{
+  const [profileResult,postsResult,followersResult,followingResult]=await Promise.all([
+   supabaseClient.from('profiles').select('id,username,full_name,avatar_url,bio,country,created_at').eq('id',userId).maybeSingle(),
+   supabaseClient.from('posts').select('id,user_id,content,media_url,media_type,created_at').eq('user_id',userId).neq('media_type','story').order('created_at',{ascending:false}).limit(20),
+   supabaseClient.from('followers').select('follower_id',{count:'exact',head:true}).eq('following_id',userId),
+   supabaseClient.from('followers').select('following_id',{count:'exact',head:true}).eq('follower_id',userId)
+  ]);
+  if(profileResult.error)throw profileResult.error;
+  if(!profileResult.data){root.innerHTML='<div class="feature">This member profile is unavailable.</div>';return}
+  const p=profileResult.data,isMe=p.id===currentUser.id;
+  const [followState,friendState]=isMe?[{data:[]},{data:[]}]:await Promise.all([
+   supabaseClient.from('followers').select('following_id').eq('follower_id',currentUser.id).eq('following_id',p.id).maybeSingle(),
+   supabaseClient.from('friend_requests').select('id,status,sender_id,receiver_id').or('and(sender_id.eq.'+currentUser.id+',receiver_id.eq.'+p.id+'),and(sender_id.eq.'+p.id+',receiver_id.eq.'+currentUser.id+')').order('created_at',{ascending:false}).limit(1)
+  ]);
+  const fr=(friendState.data||[])[0];
+  root.innerHTML='<section class="feature" style="grid-column:1/-1"><button class="btn btn-light" id="publicProfileBack">← Back to people</button><div style="display:flex;align-items:center;gap:15px;flex-wrap:wrap;margin-top:16px">'+avatarHTML(p)+'<div><h2 style="margin:0">'+esc(p.full_name||p.username||'Connect Liberia member')+'</h2><p class="muted" style="margin:4px 0">@'+esc(p.username||'member')+'</p>'+(p.country?'<small class="muted">📍 '+esc(p.country)+'</small>':'')+'</div></div><p>'+esc(p.bio||'This member has not added a bio yet.')+'</p><p class="muted">'+(followersResult.count||0)+' followers · '+(followingResult.count||0)+' following · '+(postsResult.data||[]).length+' recent posts</p><div style="display:flex;gap:8px;flex-wrap:wrap">'+(isMe?'<button class="btn btn-primary" id="editOwnPublicProfile">Edit my profile</button>':'<button class="btn btn-primary" id="publicFollowBtn">'+(followState.data?'Following':'Follow')+'</button><button class="btn btn-light" id="publicMessageBtn">Message</button><button class="btn btn-light" id="publicFriendBtn">'+(fr?.status==='accepted'?'Friends':fr?.status==='pending'?(fr.sender_id===currentUser.id?'Request sent':'Respond to request'):'Add friend')+'</button>')+'</div></section><section class="feature" style="grid-column:1/-1"><h3>Recent public posts</h3><div id="publicProfilePosts">Loading posts…</div></section>';
+  $('publicProfileBack').onclick=()=>showPage('friends');
+  if(isMe)$('editOwnPublicProfile').onclick=()=>showPage('profile');
+  else{
+   $('publicFollowBtn').onclick=async()=>{const b=$('publicFollowBtn');b.disabled=true;if(followState.data){const x=await supabaseClient.from('followers').delete().eq('follower_id',currentUser.id).eq('following_id',p.id);if(x.error){toast(x.error.message);b.disabled=false;return}b.textContent='Follow'}else{const x=await supabaseClient.from('followers').insert({follower_id:currentUser.id,following_id:p.id});if(x.error){toast(x.error.message);b.disabled=false;return}b.textContent='Following'}};
+   $('publicMessageBtn').onclick=async()=>{pendingMessageUser={id:p.id,username:p.username,full_name:p.full_name};await showPage('messages')};
+   $('publicFriendBtn').onclick=async()=>{if(fr?.status==='accepted'||fr?.status==='pending'){toast(fr.status==='accepted'?'You are already friends.':'A friend request is already pending.');return}const x=await supabaseClient.from('friend_requests').insert({sender_id:currentUser.id,receiver_id:p.id,status:'pending'});if(x.error){toast(x.error.message);return}toast('Friend request sent.');await showPublicProfile(p.id)};
+  }
+  const postBox=$('publicProfilePosts');
+  if(postsResult.error){postBox.textContent='Could not load posts: '+postsResult.error.message;return}
+  const posts=postsResult.data||[];
+  if(!posts.length){postBox.textContent='No public posts yet.';return}
+  postBox.innerHTML='';
+  posts.forEach(post=>{const el=document.createElement('article');el.className='card post';el.innerHTML=(post.content?'<p class="post-text">'+esc(post.content)+'</p>':'')+(post.media_url?(post.media_type==='video'?'<video class="post-media" controls src="'+esc(post.media_url)+'"></video>':'<img class="post-media" src="'+esc(post.media_url)+'" alt="Post media">'):'')+'<small class="muted">'+new Date(post.created_at).toLocaleString()+'</small>';postBox.append(el)});
+ }catch(error){root.innerHTML='<div class="feature">Could not load this profile: '+esc(error.message||'Please try again.')+'</div>'}
+}
 async function renderFriends(){
  const root=$('featureGrid');
  if(!currentUser){root.innerHTML='<div class="feature">Please sign in to find members and send friend requests.</div>';return}
@@ -503,8 +538,8 @@ async function renderFriends(){
    else if(req?.status==='pending'&&req.receiver_id===currentUser.id){friendLabel='Respond above';friendDisabled=true}
    else if(req?.status==='declined'){friendLabel='Request closed';friendDisabled=true}
    else friendAction=async button=>{button.disabled=true;const {error}=await supabaseClient.from('friend_requests').insert({sender_id:currentUser.id,receiver_id:p.id,status:'pending'});if(error){button.disabled=false;toast(error.code==='23505'?'A friend request already exists.':error.message);return}toast('Friend request sent to '+name+'.');await load()};
-   card.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div style="display:flex;align-items:center;gap:12px;min-width:0">'+avatarHTML(p)+'<div style="min-width:0"><b>'+esc(name)+'</b><p style="margin:3px 0;font-size:13px">'+(presence.has(p.id)?presenceLabel(presence.get(p.id)):'<span class="muted">Add as a friend to see status</span>')+'</p><p class="muted" style="margin:4px 0">@'+esc(p.username||'member')+'</p><p style="margin:4px 0">'+esc(p.bio||'')+'</p>'+(p.country?'<small class="muted">📍 '+esc(p.country)+'</small>':'')+'</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-light message-member" type="button">Message</button><button class="btn '+(friendDisabled?'btn-light':'btn-primary')+' friend-member" type="button">'+friendLabel+'</button><button class="btn '+(followed.has(p.id)?'btn-light':'btn-primary')+' follow-member" type="button">'+(followed.has(p.id)?'Following':'Follow')+'</button></div></div>';
-   card.querySelector('.message-member').addEventListener('click',async()=>{pendingMessageUser={id:p.id,username:p.username,full_name:p.full_name};await showPage('messages')});
+   card.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div style="display:flex;align-items:center;gap:12px;min-width:0">'+avatarHTML(p)+'<div style="min-width:0"><b>'+esc(name)+'</b><p style="margin:3px 0;font-size:13px">'+(presence.has(p.id)?presenceLabel(presence.get(p.id)):'<span class="muted">Add as a friend to see status</span>')+'</p><p class="muted" style="margin:4px 0">@'+esc(p.username||'member')+'</p><p style="margin:4px 0">'+esc(p.bio||'')+'</p>'+(p.country?'<small class="muted">📍 '+esc(p.country)+'</small>':'')+'</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-light view-member" type="button">View profile</button><button class="btn btn-light message-member" type="button">Message</button><button class="btn '+(friendDisabled?'btn-light':'btn-primary')+' friend-member" type="button">'+friendLabel+'</button><button class="btn '+(followed.has(p.id)?'btn-light':'btn-primary')+' follow-member" type="button">'+(followed.has(p.id)?'Following':'Follow')+'</button></div></div>';
+   card.querySelector('.view-member').addEventListener('click',()=>showPublicProfile(p.id));card.querySelector('.message-member').addEventListener('click',async()=>{pendingMessageUser={id:p.id,username:p.username,full_name:p.full_name};await showPage('messages')});
    const friendBtn=card.querySelector('.friend-member');friendBtn.disabled=friendDisabled;if(friendAction)friendBtn.addEventListener('click',()=>friendAction(friendBtn));
    const followBtn=card.querySelector('.follow-member');followBtn.disabled=followed.has(p.id);
    followBtn.addEventListener('click',async()=>{followBtn.disabled=true;const saved=await supabaseClient.from('followers').insert({follower_id:currentUser.id,following_id:p.id});if(saved.error){followBtn.disabled=false;toast(saved.error.code==='23505'?'You already follow this member.':saved.error.message);return}followBtn.textContent='Following';followBtn.className='btn btn-light follow-member';toast('You are now following '+name+'.')});
