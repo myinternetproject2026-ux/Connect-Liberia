@@ -1068,7 +1068,7 @@ async function renderProfile(){
  const input=(id,label,value,type='text',placeholder='')=>'<div class="field"><label>'+label+'</label><input id="'+id+'" type="'+type+'" maxlength="160" value="'+esc(value||'')+'" placeholder="'+placeholder+'"></div>';
  const select=(id,label,items,value)=>'<div class="field"><label>'+label+'</label><select id="'+id+'">'+escOpts(items,value)+'</select></div>';
  root.innerHTML='<div class="feature" style="grid-column:1/-1"><h2 class="page-title">My Personal Profile</h2><p class="muted">Manage your profile photo and edit your personal information here. Changes are saved to your account.</p></div>'+profileDetailsWarning+'<div class="feature" style="grid-column:1/-1;display:flex;gap:14px;align-items:center">'+avatarHTML(d)+'<div><b>'+esc(d.full_name||'Your name')+'</b><small>@'+esc(d.username||'username')+'</small><p>'+esc(d.bio||'Add a short bio.')+'</p></div></div>'+
- '<div class="feature" style="grid-column:1/-1"><b>Profile photo</b><p class="muted">Upload a new photo or replace your current one. JPG, PNG or WebP, maximum 5 MB.</p><input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp"><button class="btn btn-primary" id="uploadAvatarBtn" style="margin-top:10px">Upload / Change profile photo</button></div>'+
+ '<div class="feature" style="grid-column:1/-1"><b>Profile photo</b><p class="muted">Upload a new photo or replace your current one. JPG, PNG or WebP, maximum 5 MB.</p><input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp"><button class="btn btn-primary" id="uploadAvatarBtn" style="margin-top:10px">Upload / Change profile photo</button><button class="btn btn-light" id="shareCurrentAvatarBtn" type="button" style="margin:10px 0 0 8px">Share current photo to community feed</button><p class="muted" style="margin-top:8px">Your uploaded profile photo can also appear as a normal post so members can like, comment on and share it.</p></div>'+
  '<div class="feature" style="grid-column:1/-1"><h3>Personal information</h3><p class="muted">These details are private to your account. You can choose what to share publicly in a future profile privacy setting.</p>'+
  input('profileFirstName','First name',v.first_name)+input('profileMiddleName','Middle name (optional)',v.middle_name)+input('profileLastName','Last name',v.last_name)+
  input('profilePhone','Primary phone number',v.phone,'tel','Example: +231 77 000 0000')+input('profileAltPhone','Alternative phone number (optional)',v.alternate_phone,'tel','Second contact number')+select('profileNetwork','Mobile network (optional)',networks,v.mobile_network)+
@@ -1083,6 +1083,24 @@ async function renderProfile(){
  '<div class="feature" style="grid-column:1/-1"><b>Account</b><small>'+esc(currentUser.email||'')+'</small><p>Email verification: '+(currentUser.email_confirmed_at?'Confirmed':'Pending')+'</p></div>';
  $('profileCountry').onchange=()=>{const liberia=$('profileCountry').value==='Liberia';$('profileCounty').disabled=!liberia;if(!liberia)$('profileCounty').value=''};
  $('profileCountry').dispatchEvent(new Event('change'));
+ $('shareCurrentAvatarBtn').onclick=async()=>{
+  const shareBtn=$('shareCurrentAvatarBtn');
+  const {data:profile,error:profileError}=await supabaseClient.from('profiles').select('avatar_url').eq('id',currentUser.id).maybeSingle();
+  if(profileError)return toast('Could not load your profile photo: '+profileError.message);
+  const photoUrl=profile?.avatar_url;
+  if(!photoUrl)return toast('Upload a profile photo first.');
+  shareBtn.disabled=true;shareBtn.textContent='Sharing…';
+  try{
+   const existing=await supabaseClient.from('posts').select('id').eq('user_id',currentUser.id).eq('media_url',photoUrl).eq('media_type','image').limit(1);
+   if(existing.error)throw existing.error;
+   if(existing.data?.length){toast('Your current profile photo is already shared in the community feed.');await loadFeed();return;}
+   const {error}=await supabaseClient.from('posts').insert({user_id:currentUser.id,content:'Updated their profile photo.',media_url:photoUrl,media_type:'image'});
+   if(error)throw error;
+   toast('Your current profile photo is now a community post. Members can like, comment and share it.');
+   await loadFeed();await showPage('home');
+  }catch(e){toast('Could not publish the photo: '+(e.message||'Please try again.'));}
+  finally{shareBtn.disabled=false;shareBtn.textContent='Share current photo to community feed'}
+ };
  $('uploadAvatarBtn').onclick=async()=>{
   const file=$('avatarFile').files&&$('avatarFile').files[0];
   if(!file)return toast('Choose a photo first.');
