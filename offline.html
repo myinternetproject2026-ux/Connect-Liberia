@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0038a8">
+<title>ConnectLR — Offline mode</title>
+<style>
+:root{color-scheme:light;--blue:#0038a8;--red:#c8102e;--ink:#18202b;--muted:#64748b;--line:#e2e8f0}
+*{box-sizing:border-box}body{margin:0;background:#f1f5f9;color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:var(--blue);color:white;padding:18px max(18px,calc((100% - 760px)/2));border-bottom:5px solid var(--red)}
+.brand{font-size:22px;font-weight:900}main{max-width:760px;margin:24px auto;padding:0 16px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 3px 14px #0f172a0a}
+h1{font-size:24px;margin:0 0 8px}h2{font-size:19px;margin:0 0 8px}.muted{color:var(--muted)}.status{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border-radius:20px;background:#fff1f2;color:#9f1239;font-weight:750;font-size:13px;margin:0 0 14px}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}input,textarea,select{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:12px;font:inherit;background:white}textarea{min-height:120px;resize:vertical}
+button,.link{display:inline-block;border:0;border-radius:10px;padding:11px 15px;font:inherit;font-weight:750;text-decoration:none;cursor:pointer}
+.primary{background:var(--blue);color:white}.secondary{background:#eaf0fb;color:var(--blue)}.danger{background:#fff1f2;color:#9f1239}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.draft{border-top:1px solid var(--line);padding:14px 0}.draft:first-child{border-top:0}.draft p{white-space:pre-wrap;overflow-wrap:anywhere;margin:7px 0}.draft small{color:var(--muted)}#empty{color:var(--muted);padding:12px 0}.notice{background:#eff6ff;border-left:4px solid var(--blue);padding:12px;border-radius:8px;font-size:14px}
+</style>
+</head>
+<body>
+<header><div class="brand">🇱🇷 ConnectLR</div><div>Free basic offline mode</div></header>
+<main>
+<section class="card">
+ <div class="status" id="networkStatus">● You are offline</div>
+ <h1>Stay connected, even offline</h1>
+ <p class="muted">You can save a post or message draft on this device while you have no internet. Your drafts stay here until you open ConnectLR again and send them yourself.</p>
+ <div class="notice"><strong>What works offline:</strong> save and read your drafts. <strong>What needs internet:</strong> sign-in, new posts from others, sending messages, calls, video, live status and syncing.</div>
+</section>
+<section class="card">
+ <h2>Save a draft</h2>
+ <label for="draftType">Draft type</label>
+ <select id="draftType"><option>Post</option><option>Message</option><option>Note</option></select>
+ <label for="draftText">Write something</label>
+ <textarea id="draftText" placeholder="Your writing is saved only when you tap Save draft."></textarea>
+ <div class="actions"><button class="primary" id="saveDraft">Save draft on this device</button><a class="link secondary" href="/">Open ConnectLR</a></div>
+ <p class="muted" id="feedback" aria-live="polite"></p>
+</section>
+<section class="card">
+ <h2>Your saved drafts</h2>
+ <div id="draftList"><p id="empty">No drafts saved yet.</p></div>
+</section>
+<p class="muted" style="text-align:center;font-size:13px">Drafts are stored in this browser or app on this device. Clearing app or browser data may erase them. ConnectLR does not upload drafts while offline.</p>
+</main>
+<script>
+(function(){
+ const KEY='connectlr_offline_drafts_v1';
+ const $=id=>document.getElementById(id);
+ const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(_){return[]}};
+ const write=items=>localStorage.setItem(KEY,JSON.stringify(items));
+ function render(){
+  const items=read(); const list=$('draftList'); list.innerHTML='';
+  if(!items.length){const p=document.createElement('p');p.id='empty';p.textContent='No drafts saved yet.';list.appendChild(p);return;}
+  items.slice().reverse().forEach(item=>{
+   const wrap=document.createElement('article');wrap.className='draft';
+   const heading=document.createElement('strong');heading.textContent=item.type+' · '+new Date(item.createdAt).toLocaleString();
+   const body=document.createElement('p');body.textContent=item.text;
+   const actions=document.createElement('div');actions.className='actions';
+   const copy=document.createElement('button');copy.className='secondary';copy.textContent='Copy draft';copy.onclick=()=>{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(item.text).then(()=>$('feedback').textContent='Draft copied.').catch(()=>$('feedback').textContent='Please select and copy the draft text.')}else{$('feedback').textContent='Clipboard is unavailable in offline mode.'}};
+   const remove=document.createElement('button');remove.className='danger';remove.textContent='Delete';remove.onclick=()=>{write(read().filter(x=>x.id!==item.id));render();};
+   actions.append(copy,remove);wrap.append(heading,body,actions);list.appendChild(wrap);
+  });
+ }
+ $('saveDraft').addEventListener('click',()=>{
+  const text=$('draftText').value.trim();if(!text){$('feedback').textContent='Write something before saving.';return;}
+  const items=read();items.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2),type:$('draftType').value,text,createdAt:new Date().toISOString()});
+  try{write(items);$('draftText').value='';$('feedback').textContent='Draft saved on this device.';render();}
+  catch(_){$('feedback').textContent='Could not save. Device storage may be full.';}
+ });
+ function status(){const online=navigator.onLine;$('networkStatus').textContent=online?'● Internet connection detected':'● You are offline';$('networkStatus').style.background=online?'#ecfdf5':'#fff1f2';$('networkStatus').style.color=online?'#166534':'#9f1239';}
+ addEventListener('online',status);addEventListener('offline',status);status();render();
+})();
+</script>
+</body>
+</html>
