@@ -721,30 +721,44 @@ async function renderMessages(){
 async function renderWatch(){
  const root=$('featureGrid');
  if(!currentUser){root.innerHTML='<div class="feature">Please sign in to watch community videos.</div>';return}
- root.innerHTML='<section class="feature" style="grid-column:1/-1"><h3>Watch & Reels</h3><p class="muted">Watch videos shared by Connect Liberia members. Video sharing is free.</p><button class="btn btn-primary" id="shareVideoGoHome" type="button">＋ Share a video</button></section><div id="watchVideos" style="grid-column:1/-1;display:grid;gap:14px">Loading videos…</div>';
- $('shareVideoGoHome').onclick=()=>showPage('home');
+ root.innerHTML='<section class="feature" style="grid-column:1/-1"><h3>🎬 Videos & Reels</h3><p class="muted">Watch and share community videos. Video uploads and viewing are free for members.</p><form id="videoPublishForm" style="display:grid;gap:9px"><input id="videoCaption" maxlength="1500" placeholder="Write a caption (optional)"><input id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime" required><small class="muted">MP4, WebM or MOV · Maximum 50 MB</small><button class="btn btn-primary" id="videoPublishButton">＋ Publish video</button><div id="videoPublishStatus" class="message" aria-live="polite"></div></form></section><div id="watchVideos" style="grid-column:1/-1;display:grid;gap:14px">Loading videos…</div>';
+ const form=$('videoPublishForm'),publish=$('videoPublishButton'),status=$('videoPublishStatus');
+ form.onsubmit=async e=>{
+  e.preventDefault();const file=$('videoFile').files?.[0];if(!file)return;
+  if(!file.type.startsWith('video/')){status.textContent='Choose an MP4, WebM or MOV video.';status.className='message error';return}
+  if(file.size>50*1024*1024){status.textContent='Video must be 50 MB or smaller.';status.className='message error';return}
+  publish.disabled=true;publish.textContent='Uploading…';status.textContent='';
+  let path=null;
+  try{
+   const ext=(file.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8);
+   path=currentUser.id+'/videos/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
+   const up=await supabaseClient.storage.from('liberia-connect-media').upload(path,file,{upsert:false,contentType:file.type,cacheControl:'3600'});if(up.error)throw up.error;
+   const url=supabaseClient.storage.from('liberia-connect-media').getPublicUrl(path).data.publicUrl;
+   const saved=await supabaseClient.from('posts').insert({user_id:currentUser.id,content:$('videoCaption').value.trim(),media_url:url,media_type:'video'});
+   if(saved.error){await supabaseClient.storage.from('liberia-connect-media').remove([path]);throw saved.error}
+   status.textContent='Your video has been published.';status.className='message success';form.reset();await loadVideos();
+  }catch(err){status.textContent='Video could not be published: '+(err.message||'Please try again.');status.className='message error'}
+  finally{publish.disabled=false;publish.textContent='＋ Publish video'}
+ };
  const box=$('watchVideos');
- const {data:videos,error}=await supabaseClient.from('posts').select('id,user_id,content,media_url,media_type,created_at').eq('media_type','video').not('media_url','is',null).order('created_at',{ascending:false}).limit(60);
- if(error){box.textContent='Could not load videos: '+error.message;return}
- if(!videos?.length){box.innerHTML='<div class="feature"><b>No videos yet.</b><p class="muted">When members share videos, they will appear here. You can upload a video using the post composer on Home.</p></div>';return}
- const ids=[...new Set(videos.map(v=>v.user_id))];
- const {data:profiles,error:profileError}=await supabaseClient.from('profiles').select('id,username,full_name,avatar_url').in('id',ids);
- if(profileError){box.textContent='Could not load video creators: '+profileError.message;return}
- const people=new Map((profiles||[]).map(p=>[p.id,p]));
- box.innerHTML='';
- videos.forEach(video=>{
-  const person=people.get(video.user_id)||{};
-  const card=document.createElement('article');card.className='card post';
-  const head=document.createElement('div');head.className='post-head';head.innerHTML=avatarHTML(person)+'<div class="post-meta"><strong>'+esc(person.full_name||person.username||'Connect Liberia member')+'</strong><small>'+new Date(video.created_at).toLocaleString()+'</small></div>';
-  const player=document.createElement('video');player.controls=true;player.preload='metadata';player.playsInline=true;player.src=video.media_url;player.className='post-media';player.style.maxHeight='620px';
-  trackCreatorVideoView(player,video);
-  card.append(head);
-  if(video.content){const caption=document.createElement('p');caption.className='post-text';caption.textContent=video.content;card.append(caption)}
-  card.append(player);
-  const actions=document.createElement('div');actions.className='post-actions';
-  const share=document.createElement('button');share.type='button';share.textContent='↗ Share';share.onclick=()=>sharePost(video.id);
-  actions.append(share);card.append(actions);box.append(card);
- });
+ async function loadVideos(){
+  box.textContent='Loading videos…';
+  const {data:videos,error}=await supabaseClient.from('posts').select('id,user_id,content,media_url,media_type,created_at').eq('media_type','video').not('media_url','is',null).order('created_at',{ascending:false}).limit(60);
+  if(error){box.textContent='Could not load videos: '+error.message;return}
+  if(!videos?.length){box.innerHTML='<div class="feature"><b>No videos yet.</b><p class="muted">Share your first video using the form above. Videos must be 50 MB or smaller.</p></div>';return}
+  const ids=[...new Set(videos.map(v=>v.user_id))];
+  const {data:profiles,error:profileError}=await supabaseClient.from('profiles').select('id,username,full_name,avatar_url').in('id',ids);
+  if(profileError){box.textContent='Could not load video creators: '+profileError.message;return}
+  const people=new Map((profiles||[]).map(p=>[p.id,p]));box.innerHTML='';
+  videos.forEach(video=>{
+   const person=people.get(video.user_id)||{},card=document.createElement('article');card.className='card post';
+   const head=document.createElement('div');head.className='post-head';head.innerHTML=avatarHTML(person)+'<div class="post-meta"><strong>'+esc(person.full_name||person.username||'Connect Liberia member')+'</strong><small>'+new Date(video.created_at).toLocaleString()+'</small></div>';
+   const player=document.createElement('video');player.controls=true;player.preload='metadata';player.playsInline=true;player.src=video.media_url;player.className='post-media';player.style.maxHeight='620px';trackCreatorVideoView(player,video);
+   card.append(head);if(video.content){const caption=document.createElement('p');caption.className='post-text';caption.textContent=video.content;card.append(caption)}card.append(player);
+   const actions=document.createElement('div');actions.className='post-actions';const share=document.createElement('button');share.type='button';share.textContent='↗ Share';share.onclick=()=>sharePost(video.id);actions.append(share);card.append(actions);box.append(card);
+  });
+ }
+ await loadVideos();
 }
 async function showPage(page){
  if(presenceViewTimer){clearInterval(presenceViewTimer);presenceViewTimer=null}
