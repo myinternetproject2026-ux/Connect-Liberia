@@ -164,6 +164,7 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
     <button class="navitem" data-page="watch" onclick="showPage('watch')"><span class="ico">▷</span>Watch & Reels</button>
     <button class="navitem" data-page="creator" onclick="showPage('creator')"><span class="ico">💰</span>Creator Earnings</button>
     <button class="navitem" data-page="marketplace" onclick="showPage('marketplace')"><span class="ico">▣</span>Marketplace</button>
+    <button class="navitem" data-page="radio" onclick="showPage('radio')"><span class="ico">♫</span>Radio & Live</button>
     <button class="navitem hidden" id="adminNav" data-page="admin" onclick="showPage('admin')"><span class="ico">✓</span>Business verification</button>
     <button class="navitem" data-page="events" onclick="showPage('events')"><span class="ico">▦</span>Events</button>
     <button class="navitem" data-page="jobs" onclick="showPage('jobs')"><span class="ico">▤</span>Jobs</button>
@@ -685,7 +686,7 @@ async function renderWatch(){
 async function showPage(page){
  if(presenceViewTimer){clearInterval(presenceViewTimer);presenceViewTimer=null}
  $('homePage').classList.toggle('hidden',page!=='home');$('otherPage').classList.toggle('hidden',page==='home');document.querySelectorAll('.navitem').forEach(n=>n.classList.toggle('active',n.dataset.page===page));
- const titles={profile:'My profile',friends:'Find people',groups:'Groups & communities',saved:'Saved posts',watch:'Watch & Reels',creator:'Creator Earnings',marketplace:'Marketplace',admin:'Administration',events:'Events',jobs:'Jobs',messages:'Messenger',notifications:'Notifications',contact:'Contact & Help'};
+ const titles={profile:'My profile',friends:'Find people',groups:'Groups & communities',saved:'Saved posts',watch:'Watch & Reels',creator:'Creator Earnings',marketplace:'Marketplace',radio:'Radio & Live',radioadmin:'Radio approvals',admin:'Administration',events:'Events',jobs:'Jobs',messages:'Messenger',notifications:'Notifications',contact:'Contact & Help'};
  $('otherTitle').textContent=titles[page]||'Connect Liberia';$('otherDescription').textContent='';$('featureGrid').innerHTML='';
  if(page==='profile'){await renderProfile()}
  else if(page==='friends'){await renderFriends()}
@@ -695,6 +696,8 @@ async function showPage(page){
  else if(page==='notifications'){await renderNotifications()}
  else if(page==='contact'){renderContact()}
  else if(page==='marketplace'){await renderMarketplace()}
+ else if(page==='radio'){await renderRadio()}
+ else if(page==='radioadmin'){if(!isConnectAdmin){toast('Administrator access required.');return}await renderRadioAdmin()}
  else if(page==='admin'){if(!isConnectAdmin){toast('Administrator access required.');return}await renderBusinessAdmin()}
  else if(page==='watch'){await renderWatch()}
  else if(page==='creator'){await renderCreatorDashboard()}
