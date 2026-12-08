@@ -457,7 +457,7 @@ async function showPublicProfile(userId){
  try{
   const [profileResult,postsResult,followersResult,followingResult]=await Promise.all([
    supabaseClient.from('profiles').select('id,username,full_name,avatar_url,bio,country,created_at').eq('id',userId).maybeSingle(),
-   supabaseClient.from('posts').select('id,user_id,content,media_url,media_type,created_at').eq('user_id',userId).neq('media_type','story').order('created_at',{ascending:false}).limit(20),
+   supabaseClient.from('posts').select('id,user_id,content,media_url,media_type,created_at').eq('user_id',userId).or('media_type.is.null,media_type.neq.story').order('created_at',{ascending:false}).limit(20),
    supabaseClient.from('followers').select('follower_id',{count:'exact',head:true}).eq('following_id',userId),
    supabaseClient.from('followers').select('following_id',{count:'exact',head:true}).eq('follower_id',userId)
   ]);
