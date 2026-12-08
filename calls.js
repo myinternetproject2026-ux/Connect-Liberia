@@ -1,5 +1,5 @@
 (() => {
-  let inbox = null, active = null, seenIncoming = new Set();
+  let inbox = null, inboxPoll = null, active = null, seenIncoming = new Set();
   const $c = id => document.getElementById(id);
   const notify = msg => { if (typeof window.toast === 'function') window.toast(msg); else console.log(msg); };
 
@@ -174,20 +174,31 @@
     if($c('clCallOverlay'))$c('clCallOverlay').style.display='none';
     try{const savedStatus=status==='failed'?'ended':status;const {error}=await supabaseClient.from('call_history').update({status:savedStatus,ended_at:new Date().toISOString(),duration_seconds:call.startedAt?Math.max(0,Math.floor((Date.now()-call.startedAt)/1000)):0}).eq('id',call.id);if(error)console.warn('Call history update failed:',error.message);}catch(e){console.warn('Call history update failed:',e.message);}
   }
+  async function pollIncomingCalls(){
+    if(!supabaseClient||!currentUser||active||document.visibilityState==='hidden')return;
+    const cutoff=new Date(Date.now()-2*60*1000).toISOString();
+    const {data,error}=await supabaseClient.from('call_history').select('id,caller_id,receiver_id,call_type,status,started_at').eq('receiver_id',currentUser.id).eq('status','initiated').gte('started_at',cutoff).order('started_at',{ascending:false}).limit(5);
+    if(error){console.warn('Incoming call check:',error.message);return;}
+    for(const row of (data||[])){if(!active)await handleIncoming(row);}
+  }
   function startInbox(){
-    if(!supabaseClient||!currentUser||inbox)return;
-    inbox=supabaseClient.channel('connect-liberia-call-inbox-'+currentUser.id)
-      .on('postgres_changes',{event:'INSERT',schema:'public',table:'call_history',filter:'receiver_id=eq.'+currentUser.id},payload=>{
-        const row=payload.new;
-        if(row?.status==='initiated')handleIncoming(row).catch(e=>console.warn('Incoming call:',e.message));
-      }).subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Call inbox realtime status:',status)});
+    if(!supabaseClient||!currentUser)return;
+    if(!inbox){
+      inbox=supabaseClient.channel('connect-liberia-call-inbox-'+currentUser.id)
+        .on('postgres_changes',{event:'INSERT',schema:'public',table:'call_history',filter:'receiver_id=eq.'+currentUser.id},payload=>{
+          const row=payload.new;
+          if(row?.status==='initiated')handleIncoming(row).catch(e=>console.warn('Incoming call:',e.message));
+        }).subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Call inbox realtime status:',status)});
+    }
+    pollIncomingCalls().catch(e=>console.warn('Incoming call polling:',e.message));
+    if(!inboxPoll)inboxPoll=setInterval(()=>pollIncomingCalls().catch(e=>console.warn('Incoming call polling:',e.message)),3000);
   }
   async function initCalls(){
     buildCallUI();
     const {data}=await supabaseClient.auth.getUser();
     if(data?.user){startInbox();}
     supabaseClient.auth.onAuthStateChange((event,session)=>{
-      if(event==='SIGNED_OUT'){if(active)finishCall('ended',false);if(inbox)supabaseClient.removeChannel(inbox);inbox=null;}
+      if(event==='SIGNED_OUT'){if(active)finishCall('ended',false);if(inbox)supabaseClient.removeChannel(inbox);inbox=null;if(inboxPoll)clearInterval(inboxPoll);inboxPoll=null;}
       if(session?.user){setTimeout(startInbox,0);}
     });
   }
