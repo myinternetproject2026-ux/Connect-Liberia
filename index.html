@@ -137,6 +137,7 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
   <p class="auth-switch"><span id="authSwitchText">Don't have an account?</span> <button id="authSwitch" class="text-btn" type="button">Create account</button></p>
   <p id="forgotRow" style="text-align:center;margin:12px 0 0"><button id="forgotPassword" class="text-btn" type="button">Forgot password?</button></p>
   <p class="fineprint">Email and password only. No Google sign-in and no phone-number OTP.</p>
+  <p class="fineprint" style="margin:14px 0 8px"><button id="connectHelpAuthLauncher" type="button" class="help-top-button">✦ Chat with our AI assistant</button><br><span class="muted">Ask questions before you sign in or create an account.</span></p>
   <p class="fineprint" style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px">Need help? <a href="mailto:myinternetproject2026@gmail.com">Email support</a> · <svg role="img" aria-label="Flag of Liberia" width="30" height="19" viewBox="0 0 30 19" style="display:inline-block;vertical-align:middle;flex:none;border:1px solid #ddd;border-radius:2px"><rect width="30" height="19" fill="#fff"/><path fill="#bf0a30" d="M0 0h30v1.73H0zm0 3.46h30v1.73H0zm0 6.92h30v1.73H0zm0 3.46h30v1.73H0zm0 3.46h30V19H0z"/><rect width="11" height="10.4" fill="#002868"/><path fill="#fff" d="m5.5 1.6 1.05 2.55 2.75.15-2.12 1.75.72 2.65L5.5 7.2 3.1 8.7l.72-2.65L1.7 4.3l2.75-.15z"/></svg> <a href="tel:+231775553191">Call +231 (077) 555-3191</a></p>
  </section>
 </div>
@@ -1179,7 +1180,7 @@ async function sendConnectHelpMessage(message){
  const pending=addConnectHelpBubble('Let me check that for you…','assistant');
  const input=$('connectHelpInput');if(input)input.disabled=true;
  try{
-  if(!supabaseClient||!currentUser){pending.textContent='Please sign in to use the AI chat. You can still browse the website, and Contact & Help is available for support.';return}
+  if(!supabaseClient){pending.textContent='The AI chat service did not load. Please refresh the page and try again.';return}
   const result=await supabaseClient.functions.invoke('connect-liberia-assistant',{body:{message:textValue,history:connectHelpHistory.slice(-8,-1)}});
   if(result.error||result.data?.error)throw new Error(result.data?.error||result.error.message||'The AI Guide is unavailable.');
   const answer=String(result.data?.answer||'I could not prepare an answer. Please try again.');pending.textContent=answer;connectHelpHistory.push({role:'assistant',content:answer});
@@ -1187,9 +1188,10 @@ async function sendConnectHelpMessage(message){
  finally{if(input){input.disabled=false;input.focus()}}
 }
 function initConnectHelp(){
- const panel=$('connectHelpPanel'),launcher=$('connectHelpLauncher'),close=$('connectHelpClose'),form=$('connectHelpForm'),input=$('connectHelpInput');
- if(!panel||!launcher||!form||!input)return;
- launcher.onclick=()=>{panel.classList.toggle('hidden');if(!panel.classList.contains('hidden'))input.focus()};
+ const panel=$('connectHelpPanel'),launchers=[$('connectHelpLauncher'),$('connectHelpAuthLauncher')].filter(Boolean),close=$('connectHelpClose'),form=$('connectHelpForm'),input=$('connectHelpInput');
+ if(!panel||!launchers.length||!form||!input)return;
+ const openChat=()=>{panel.classList.remove('hidden');input.focus()};
+ launchers.forEach(launcher=>launcher.onclick=openChat);
  close.onclick=()=>panel.classList.add('hidden');
  form.onsubmit=e=>{e.preventDefault();const value=input.value;input.value='';sendConnectHelpMessage(value)};
  document.querySelectorAll('[data-help-prompt]').forEach(b=>b.onclick=()=>sendConnectHelpMessage(b.dataset.helpPrompt));
@@ -1203,7 +1205,7 @@ updateAuth();
  <div id="connectHelpMessages" class="help-messages" aria-live="polite"><div class="help-bubble assistant">Hello! 👋 I'm your Connect Liberia Guide. Ask me how to use the website, or choose a quick topic below.</div></div>
  <div class="help-quick"><button type="button" data-help-prompt="How do I create an account and verify my email?">Create account</button><button type="button" data-help-prompt="How do I upload a profile photo?">Profile photo</button><button type="button" data-help-prompt="How do I create a post and share it?">Posts & sharing</button><button type="button" data-help-prompt="How do I buy or sell something in Marketplace?">Marketplace</button></div>
  <form id="connectHelpForm" class="help-form"><input id="connectHelpInput" maxlength="1200" autocomplete="off" placeholder="Ask how to use Connect Liberia…" aria-label="Ask Connect Liberia Guide"><button type="submit" aria-label="Send message">➤</button></form>
- <div class="help-note">Assistant contact: <a href="mailto:myinternetproject2026@gmail.com" style="color:var(--green2)">myinternetproject2026@gmail.com</a>. Never share your password, verification code or payment details in chat.</div>
+ <div class="help-note">Available before and after sign-in. Never share your password, verification code, payment details or identity documents in chat.</div>
 </div>
 
 
