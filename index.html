@@ -89,6 +89,8 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
 .help-note{font-size:10px;color:var(--muted);padding:0 13px 9px}
 @media(max-width:480px){.help-top-button{padding:8px 9px;font-size:12px}.help-panel{right:8px;top:64px;width:calc(100vw - 16px);height:min(540px,calc(100vh - 78px))}}
 
+
+.story-thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.story-name{position:relative;z-index:1;text-shadow:0 1px 5px #000;overflow-wrap:anywhere}.story-viewer{display:none;position:fixed;inset:0;z-index:120;background:#080d18eF;align-items:center;justify-content:center;padding:16px}.story-viewer.open{display:flex}.story-viewer-panel{position:relative;width:min(430px,100%);max-height:92vh;overflow:auto;background:#111827;color:#fff;border-radius:18px;padding:16px;box-shadow:0 20px 70px #0008}.story-viewer-close{position:absolute;right:12px;top:10px;z-index:2;border:0;border-radius:50%;width:36px;height:36px;background:#ffffff25;color:#fff;font-size:25px}.story-viewer-author{font-weight:800;padding:5px 45px 13px 2px}.story-viewer-image{display:block;width:100%;max-height:68vh;object-fit:contain;border-radius:12px;background:#000}.story-viewer-caption{white-space:pre-wrap;overflow-wrap:anywhere;margin:13px 2px}.story-viewer-time{display:block;color:#cbd5e1;font-size:11px;margin:8px 2px 2px}
 </style>
 
 <meta name="description" content="Connect Liberia — your world, connected. Connect with people, share updates, message, and discover businesses across Liberia and beyond.">
@@ -223,8 +225,59 @@ if(supabaseClient)supabaseClient.auth.onAuthStateChange((event)=>{if(event==='PA
 function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function avatarHTML(profile){const name=profile?.full_name||profile?.username||'Member';return profile?.avatar_url?`<div class="avatar"><img src="${esc(profile.avatar_url)}" alt=""></div>`:`<div class="avatar">${esc(name.slice(0,1).toUpperCase())}</div>`}
 async function loadFeed(){if(!currentUser||feedBusy)return;feedBusy=true;const feed=$('feed');feed.innerHTML='<div class="card">Loading community posts…</div>';try{const {data:allPosts,error}=await supabaseClient.from('posts').select('*').order('created_at',{ascending:false}).limit(100);if(error)throw error;const posts=(allPosts||[]).filter(p=>p.media_type!=='story');await loadStories((allPosts||[]).filter(p=>p.media_type==='story'));if(!posts.length){feed.innerHTML='<div class="card"><b>Your community feed is ready.</b><p class="muted">Be the first to share something with Connect Liberia.</p></div>';return}const ids=[...new Set(posts.map(p=>p.user_id))],postIds=posts.map(p=>p.id);const [pr,rr,sr]=await Promise.all([supabaseClient.from('profiles').select('id,username,full_name,avatar_url').in('id',ids),supabaseClient.from('reactions').select('post_id,user_id,reaction_type').in('post_id',postIds),supabaseClient.from('saved_posts').select('post_id').eq('user_id',currentUser.id).in('post_id',postIds)]);const profiles=new Map((pr.data||[]).map(x=>[x.id,x]));const reactions=rr.data||[],saved=new Set((sr.data||[]).map(x=>x.post_id));feed.innerHTML='';for(const post of posts){const profile=profiles.get(post.user_id)||{full_name:'Connect Liberia member'};const mine=reactions.some(r=>r.post_id===post.id&&r.user_id===currentUser.id);const count=reactions.filter(r=>r.post_id===post.id).length;const el=document.createElement('article');el.className='card post';el.innerHTML=`<div class="post-head">${avatarHTML(profile)}<div class="post-meta"><strong>${esc(profile.full_name||profile.username||'Member')}</strong><small>${new Date(post.created_at).toLocaleString()}</small></div></div>${post.content?`<p class="post-text">${esc(post.content)}</p>`:''}${post.media_url?(post.media_type==='video'?`<video class="post-media" controls src="${esc(post.media_url)}"></video>`:`<img class="post-media" src="${esc(post.media_url)}" alt="Post media">`):''}<div class="post-stats"><span>${count} reaction${count===1?'':'s'}</span></div><div class="post-actions"><button data-act="like">${mine?'♥ Liked':'♡ Like'}</button><button data-act="comment">▢ Comment</button><button data-act="save">${saved.has(post.id)?'★ Saved':'☆ Save'}</button><button data-act="share">↗ Share</button></div><div class="comments-area" id="comments-${post.id}"></div>`;el.querySelector('[data-act=like]').onclick=()=>toggleReaction(post.id,mine);el.querySelector('[data-act=comment]').onclick=()=>addComment(post.id);el.querySelector('[data-act=save]').onclick=()=>toggleSave(post.id,saved.has(post.id));el.querySelector('[data-act=share]').onclick=()=>sharePost(post.id);feed.append(el)}}catch(err){feed.innerHTML=`<div class="card"><b>Could not load the feed.</b><p>${esc(err.message)}</p><button class="btn btn-light" onclick="loadFeed()">Try again</button></div>`}finally{feedBusy=false}}
-async function loadStories(stories){const box=$('storiesList');if(!box)return;const fresh=(stories||[]).filter(x=>Date.now()-new Date(x.created_at).getTime()<24*60*60*1000);const {data:profiles}=fresh.length?await supabaseClient.from('profiles').select('id,username,full_name,avatar_url').in('id',[...new Set(fresh.map(x=>x.user_id))]):{data:[]};const map=new Map((profiles||[]).map(p=>[p.id,p]));box.innerHTML='<button type="button" class="story add" id="addStoryButton">＋<br>Add story</button>';document.getElementById('addStoryButton').onclick=createStory;fresh.forEach(story=>{const p=map.get(story.user_id)||{};const card=document.createElement('button');card.type='button';card.className='story';card.style.border='0';card.style.textAlign='left';card.textContent=p.full_name||p.username||'Member';card.title=story.content||'View story';card.onclick=()=>alert((p.full_name||p.username||'Member')+'\n\n'+(story.content||''));box.append(card)})}
-async function createStory(){if(!currentUser)return toast('Please sign in first.');const content=prompt('Write your story (it will be visible for 24 hours):');if(content===null||!content.trim())return;const btn=$('addStoryButton');if(btn)btn.disabled=true;const {error}=await supabaseClient.from('posts').insert({user_id:currentUser.id,content:content.trim(),media_url:null,media_type:'story'});if(error){if(btn)btn.disabled=false;return toast('Story was not saved: '+error.message)}toast('Your story has been shared for 24 hours.');await loadFeed()}
+function openStoryViewer(story,profile){
+ let viewer=document.getElementById('storyViewer');
+ if(!viewer){viewer=document.createElement('div');viewer.id='storyViewer';viewer.className='story-viewer';viewer.innerHTML='<div class="story-viewer-panel"><button type="button" class="story-viewer-close" aria-label="Close story">×</button><div class="story-viewer-author"></div><img class="story-viewer-image hidden" alt="Story photo"><p class="story-viewer-caption"></p><small class="story-viewer-time"></small></div>';document.body.append(viewer);viewer.querySelector('.story-viewer-close').onclick=()=>viewer.classList.remove('open');viewer.onclick=e=>{if(e.target===viewer)viewer.classList.remove('open')}}
+ const img=viewer.querySelector('.story-viewer-image'),caption=viewer.querySelector('.story-viewer-caption');
+ viewer.querySelector('.story-viewer-author').textContent=profile.full_name||profile.username||'Connect Liberia member';
+ viewer.querySelector('.story-viewer-time').textContent='Shared '+new Date(story.created_at).toLocaleString()+' · disappears after 24 hours';
+ caption.textContent=story.content||'';
+ if(story.media_url){img.src=story.media_url;img.classList.remove('hidden')}else{img.removeAttribute('src');img.classList.add('hidden')}
+ caption.classList.toggle('hidden',!story.content);
+ viewer.classList.add('open');
+}
+async function loadStories(stories){
+ const box=$('storiesList');if(!box)return;
+ const fresh=(stories||[]).filter(x=>Date.now()-new Date(x.created_at).getTime()<24*60*60*1000);
+ const {data:profiles}=fresh.length?await supabaseClient.from('profiles').select('id,username,full_name,avatar_url').in('id',[...new Set(fresh.map(x=>x.user_id))]):{data:[]};
+ const map=new Map((profiles||[]).map(p=>[p.id,p]));
+ box.innerHTML='<button type="button" class="story add" id="addStoryButton">＋<br>Add story</button>';
+ document.getElementById('addStoryButton').onclick=createStory;
+ fresh.forEach(story=>{
+  const p=map.get(story.user_id)||{},card=document.createElement('button');card.type='button';card.className='story';card.style.border='0';card.style.textAlign='left';card.title='View story';
+  if(story.media_url){const img=document.createElement('img');img.src=story.media_url;img.alt='';img.loading='lazy';img.className='story-thumb';card.append(img)}
+  const name=document.createElement('span');name.className='story-name';name.textContent=p.full_name||p.username||'Member';card.append(name);
+  card.onclick=()=>openStoryViewer(story,p);box.append(card);
+ });
+}
+async function createStory(){
+ if(!currentUser)return toast('Please sign in first.');
+ const wantsPhoto=confirm('Add a photo to your story? Choose OK for a photo story, or Cancel for a text-only story.');
+ let file=null;
+ if(wantsPhoto){
+  file=await new Promise(resolve=>{const picker=document.createElement('input');picker.type='file';picker.accept='image/jpeg,image/png,image/webp';picker.onchange=()=>resolve(picker.files&&picker.files[0]||null);picker.click()});
+  if(!file)return;
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type))return toast('Use a JPG, PNG or WebP photo.');
+  if(file.size>10*1024*1024)return toast('Story photo must be 10 MB or smaller.');
+ }
+ const content=prompt('Add a caption to your story (optional):');
+ if(content===null)return;
+ if(!file&&!content.trim())return toast('Write something or choose a photo.');
+ const btn=$('addStoryButton');if(btn)btn.disabled=true;
+ try{
+  let media_url=null;
+  if(file){
+   const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+   const path=currentUser.id+'/stories/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
+   const up=await supabaseClient.storage.from('liberia-connect-media').upload(path,file,{upsert:false,contentType:file.type,cacheControl:'3600'});
+   if(up.error)throw up.error;
+   media_url=supabaseClient.storage.from('liberia-connect-media').getPublicUrl(path).data.publicUrl;
+  }
+  const {error}=await supabaseClient.from('posts').insert({user_id:currentUser.id,content:content.trim(),media_url,media_type:'story'});
+  if(error)throw error;
+  toast('Your story has been shared for 24 hours.');await loadFeed();
+ }catch(error){if(btn)btn.disabled=false;toast('Story was not saved: '+(error.message||'Please try again.'))}
+}
 $('addStoryButton').addEventListener('click',createStory);
 $('feelingButton').addEventListener('click',()=>{const choices=['😊 Feeling happy','❤️ Feeling loved','🙏 Feeling grateful','😢 Feeling sad','😎 Feeling cool','🎉 Celebrating','💪 Motivated','☕ Having coffee','✈️ Traveling','🎂 Celebrating a birthday'];const answer=prompt('Choose a feeling or activity by number:\n'+choices.map((x,i)=>(i+1)+'. '+x).join('\n'));if(answer===null)return;const n=Number(answer);if(!Number.isInteger(n)||n<1||n>choices.length)return toast('Please enter a number from 1 to '+choices.length+'.');currentFeeling=choices[n-1];$('feelingButton').textContent='☺ '+currentFeeling;toast('Added: '+currentFeeling)});
 async function toggleReaction(postId,liked){if(!currentUser)return;if(liked){const {error}=await supabaseClient.from('reactions').delete().eq('post_id',postId).eq('user_id',currentUser.id);if(error)return toast(error.message)}else{const {error}=await supabaseClient.from('reactions').insert({post_id:postId,user_id:currentUser.id,reaction_type:'like'});if(error)return toast(error.message)}await loadFeed()}
