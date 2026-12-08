@@ -6,7 +6,7 @@
   function buildCallUI() {
     if ($c('clCallOverlay')) return;
     const style = document.createElement('style');
-    style.textContent = '#clCallOverlay{position:fixed;inset:0;z-index:10050;background:rgba(8,16,32,.82);display:none;align-items:center;justify-content:center;padding:10px}#clCallPanel{width:min(420px,100%);max-height:90vh;overflow:auto;background:#fff;color:#18202b;border-radius:16px;padding:12px;box-shadow:0 20px 70px #0008}#clCallVideos{display:grid;grid-template-columns:1fr 1fr;gap:6px}#clCallVideos video{width:100%;max-height:34vh;min-height:110px;object-fit:cover;background:#111;border-radius:10px}#clCallButtons{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:10px}#clCallButtons button{border:0;border-radius:20px;padding:8px 12px;background:#0038a8;color:#fff;font-size:13px;font-weight:600}#clCallButtons .danger{background:#c8102e}#clIncomingActions{display:flex;gap:8px;justify-content:center;margin-top:12px}#clIncomingActions button{border:0;border-radius:20px;padding:9px 15px;color:#fff;font-size:13px;font-weight:700}#clAccept{background:#16834a}#clReject{background:#c8102e}@media(max-width:480px){#clCallVideos{grid-template-columns:1fr}#clCallVideos video{max-height:30vh;min-height:100px}}';
+    style.textContent = '#clCallOverlay{position:fixed;inset:0;z-index:10050;background:rgba(8,16,32,.88);display:none;align-items:center;justify-content:center;padding:10px}#clCallPanel{width:min(480px,100%);max-height:92vh;overflow:auto;background:#fff;color:#18202b;border-radius:18px;padding:14px;box-shadow:0 20px 70px #0008}#clCallVideos{display:grid;grid-template-columns:1fr 1fr;gap:8px}#clCallVideos video{width:100%;height:auto;aspect-ratio:4/3;max-height:38vh;min-height:120px;object-fit:cover;background:#111;border-radius:12px}#clLocalVideo{transform:scaleX(-1)}#clCallButtons{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}#clCallButtons button{border:0;border-radius:22px;padding:11px 15px;min-height:42px;background:#0038a8;color:#fff;font-size:14px;font-weight:700}#clCallButtons .danger{background:#c8102e}#clIncomingActions{display:flex;gap:8px;justify-content:center;margin-top:12px}#clIncomingActions button{border:0;border-radius:22px;padding:11px 18px;min-height:44px;color:#fff;font-size:14px;font-weight:700}#clAccept{background:#16834a}#clReject{background:#c8102e}@media(max-width:480px){#clCallVideos{grid-template-columns:1fr}#clCallVideos video{max-height:32vh;min-height:130px}}';
     document.head.append(style);
     const overlay = document.createElement('div');
     overlay.id = 'clCallOverlay';
@@ -20,7 +20,7 @@
     $c('clCamera').onclick = toggleCamera;
   }
 
-  function showCall(title, status, incoming=false) {
+  function showCall(title, status, incoming=false, callType='audio') {
     buildCallUI();
     $c('clCallTitle').textContent = title;
     $c('clCallStatus').textContent = status;
@@ -28,6 +28,7 @@
     $c('clIncomingActions').style.display = incoming ? 'flex' : 'none';
     $c('clCallVideos').style.display = incoming ? 'none' : 'grid';
     $c('clCallButtons').style.display = incoming ? 'none' : 'flex';
+    $c('clCamera').style.display = callType === 'video' ? 'inline-flex' : 'none';
   }
   function setStatus(s) { if ($c('clCallStatus')) $c('clCallStatus').textContent=s; }
 
@@ -66,8 +67,10 @@
     active.localStream.getTracks().forEach(track=>pc.addTrack(track,active.localStream));
     pc.onicecandidate=e=>{if(e.candidate)sendSignal('ice',{candidate:e.candidate.toJSON()}).catch(console.warn)};
     pc.ontrack=e=>{
-      const stream=e.streams?.[0];
-      if(stream){$c('clRemoteVideo').srcObject=stream;$c('clRemoteVideo').play().catch(()=>{});}
+      let stream=e.streams?.[0];
+      if(!stream){stream=new MediaStream();stream.addTrack(e.track);}
+      const remote=$c('clRemoteVideo');
+      if(remote.srcObject!==stream){remote.srcObject=stream;remote.play().catch(()=>{});}
     };
     pc.onconnectionstatechange=()=>{
       if(!active)return;
@@ -80,7 +83,7 @@
   async function startConnectCall(person,type) {
     if(active){notify('Please finish your current call first.');return;}
     const personName=person.full_name||person.username||'Member';
-    showCall(personName, 'Preparing your '+(type==='video'?'camera and microphone':'microphone')+'…');
+    showCall(personName, 'Preparing your '+(type==='video'?'camera and microphone':'microphone')+'…', false, type);
     if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){
       setStatus('This app cannot access the microphone/camera. Please update ConnectLR and allow these permissions.');
       notify('Microphone/camera access is unavailable in this app version.');
@@ -115,7 +118,7 @@
     const {data:caller}=await supabaseClient.from('profiles').select('id,username,full_name').eq('id',row.caller_id).maybeSingle();
     if(active){return;}
     active={id:row.id,type:row.call_type==='video'?'video':'audio',person:caller||{full_name:'Connect Liberia member'},role:'receiver',row,channel:null,pc:null,localStream:null,startedAt:null};
-    showCall((caller?.full_name||caller?.username||'Connect Liberia member')+' is calling',active.type==='video'?'Incoming video call':'Incoming voice call',true);
+    showCall((caller?.full_name||caller?.username||'Connect Liberia member')+' is calling',active.type==='video'?'Incoming video call':'Incoming voice call',true,active.type);
     active.incomingTimer=setTimeout(()=>{if(active?.id===row.id&&!active.startedAt)finishCall('missed',true)},45000);
   }
   async function acceptIncoming() {
