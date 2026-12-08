@@ -164,7 +164,7 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
     <button class="navitem" data-page="saved" onclick="showPage('saved')"><span class="ico">★</span>Saved posts</button>
     <button class="navitem" data-page="watch" onclick="showPage('watch')"><span class="ico">▷</span>Videos & Reels</button>
      <button class="navitem" data-page="audio" onclick="showPage('audio')"><span class="ico">♫</span>Audio & Podcasts</button>
-    <button class="navitem" data-page="creator" onclick="showPage('creator')"><span class="ico">💰</span>Creator Earnings</button>
+    <button class="navitem" data-page="creator" onclick="showPage('creator')"><span class="ico">💰</span>Creator Studio</button>
     <button class="navitem" data-page="marketplace" onclick="showPage('marketplace')"><span class="ico">▣</span>Marketplace</button>
     <button class="navitem" data-page="radio" onclick="showPage('radio')"><span class="ico">♫</span>Radio & Live</button>
     <button class="navitem hidden" id="adminNav" data-page="admin" onclick="showPage('admin')"><span class="ico">✓</span>Business verification</button>
@@ -807,7 +807,7 @@ async function renderWatch(){
 async function showPage(page){
  if(presenceViewTimer){clearInterval(presenceViewTimer);presenceViewTimer=null}
  $('homePage').classList.toggle('hidden',page!=='home');$('otherPage').classList.toggle('hidden',page==='home');document.querySelectorAll('.navitem').forEach(n=>n.classList.toggle('active',n.dataset.page===page));document.querySelectorAll('.bottomnav button').forEach(n=>{const active=n.dataset.page===page;n.classList.toggle('active',active);if(active)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current')});const mobileActive=document.querySelector('.bottomnav button.active');if(mobileActive&&window.matchMedia('(max-width:720px)').matches)mobileActive.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});
- const titles={profile:'My profile',friends:'Find people',groups:'Groups & communities',saved:'Saved posts',watch:'Videos & Reels',audio:'Audio & Podcasts',creator:'Creator Earnings',marketplace:'Marketplace',radio:'Radio & Live',radioadmin:'Radio approvals',admin:'Administration',events:'Events',jobs:'Jobs',messages:'Messenger',notifications:'Notifications',contact:'Contact & Help'};
+ const titles={profile:'My profile',friends:'Find people',groups:'Groups & communities',saved:'Saved posts',watch:'Videos & Reels',audio:'Audio & Podcasts',creator:'Creator Studio',marketplace:'Marketplace',radio:'Radio & Live',radioadmin:'Radio approvals',admin:'Administration',events:'Events',jobs:'Jobs',messages:'Messenger',notifications:'Notifications',contact:'Contact & Help'};
  $('otherTitle').textContent=titles[page]||'Connect Liberia';$('otherDescription').textContent='';$('featureGrid').innerHTML='';
  if(page==='profile'){await renderProfile()}
  else if(page==='friends'){await renderFriends()}
@@ -822,7 +822,7 @@ async function showPage(page){
  else if(page==='admin'){if(!isConnectAdmin){toast('Administrator access required.');return}await renderBusinessAdmin()}
  else if(page==='watch'){await renderWatch()}
   else if(page==='audio'){await renderAudio()}
- else if(page==='creator'){await renderCreatorDashboard()}
+ else if(page==='creator'){await renderCreatorStudio()}
  else if(page==='events'){await renderEvents()}
  else if(page==='jobs'){await renderJobs()}
  else {$('otherDescription').textContent='This feature is being prepared.'}
@@ -1208,6 +1208,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 }
 </script>
 
+<script src="/creator-studio.js"></script>
 <script src="/calls.js?v=7"></script>
 <script>
 /* ConnectLR offline tools entry point and connection notice. */
