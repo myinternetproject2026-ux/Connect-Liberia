@@ -621,7 +621,7 @@ async function renderMessages(){
  const root=$('featureGrid');
  if(!currentUser){root.innerHTML='<div class="feature">Please sign in to use Messenger.</div>';return}
  if(messageChannel){await supabaseClient.removeChannel(messageChannel);messageChannel=null}
- root.innerHTML='<section class="messenger-shell" style="grid-column:1/-1"><aside class="messenger-people"><h3>💬 Messenger</h3><p class="muted" style="font-size:12px;margin:0 0 10px">Free private messages · 🇱🇷 Connect Liberia</p><input id="messageSearch" class="input" placeholder="Search people" aria-label="Find a member"><div id="messagePeople" class="messenger-people-list"></div></aside><section class="messenger-chat"><div id="messageConversation" style="display:flex;flex:1;flex-direction:column"><div class="messenger-chat-body" style="display:grid;place-items:center;text-align:center;color:#526071"><div><div style="font-size:42px">💙❤️</div><b>Your messages</b><p>Choose a person to start chatting.</p><span>🇱🇷 Liberia, connected with love</span></div></div></div></section></section>';
+ root.innerHTML='<section class="messenger-shell" style="grid-column:1/-1"><aside class="messenger-people"><h3>💬 Messenger</h3><p class="muted" style="font-size:12px;margin:0 0 10px">Free private messages, photos, documents and voice notes · 🇱🇷 Connect Liberia</p><input id="messageSearch" class="input" placeholder="Search people" aria-label="Find a member"><div id="messagePeople" class="messenger-people-list"></div></aside><section class="messenger-chat"><div id="messageConversation" style="display:flex;flex:1;flex-direction:column"><div class="messenger-chat-body" style="display:grid;place-items:center;text-align:center;color:#526071"><div><div style="font-size:42px">💙❤️</div><b>Your messages</b><p>Choose a person to start chatting.</p><span>🇱🇷 Liberia, connected with love</span></div></div></div></section></section>';
  const peopleBox=$('messagePeople'), conversationBox=$('messageConversation'), search=$('messageSearch');
  async function loadPeople(){
   const term=search.value.trim();
@@ -634,38 +634,83 @@ async function renderMessages(){
   const presence=await fetchFriendPresence(data.map(p=>p.id));
   data.forEach(p=>{const row=document.createElement('div');row.className='messenger-person';const b=document.createElement('button');b.type='button';b.className='btn btn-light';b.style.cssText='text-align:left;display:block;flex:1;min-width:0;padding:8px 10px;font-size:13px';b.innerHTML='<strong>'+esc(p.full_name||p.username||'Member')+'</strong><br><small>'+(presence.has(p.id)?presenceLabel(presence.get(p.id)):'<span class="muted">Add as a friend to see status</span>')+'</small>';b.onclick=()=>openConversation(p);const makeAction=(symbol,label,kind)=>{const action=document.createElement('button');action.type='button';action.className='btn btn-light';action.textContent=symbol+' '+label;action.title=label;action.setAttribute('aria-label',label);action.style.cssText='flex:1 1 0;min-width:82px;min-height:40px;padding:7px 9px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:12px;font-weight:700;white-space:nowrap';action.onclick=()=>kind==='message'?openConversation(p):startConnectCall(p,kind);return action};row.append(b,makeAction('✉','Message','message'),makeAction('☎','Voice call','audio'),makeAction('▣','Video call','video'));peopleBox.append(row)})
  }
- async function openConversation(person){
-  activeMessageUser=person;
-  conversationBox.innerHTML='<p>Loading conversation…</p>';
-  await loadConversation();
- }
+ async function openConversation(person){activeMessageUser=person;conversationBox.innerHTML='<p>Loading conversation…</p>';await loadConversation()}
  async function loadConversation(){
   if(!activeMessageUser)return;
-  const {data,error}=await supabaseClient.from('messages').select('*').or('and(sender_id.eq.'+currentUser.id+',receiver_id.eq.'+activeMessageUser.id+'),and(sender_id.eq.'+activeMessageUser.id+',receiver_id.eq.'+currentUser.id+')').order('created_at',{ascending:true}).limit(200);
-  if(error){conversationBox.textContent='Could not load messages: '+error.message+'. The existing messages table may use different column names or permissions; no database changes were made.';return}
-  // Mark incoming messages as read. RLS permits this only for the signed-in receiver.
+  const person=activeMessageUser;
+  const {data,error}=await supabaseClient.from('messages').select('*').or('and(sender_id.eq.'+currentUser.id+',receiver_id.eq.'+person.id+'),and(sender_id.eq.'+person.id+',receiver_id.eq.'+currentUser.id+')').order('created_at',{ascending:true}).limit(200);
+  if(error){conversationBox.textContent='Could not load messages: '+error.message;return}
   if(data?.some(m=>m.receiver_id===currentUser.id&&!m.is_read)){
-   const {error:readError}=await supabaseClient.from('messages').update({is_read:true}).eq('sender_id',activeMessageUser.id).eq('receiver_id',currentUser.id).eq('is_read',false);
+   const {error:readError}=await supabaseClient.from('messages').update({is_read:true}).eq('sender_id',person.id).eq('receiver_id',currentUser.id).eq('is_read',false);
    if(readError)console.warn('Could not mark messages as read:',readError.message);
   }
   conversationBox.innerHTML='';
   const themeNames=['Classic Blue','Bomi','Bong','Gbarpolu','Grand Bassa','Grand Cape Mount','Grand Gedeh','Grand Kru','Lofa','Margibi','Maryland','Montserrado','Nimba','River Cess','River Gee','Sinoe'];
   const themePaint=['linear-gradient(145deg,#eff6ff,#ffffff)','linear-gradient(145deg,#e0f2fe,#f8fafc)','linear-gradient(145deg,#fef3c7,#fff7ed)','linear-gradient(145deg,#dcfce7,#f0fdf4)','linear-gradient(145deg,#ffe4e6,#fff1f2)','linear-gradient(145deg,#e0e7ff,#f5f3ff)','linear-gradient(145deg,#fce7f3,#fff1f2)','linear-gradient(145deg,#ffedd5,#fff7ed)','linear-gradient(145deg,#dbeafe,#eff6ff)','linear-gradient(145deg,#f3e8ff,#faf5ff)','linear-gradient(145deg,#fee2e2,#fff1f2)','linear-gradient(145deg,#dbeafe,#fdf2f8)','linear-gradient(145deg,#ccfbf1,#f0fdfa)','linear-gradient(145deg,#fef9c3,#fffbeb)','linear-gradient(145deg,#fae8ff,#fdf4ff)','linear-gradient(145deg,#cffafe,#ecfeff)'];
-  const head=document.createElement('div');head.className='messenger-chat-head';const title=document.createElement('div');const heading=document.createElement('h3');heading.textContent=activeMessageUser.full_name||activeMessageUser.username||'Member';const sub=document.createElement('small');sub.id='messengerActiveStatus';sub.innerHTML='🇱🇷 Connect Liberia · <span class="muted">Checking online status…</span>';fetchFriendPresence([activeMessageUser.id]).then(pm=>{if(sub.isConnected)sub.innerHTML='🇱🇷 Connect Liberia · '+(pm.has(activeMessageUser.id)?presenceLabel(pm.get(activeMessageUser.id)):'<span class="muted">Status unavailable</span>')});title.append(heading,sub);
-  const theme=document.createElement('select');theme.className='messenger-theme-select';theme.setAttribute('aria-label','Choose chat background');theme.title='Choose chat background';
-  themeNames.forEach((name,i)=>{const option=document.createElement('option');option.value=String(i);option.textContent=i===0?'🎨 '+name:'🇱🇷 '+name+' County';theme.append(option)});
-  const themeKey='connectlr-chat-theme-'+currentUser.id+'-'+activeMessageUser.id;theme.value=localStorage.getItem(themeKey)||'0';head.append(title,theme);conversationBox.append(head);
+  const head=document.createElement('div');head.className='messenger-chat-head';const title=document.createElement('div');const heading=document.createElement('h3');heading.textContent=person.full_name||person.username||'Member';const sub=document.createElement('small');sub.id='messengerActiveStatus';sub.textContent='🇱🇷 Connect Liberia · Checking online status…';fetchFriendPresence([person.id]).then(pm=>{if(sub.isConnected)sub.innerHTML='🇱🇷 Connect Liberia · '+(pm.has(person.id)?presenceLabel(pm.get(person.id)):'<span class="muted">Status unavailable</span>')});title.append(heading,sub);
+  const theme=document.createElement('select');theme.className='messenger-theme-select';theme.setAttribute('aria-label','Choose chat background');theme.title='Choose chat background';themeNames.forEach((name,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=i===0?'🎨 '+name:'🇱🇷 '+name+' County';theme.append(o)});
+  const themeKey='connectlr-chat-theme-'+currentUser.id+'-'+person.id;theme.value=localStorage.getItem(themeKey)||'0';head.append(title,theme);conversationBox.append(head);
   const list=document.createElement('div');list.className='messenger-chat-body';list.style.display='grid';list.style.alignContent='start';list.style.gap='10px';
   const applyTheme=()=>{list.style.background=themePaint[Number(theme.value)]||themePaint[0]};applyTheme();theme.addEventListener('change',()=>{localStorage.setItem(themeKey,theme.value);applyTheme()});
-  (data||[]).forEach(m=>{const bubble=document.createElement('div');bubble.className='messenger-bubble '+(m.sender_id===currentUser.id?'mine':'theirs');bubble.textContent=m.content??m.message??'[Message text unavailable]';const time=document.createElement('small');time.style.display='block';time.textContent=m.created_at?new Date(m.created_at).toLocaleString():'';bubble.append(time);list.append(bubble)});
+  for(const m of (data||[])){
+   const bubble=document.createElement('div');bubble.className='messenger-bubble '+(m.sender_id===currentUser.id?'mine':'theirs');
+   if(m.content){const content=document.createElement('div');content.textContent=m.content;bubble.append(content)}
+   if(m.media_path){
+    const signed=await supabaseClient.storage.from('messenger-private').createSignedUrl(m.media_path,3600);
+    if(signed.error){const unavailable=document.createElement('small');unavailable.textContent='Attachment unavailable or access expired.';bubble.append(unavailable)}
+    else{const url=signed.data.signedUrl;
+     if(m.media_type==='image'){const img=document.createElement('img');img.src=url;img.alt='Private message attachment';img.loading='lazy';img.style.cssText='display:block;max-width:100%;max-height:320px;border-radius:10px;margin-top:5px';bubble.append(img)}
+     else if(m.media_type==='audio'){const audio=document.createElement('audio');audio.controls=true;audio.preload='none';audio.src=url;audio.style.cssText='display:block;max-width:100%;margin-top:6px';bubble.append(audio)}
+     else{const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';link.textContent='📎 Open attached document';link.style.display='block';bubble.append(link)}
+    }
+   }else if(m.media_url){const link=document.createElement('a');link.href=m.media_url;link.target='_blank';link.rel='noopener';link.textContent='Open attachment';bubble.append(link)}
+   const time=document.createElement('small');time.style.display='block';time.textContent=m.created_at?new Date(m.created_at).toLocaleString():'';bubble.append(time);list.append(bubble);
+  }
   if(!data?.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='No messages yet. Say hello!';list.append(empty)}
   conversationBox.append(list);
-  const form=document.createElement('form');form.className='messenger-compose';
-  const input=document.createElement('input');input.placeholder='Aa · Write a message…';input.maxLength=5000;input.required=true;
-  const love=document.createElement('button');love.type='button';love.className='messenger-love';love.textContent='♥';love.title='Add a heart';love.setAttribute('aria-label','Add a heart');love.onclick=()=>{input.value+='❤️';input.focus()};
+  const form=document.createElement('form');form.className='messenger-compose';form.style.flexWrap='wrap';
+  const input=document.createElement('input');input.placeholder='Aa · Write a message…';input.maxLength=5000;input.style.minWidth='120px';input.required=false;
+  const fileInput=document.createElement('input');fileInput.type='file';fileInput.accept='image/jpeg,image/png,image/webp,audio/*,application/pdf';fileInput.hidden=true;
+  const attach=document.createElement('button');attach.type='button';attach.className='btn btn-light';attach.textContent='＋ Attach';attach.onclick=()=>fileInput.click();
+  const record=document.createElement('button');record.type='button';record.className='btn btn-light';record.textContent='🎙 Voice note';
+  const status=document.createElement('small');status.className='muted';status.style.width='100%';status.textContent='Private attachments are visible only to you and this recipient (20 MB maximum).';
+  let recordedFile=null,recorder=null,chunks=[];
+  record.onclick=async()=>{
+   if(recorder&&recorder.state==='recording'){recorder.stop();record.textContent='🎙 Voice note';return}
+   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return toast('Voice recording is not supported in this browser.');
+   try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const mime=MediaRecorder.isTypeSupported('audio/webm;codecs=opus')?'audio/webm;codecs=opus':(MediaRecorder.isTypeSupported('audio/mp4')?'audio/mp4':'');
+    recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);chunks=[];
+    recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+    recorder.onstop=()=>{const type=recorder.mimeType||'audio/webm';const ext=type.includes('mp4')?'m4a':'webm';recordedFile=new File(chunks,'voice-note.'+ext,{type});fileInput.value='';status.textContent='Voice note ready ('+Math.round(recordedFile.size/1024)+' KB). Send to share it.';stream.getTracks().forEach(t=>t.stop())};
+    recorder.start();record.textContent='■ Stop recording';status.textContent='Recording… Tap Stop when finished.';
+   }catch(e){toast('Microphone access was not granted: '+e.message)}
+  };
+  fileInput.onchange=()=>{recordedFile=fileInput.files?.[0]||null;if(recordedFile){if(recordedFile.size>20*1024*1024){recordedFile=null;fileInput.value='';return toast('Attachment must be 20 MB or smaller.')}status.textContent='Ready to send: '+recordedFile.name;}}
+  const love=document.createElement('button');love.type='button';love.className='messenger-love';love.textContent='♥';love.title='Add a heart';love.onclick=()=>{input.value+='❤️';input.focus()};
   const send=document.createElement('button');send.className='btn btn-primary';send.type='submit';send.textContent='Send';
-  form.append(love,input,send);form.onsubmit=async e=>{e.preventDefault();const content=input.value.trim();if(!content)return;send.disabled=true;const {error:sendError}=await supabaseClient.from('messages').insert({sender_id:currentUser.id,receiver_id:activeMessageUser.id,content});send.disabled=false;if(sendError){toast('Message not sent: '+sendError.message);return}input.value='';await loadConversation()};
-  conversationBox.append(list,form);list.scrollTop=list.scrollHeight;
+  form.append(love,input,attach,record,send,fileInput,status);
+  form.onsubmit=async e=>{
+   e.preventDefault();const content=input.value.trim(),file=recordedFile||fileInput.files?.[0]||null;if(!content&&!file)return;
+   if(file&&file.size>20*1024*1024)return toast('Attachment must be 20 MB or smaller.');
+   let media_path=null,media_type=null;send.disabled=true;send.textContent='Sending…';
+   try{
+    if(file){
+     const allowed=['image/jpeg','image/png','image/webp','application/pdf'];const isImage=file.type.startsWith('image/'),isAudio=file.type.startsWith('audio/');
+     if(!isImage&&!isAudio&&!allowed.includes(file.type))throw new Error('Choose a photo, voice/audio file or PDF document.');
+     media_type=isImage?'image':isAudio?'audio':'document';
+     const ext=(file.name.split('.').pop()|| (isAudio?'webm':isImage?'jpg':'pdf')).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8);
+     media_path=currentUser.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,9)+'.'+ext;
+     const up=await supabaseClient.storage.from('messenger-private').upload(media_path,file,{upsert:false,contentType:file.type||'application/octet-stream',cacheControl:'3600'});if(up.error)throw up.error;
+    }
+    const {error:sendError}=await supabaseClient.from('messages').insert({sender_id:currentUser.id,receiver_id:person.id,content:content||null,media_path,media_type,media_size_bytes:file?.size||null});
+    if(sendError){if(media_path)await supabaseClient.storage.from('messenger-private').remove([media_path]);throw sendError}
+    input.value='';fileInput.value='';recordedFile=null;status.textContent='Sent securely.';await loadConversation();
+   }catch(err){toast('Message not sent: '+(err.message||'Please try again.'))}
+   finally{send.disabled=false;send.textContent='Send'}
+  };
+  conversationBox.append(form);list.scrollTop=list.scrollHeight;
  }
  let timer;search.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(loadPeople,250)});
  await loadPeople();
@@ -726,14 +771,52 @@ async function showPage(page){
 
 async function renderAudio(){
  const root=$('featureGrid');
- root.innerHTML='<section class="feature" style="grid-column:1/-1;background:linear-gradient(120deg,#102d63,#1648a5,#c8102e);color:white"><h2>🎧 Audio & Podcasts</h2><p>Listen to approved Liberian radio streams and recorded programmes in one place. Listening is free.</p><button class="btn" type="button" onclick="showPage(\'radio\')">Open Radio & Live directory</button></section><section class="feature" style="grid-column:1/-1"><h3>📻 Live radio stations</h3><p class="muted">Only stations approved by Connect Liberia are shown here.</p><div id="audioStations">Loading approved stations…</div></section><section class="feature" style="grid-column:1/-1"><h3>🎙️ Recorded programmes & podcasts</h3><p class="muted">Play a programme here or download it for offline listening. Live streams require an internet connection.</p><div id="audioRecordings">Loading recordings…</div></section>';
+ root.innerHTML='<section class="feature" style="grid-column:1/-1;background:linear-gradient(120deg,#102d63,#1648a5,#c8102e);color:white"><h2>🎧 Audio & Podcasts</h2><p>Listen to Liberian radio, share your own audio programmes and podcasts, and download published recordings. Listening and sharing are free.</p><button class="btn" type="button" id="audioRadioDirectory">Open Radio & Live directory</button></section><section class="feature" style="grid-column:1/-1"><h3>＋ Publish audio or a podcast</h3><p class="muted">Upload an audio recording you own or have permission to share. Maximum 50 MB. Audio uploads are public to Connect Liberia members.</p><form id="audioPublishForm" style="display:grid;gap:9px"><input id="audioTitle" required maxlength="120" placeholder="Programme or podcast title"><textarea id="audioDescription" maxlength="1500" rows="3" placeholder="Description (optional)"></textarea><input id="audioFile" type="file" accept="audio/mpeg,audio/mp4,audio/aac,audio/ogg,audio/wav,audio/webm,audio/x-m4a" required><button class="btn btn-primary" id="audioPublishButton">Publish audio</button><div id="audioPublishStatus" class="message" aria-live="polite"></div></form></section><section class="feature" style="grid-column:1/-1"><h3>📻 Live radio stations</h3><p class="muted">Only stations approved by Connect Liberia are shown here.</p><div id="audioStations">Loading approved stations…</div></section><section class="feature" style="grid-column:1/-1"><h3>🎙️ Community audio & podcasts</h3><div id="communityAudio">Loading community audio…</div></section><section class="feature" style="grid-column:1/-1"><h3>📚 Recorded radio programmes</h3><p class="muted">Play a programme here or download it for offline listening. Live streams require an internet connection.</p><div id="audioRecordings">Loading recordings…</div></section>';
+ $('audioRadioDirectory').onclick=()=>showPage('radio');
+ const form=$('audioPublishForm'),button=$('audioPublishButton'),status=$('audioPublishStatus');
+ form.onsubmit=async e=>{
+  e.preventDefault();const file=$('audioFile').files?.[0],title=$('audioTitle').value.trim(),description=$('audioDescription').value.trim();
+  if(!file||!title)return;
+  if(file.size>50*1024*1024){status.textContent='Audio must be 50 MB or smaller.';status.className='message error';return}
+  if(!file.type.startsWith('audio/')){status.textContent='Please select a supported audio file.';status.className='message error';return}
+  button.disabled=true;button.textContent='Uploading…';status.textContent='';
+  let path=null;
+  try{
+   const ext=(file.name.split('.').pop()||'audio').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8);
+   path=currentUser.id+'/audio/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
+   const up=await supabaseClient.storage.from('liberia-connect-media').upload(path,file,{upsert:false,contentType:file.type,cacheControl:'3600'});if(up.error)throw up.error;
+   const url=supabaseClient.storage.from('liberia-connect-media').getPublicUrl(path).data.publicUrl;
+   const saved=await supabaseClient.from('posts').insert({user_id:currentUser.id,content:(title+(description?'\n'+description:'')),media_url:url,media_type:'audio'});
+   if(saved.error){await supabaseClient.storage.from('liberia-connect-media').remove([path]);throw saved.error}
+   status.textContent='Your audio programme is published.';status.className='message success';form.reset();await renderCommunityAudio();
+  }catch(err){status.textContent='Audio could not be published: '+(err.message||'Please try again.');status.className='message error'}
+  finally{button.disabled=false;button.textContent='Publish audio'}
+ };
  const [stationResult,recordingResult]=await Promise.all([
   supabaseClient.from('radio_stations').select('id,name,frequency_mhz,town,county,stream_url').eq('status','approved').order('name'),
   supabaseClient.from('radio_recordings').select('id,station_id,title,description,audio_url,duration_seconds').eq('is_published',true).order('created_at',{ascending:false}).limit(60)
  ]);
  const stations=stationResult.data||[], stationBox=$('audioStations'), recordingBox=$('audioRecordings');
  stationBox.innerHTML=stationResult.error?'Approved stations are temporarily unavailable.':stations.length?stations.map(x=>'<article class="feature"><b>♫ '+esc(x.name)+'</b><p class="muted">'+(x.frequency_mhz?esc(x.frequency_mhz)+' MHz FM':'Online radio')+' · '+esc([x.town,x.county].filter(Boolean).join(', '))+'</p>'+(x.stream_url?'<audio controls preload="none" src="'+esc(x.stream_url)+'" style="width:100%"></audio>':'<span class="muted">No live audio stream supplied by this station.</span>')+'</article>').join(''):'No approved radio stations are currently listed.';
- recordingBox.innerHTML=recordingResult.error?'Recorded programmes are temporarily unavailable.':(recordingResult.data||[]).length?recordingResult.data.map(x=>{const st=stations.find(y=>y.id===x.station_id);return '<article class="feature"><b>'+esc(x.title)+'</b><p class="muted">'+esc(st?st.name:'Liberian radio programme')+'</p>'+(x.description?'<p>'+esc(x.description)+'</p>':'')+'<audio controls preload="none" src="'+esc(x.audio_url)+'" style="width:100%"></audio><a class="btn" href="'+esc(x.audio_url)+'" download>⬇ Download for offline</a></article>'}).join(''):'No recorded programmes or podcasts have been published yet.';
+ recordingBox.innerHTML=recordingResult.error?'Recorded programmes are temporarily unavailable.':(recordingResult.data||[]).length?recordingResult.data.map(x=>{const st=stations.find(y=>y.id===x.station_id);return '<article class="feature"><b>'+esc(x.title)+'</b><p class="muted">'+esc(st?st.name:'Liberian radio programme')+'</p>'+(x.description?'<p>'+esc(x.description)+'</p>':'')+'<audio controls preload="none" src="'+esc(x.audio_url)+'" style="width:100%"></audio><a class="btn" href="'+esc(x.audio_url)+'" download>⬇ Download for offline</a></article>'}).join(''):'No recorded radio programmes have been published yet.';
+ async function renderCommunityAudio(){
+  const box=$('communityAudio');if(!box)return;
+  const {data:items,error}=await supabaseClient.from('posts').select('id,user_id,content,media_url,created_at').eq('media_type','audio').not('media_url','is',null).order('created_at',{ascending:false}).limit(60);
+  if(error){box.textContent='Community audio is temporarily unavailable.';return}
+  if(!items?.length){box.innerHTML='<p class="muted">No community podcasts or audio posts have been published yet. You can be the first.</p>';return}
+  const ids=[...new Set(items.map(x=>x.user_id))],people=await supabaseClient.from('profiles').select('id,full_name,username,avatar_url').in('id',ids);
+  const map=new Map((people.data||[]).map(p=>[p.id,p]));
+  box.innerHTML='';
+  items.forEach(item=>{
+   const person=map.get(item.user_id)||{},parts=(item.content||'').split('\n'),card=document.createElement('article');card.className='feature';
+   const author=document.createElement('b');author.textContent=(person.full_name||person.username||'Connect Liberia member')+' · '+parts[0];card.append(author);
+   if(parts.length>1){const desc=document.createElement('p');desc.textContent=parts.slice(1).join('\n');card.append(desc)}
+   const audio=document.createElement('audio');audio.controls=true;audio.preload='none';audio.src=item.media_url;audio.style.cssText='width:100%;margin-top:8px';card.append(audio);
+   const meta=document.createElement('small');meta.className='muted';meta.textContent=new Date(item.created_at).toLocaleString();card.append(meta);
+   const share=document.createElement('button');share.className='btn btn-light';share.type='button';share.textContent='↗ Share';share.onclick=()=>sharePost(item.id);card.append(share);box.append(card);
+  });
+ }
+ await renderCommunityAudio();
 }
 async function renderRadio(){
  const root=$('featureGrid');
