@@ -1,1 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><clipPath id="r"><rect width="512" height="512" rx="96"/></clipPath></defs><g clip-path="url(#r)"><rect width="512" height="512" fill="#fff"/><rect y="0" width="512" height="46.54545454545455" fill="#c8102e"/><rect y="46.54545454545455" width="512" height="46.54545454545455" fill="#fff"/><rect y="93.0909090909091" width="512" height="46.54545454545455" fill="#c8102e"/><rect y="139.63636363636363" width="512" height="46.54545454545455" fill="#fff"/><rect y="186.1818181818182" width="512" height="46.54545454545455" fill="#c8102e"/><rect y="232.72727272727272" width="512" height="46.54545454545455" fill="#fff"/><rect y="279.27272727272725" width="512" height="46.54545454545455" fill="#c8102e"/><rect y="325.8181818181818" width="512" height="46.54545454545455" fill="#fff"/><rect y="372.3636363636364" width="512" height="46.54545454545455" fill="#c8102e"/><rect y="418.90909090909093" width="512" height="46.54545454545455" fill="#fff"/><rect y="465.45454545454544" width="512" height="46.54545454545455" fill="#c8102e"/><rect width="210" height="232" fill="#0038a8"/><path d="M105 42 124 94 179 94 135 126 152 180 105 147 58 180 75 126 31 94 86 94Z" fill="#fff"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="round"><rect width="512" height="512" rx="92"/></clipPath>
+    <linearGradient id="blue" x2="0" y2="1"><stop stop-color="#0754c8"/><stop offset="1" stop-color="#001d68"/></linearGradient>
+    <linearGradient id="red" x2="0" y2="1"><stop stop-color="#f52b3b"/><stop offset="1" stop-color="#b90020"/></linearGradient>
+  </defs>
+  <g clip-path="url(#round)">
+    <rect width="512" height="512" fill="#fff"/>
+    <g opacity=".98">
+      <rect y="0" width="512" height="43" fill="#c8102e"/><rect y="43" width="512" height="43" fill="#fff"/>
+      <rect y="86" width="512" height="43" fill="#c8102e"/><rect y="129" width="512" height="43" fill="#fff"/>
+      <rect y="172" width="512" height="43" fill="#c8102e"/><rect y="215" width="512" height="43" fill="#fff"/>
+      <rect y="258" width="512" height="43" fill="#c8102e"/><rect y="301" width="512" height="43" fill="#fff"/>
+      <rect width="218" height="215" fill="#0038a8"/>
+      <path d="m109 30 20 58h61l-49 36 19 59-51-36-51 36 19-59-49-36h61z" fill="#fff"/>
+    </g>
+    <path d="M0 335 Q256 282 512 335 V512 H0Z" fill="url(#blue)"/>
+    <path d="M0 335 Q256 282 512 335" fill="none" stroke="#fff" stroke-width="9"/>
+    <g fill="#fff" stroke="#0038a8" stroke-width="5">
+      <circle cx="151" cy="286" r="24"/><circle cx="256" cy="270" r="29"/><circle cx="361" cy="286" r="24"/>
+      <path d="M108 335q4-42 43-42t43 42z"/><path d="M205 335q4-48 51-48t51 48z"/><path d="M318 335q4-42 43-42t43 42z"/>
+    </g>
+    <path d="M181 235q75-72 150 0M204 251q52-48 104 0" fill="none" stroke="#0038a8" stroke-width="13" stroke-linecap="round"/>
+    <text x="256" y="411" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="67" font-weight="800" letter-spacing="-3" fill="#fff">Connect<tspan fill="#ff2638">LR</tspan></text>
+    <path d="M85 429 Q256 450 427 429" fill="none" stroke="#ef233c" stroke-width="8" stroke-linecap="round"/>
+    <text x="256" y="472" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" letter-spacing="1.5" fill="#fff">LIBERIA CONNECTS HERE</text>
+  </g>
+</svg>
