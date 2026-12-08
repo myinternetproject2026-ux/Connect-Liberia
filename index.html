@@ -1093,7 +1093,15 @@ async function renderProfile(){
   try{const up=await supabaseClient.storage.from('avatars').upload(path,file,{upsert:true,contentType:file.type,cacheControl:'3600'});if(up.error)throw up.error;
    const url=supabaseClient.storage.from('avatars').getPublicUrl(path).data.publicUrl;
    const saved=await supabaseClient.from('profiles').update({avatar_url:url,updated_at:new Date().toISOString()}).eq('id',currentUser.id);if(saved.error)throw saved.error;
-   currentProfile=Object.assign({},currentProfile||{}, {avatar_url:url});toast('Profile photo uploaded.');await updateAuth();await renderProfile();
+   currentProfile=Object.assign({},currentProfile||{}, {avatar_url:url});
+   // Also publish the uploaded profile photo as a normal community post so members can react, comment and share it.
+   const postPath=currentUser.id+'/posts/profile-photo-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
+   const postUpload=await supabaseClient.storage.from('liberia-connect-media').upload(postPath,file,{upsert:false,contentType:file.type,cacheControl:'3600'});
+   if(postUpload.error)throw new Error('Your profile photo was saved, but its community post could not be uploaded: '+postUpload.error.message);
+   const postUrl=supabaseClient.storage.from('liberia-connect-media').getPublicUrl(postPath).data.publicUrl;
+   const postResult=await supabaseClient.from('posts').insert({user_id:currentUser.id,content:'Updated their profile photo.',media_url:postUrl,media_type:'image'});
+   if(postResult.error)throw new Error('Your profile photo was saved, but the community post could not be published: '+postResult.error.message);
+   toast('Profile photo updated and shared to the community feed. Members can react, comment and share it.');await updateAuth();await loadFeed();await renderProfile();
   }catch(e){toast('Upload failed: '+(e.message||'Check the avatars Storage setup.'));}
   finally{const el=$('uploadAvatarBtn');if(el){el.disabled=false;el.textContent='Upload profile photo'}}
  };
