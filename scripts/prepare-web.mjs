@@ -1,4 +1,4 @@
 import { mkdir, copyFile, cp } from 'node:fs/promises';
 await mkdir('www', { recursive: true });
-for (const file of ['index.html','manifest.webmanifest','sw.js','app-icon.svg','calls.js']) await copyFile(file, 'www/' + file);
+for (const file of ['index.html','manifest.webmanifest','sw.js','app-icon.svg','calls.js','offline.html']) await copyFile(file, 'www/' + file);
 try { await cp('assets','www/assets',{recursive:true}); } catch {}
