@@ -705,6 +705,25 @@ async function showPage(page){
  window.scrollTo({top:0,behavior:'smooth'});return false;
 }
 
+async function renderRadio(){
+ const root=$('featureGrid');
+ root.innerHTML='<section class="feature" style="grid-column:1/-1"><h2>ConnectLR Radio & Live</h2><p>Browse approved radio stations in Liberia. Recorded programmes can be downloaded for offline listening; live broadcasts need an internet connection.</p><button class="btn" id="radioShowForm">Register a radio station</button><div id="radioStations">Loading…</div><div id="radioFormWrap" class="hidden"><form id="radioStationForm"><input name="name" required placeholder="Station name"><input name="frequency_mhz" type="number" step="0.1" placeholder="FM frequency (MHz)"><input name="town" placeholder="Town"><input name="county" placeholder="County"><input name="stream_url" type="url" placeholder="Official stream URL"><input name="contact_email" type="email" placeholder="Contact email"><button class="btn btn-primary">Submit for review</button></form></div></section>';
+ $('radioShowForm').onclick=()=>$('radioFormWrap').classList.remove('hidden');
+ const q=await supabaseClient.from('radio_stations').select('id,name,frequency_mhz,town,county,stream_url').eq('status','approved').order('name');
+ const box=$('radioStations');
+ if(q.error){box.textContent='Directory unavailable right now.';return}
+ box.innerHTML=(q.data||[]).length?q.data.map(x=>'<article class="feature"><b>'+esc(x.name)+'</b><p class="muted">'+esc(x.frequency_mhz||'Online')+(x.frequency_mhz?' MHz FM':'')+' · '+esc([x.town,x.county].filter(Boolean).join(', '))+'</p>'+(x.stream_url?'<a class="btn btn-primary" href="'+esc(x.stream_url)+'" target="_blank" rel="noopener">Listen live</a>':'<span class="muted">No stream link yet</span>')+'</article>').join(''):'<p class="muted">No approved stations are listed yet. You can submit a station for review.</p>';
+ $('radioStationForm').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.currentTarget).entries());const r=await supabaseClient.from('radio_stations').insert({name:d.name,frequency_mhz:d.frequency_mhz?Number(d.frequency_mhz):null,town:d.town||null,county:d.county||null,stream_url:d.stream_url||null,contact_email:d.contact_email||null,submitted_by:currentUser.id,status:'pending'});toast(r.error?'Submission failed: '+r.error.message:'Station submitted for approval.');if(!r.error)e.currentTarget.reset()};
+}
+async function renderRadioAdmin(){
+ const root=$('featureGrid');
+ root.innerHTML='<section class="feature" style="grid-column:1/-1"><h2>Radio approvals</h2><div id="radioPending">Loading…</div></section>';
+ const q=await supabaseClient.from('radio_stations').select('*').eq('status','pending').order('created_at');
+ const box=$('radioPending');
+ if(q.error){box.textContent='Could not load applications.';return}
+ box.innerHTML=(q.data||[]).length?q.data.map(x=>'<article class="feature"><b>'+esc(x.name)+'</b><p>'+esc(x.frequency_mhz||'Frequency not supplied')+'</p><button class="btn btn-primary" data-radio-approve="'+x.id+'">Approve</button></article>').join(''):'No pending station applications.';
+ box.querySelectorAll('[data-radio-approve]').forEach(b=>b.onclick=async()=>{const r=await supabaseClient.from('radio_stations').update({status:'approved',reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}).eq('id',b.dataset.radioApprove);toast(r.error?'Approval failed.':'Station approved.');if(!r.error)await renderRadioAdmin()});
+}
 async function renderMarketplace(){
  const root=$('featureGrid');
  const categories=['Agriculture & farming','Automobiles & transport','Beauty, hair & fashion','Books & education','Electronics & phones','Food, restaurants & catering','Hotels & accommodation','Home & furniture','Health & wellness','Legal & professional services','Schools & training','Construction & real estate','Water & beverage factories','Soap & manufacturing','Customs brokers & logistics','GSM & mobile networks','Entertainment & events','Retail & general shops','Other products','Other services'];
