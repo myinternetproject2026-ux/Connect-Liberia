@@ -600,7 +600,7 @@ async function renderMessages(){
   peopleBox.innerHTML='';
   if(!data?.length){peopleBox.textContent=term?'No matching members.':'No other members are available yet.';return}
   const presence=await fetchFriendPresence(data.map(p=>p.id));
-  data.forEach(p=>{const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px;border:1px solid var(--line);border-radius:12px';const b=document.createElement('button');b.type='button';b.className='btn btn-light';b.style.cssText='text-align:left;display:block;flex:1;min-width:150px';b.innerHTML='<strong>'+esc(p.full_name||p.username||'Member')+'</strong><br><small>'+(presence.has(p.id)?presenceLabel(presence.get(p.id)):'<span class="muted">Add as a friend to see status</span>')+'</small>';b.onclick=()=>openConversation(p);const voice=document.createElement('button');voice.type='button';voice.className='btn btn-light';voice.textContent='☎ Voice';voice.title='Start a free voice call';voice.onclick=()=>startConnectCall(p,'audio');const video=document.createElement('button');video.type='button';video.className='btn btn-primary';video.textContent='▣ Video';video.title='Start a free video call';video.onclick=()=>startConnectCall(p,'video');row.append(b,voice,video);peopleBox.append(row)})
+  data.forEach(p=>{const row=document.createElement('div');row.style.cssText='display:flex;gap:6px;align-items:center;flex-wrap:nowrap;padding:7px;border:1px solid var(--line);border-radius:12px';const b=document.createElement('button');b.type='button';b.className='btn btn-light';b.style.cssText='text-align:left;display:block;flex:1;min-width:0;padding:7px 9px;font-size:13px';b.innerHTML='<strong>'+esc(p.full_name||p.username||'Member')+'</strong><br><small>'+(presence.has(p.id)?presenceLabel(presence.get(p.id)):'<span class="muted">Add as a friend to see status</span>')+'</small>';b.onclick=()=>openConversation(p);const makeAction=(symbol,label,kind)=>{const action=document.createElement('button');action.type='button';action.className='btn btn-light';action.textContent=symbol;action.title=label;action.setAttribute('aria-label',label);action.style.cssText='width:34px;height:34px;min-width:34px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:16px';action.onclick=()=>kind==='message'?openConversation(p):startConnectCall(p,kind);return action};row.append(b,makeAction('✉','Message','message'),makeAction('☎','Voice call','audio'),makeAction('▣','Video call','video'));peopleBox.append(row)})
  }
  async function openConversation(person){
   activeMessageUser=person;
@@ -871,6 +871,6 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 }
 </script>
 
-<script src="/calls.js?v=5"></script>
+<script src="/calls.js?v=6"></script>
 </body>
 </html>
