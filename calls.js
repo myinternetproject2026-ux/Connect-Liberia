@@ -78,19 +78,36 @@
     return pc;
   }
   async function startConnectCall(person,type) {
-    if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){notify('Calls need a secure HTTPS browser and microphone/camera permission.');return;}
     if(active){notify('Please finish your current call first.');return;}
+    const personName=person.full_name||person.username||'Member';
+    showCall(personName, 'Preparing your '+(type==='video'?'camera and microphone':'microphone')+'…');
+    if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){
+      setStatus('This app cannot access the microphone/camera. Please update ConnectLR and allow these permissions.');
+      notify('Microphone/camera access is unavailable in this app version.');
+      return;
+    }
+    let media=null, callRow=null;
     try{
-      const media=await navigator.mediaDevices.getUserMedia({audio:true,video:type==='video'});
+      media=await navigator.mediaDevices.getUserMedia({audio:true,video:type==='video'});
+      setStatus('Starting secure call…');
       const {data:row,error}=await supabaseClient.from('call_history').insert({caller_id:currentUser.id,receiver_id:person.id,call_type:type==='video'?'video':'voice',status:'initiated'}).select().single();
       if(error)throw error;
+      callRow=row;
       active={id:row.id,type,person,role:'caller',localStream:media,pc:null,channel:null,startedAt:null};
-      showCall((person.full_name||person.username||'Member'), 'Calling…');
       $c('clLocalVideo').srcObject=media;
+      setStatus('Connecting to call service…');
       active.channel=await subscribeCallChannel(row.id);
-      setStatus('Ringing '+(person.full_name||person.username||'member')+'…');
+      setStatus('Ringing '+personName+'…');
       active.ringTimer=setTimeout(()=>{if(active?.id===row.id&&!active.startedAt)finishCall('missed',true)},35000);
-    }catch(err){if(active?.localStream)active.localStream.getTracks().forEach(t=>t.stop());active=null;notify(err.message||'Could not start the call.');}
+    }catch(err){
+      if(media)media.getTracks().forEach(track=>track.stop());
+      if(callRow?.id){
+        await supabaseClient.from('call_history').update({status:'ended',ended_at:new Date().toISOString()}).eq('id',callRow.id);
+      }
+      active=null;
+      setStatus(err.message||'Could not start the call. Please check microphone/camera permission and try again.');
+      notify(err.message||'Could not start the call.');
+    }
   }
   async function handleIncoming(row) {
     if(!row?.id||seenIncoming.has(row.id)||active)return;
