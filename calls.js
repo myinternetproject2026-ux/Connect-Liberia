@@ -63,7 +63,8 @@
     const iceServers=await getTurnServers();
     const pc=new RTCPeerConnection({iceServers,iceTransportPolicy:'all'});
     active.pc=pc;
-    active.pendingIce=[];
+    // Keep ICE candidates that arrived before the offer created this peer connection.
+    if(!Array.isArray(active.pendingIce))active.pendingIce=[];
     active.localStream.getTracks().forEach(track=>pc.addTrack(track,active.localStream));
     pc.onicecandidate=e=>{if(e.candidate)sendSignal('ice',{candidate:e.candidate.toJSON()}).catch(console.warn)};
     pc.ontrack=e=>{
@@ -75,8 +76,15 @@
     pc.onconnectionstatechange=()=>{
       if(!active)return;
       if(pc.connectionState==='connected')setStatus('Connected — '+(active.type==='video'?'video':'voice')+' call');
-      if(pc.connectionState==='failed')setStatus('Connection failed. Try again on a stronger network.');
+      if(pc.connectionState==='failed')setStatus('Connection failed. Check the network connection on both phones and try again.');
       if(pc.connectionState==='disconnected')setStatus('Connection interrupted. Reconnecting…');
+      if(pc.connectionState==='connecting')setStatus('Connecting both phones…');
+    };
+    pc.oniceconnectionstatechange=()=>{
+      if(!active)return;
+      if(pc.iceConnectionState==='checking')setStatus('Finding a secure route between both phones…');
+      if(pc.iceConnectionState==='connected'||pc.iceConnectionState==='completed')setStatus('Secure connection established. Starting media…');
+      if(pc.iceConnectionState==='failed')setStatus('Could not establish the media connection. Please try again on another network.');
     };
     return pc;
   }
@@ -162,8 +170,15 @@
       await active.pc.setRemoteDescription(new RTCSessionDescription(p.description));
       for(const candidate of active.pendingIce.splice(0)){try{await active.pc.addIceCandidate(new RTCIceCandidate(candidate));}catch(e){console.warn('Queued ICE candidate failed:',e.message);}}
       active.startedAt=Date.now();
-    } else if(p.event==='ice'&&active.pc&&p.candidate){
-      if(active.pc.remoteDescription){try{await active.pc.addIceCandidate(new RTCIceCandidate(p.candidate));}catch(e){console.warn('ICE candidate could not be added:',e.message);}}else{active.pendingIce.push(p.candidate);}
+    } else if(p.event==='ice'&&p.candidate){
+      // ICE may arrive before the offer/peer connection; queue it instead of dropping it.
+      if(active.pc&&active.pc.remoteDescription){
+        try{await active.pc.addIceCandidate(new RTCIceCandidate(p.candidate));}
+        catch(e){console.warn('ICE candidate could not be added:',e.message);}
+      }else{
+        if(!Array.isArray(active.pendingIce))active.pendingIce=[];
+        active.pendingIce.push(p.candidate);
+      }
     } else if(p.event==='hangup'){
       finishCall('ended',false);
     } else if(p.event==='rejected'){
