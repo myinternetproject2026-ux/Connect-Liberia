@@ -127,6 +127,9 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
 /* Public member profile call actions */
 #publicVoiceCallBtn,#publicVideoCallBtn{font-weight:750;min-height:46px}
 @media(max-width:700px){#publicVoiceCallBtn,#publicVideoCallBtn{flex:1 1 42%;min-width:135px}}
+
+/* Modern shared Messenger theme gallery */
+.messenger-theme-open{white-space:nowrap}.messenger-theme-gallery{padding:14px;border-bottom:1px solid var(--line);background:var(--card)}.messenger-theme-gallery[hidden]{display:none!important}.messenger-theme-gallery-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.messenger-theme-gallery-head b,.messenger-theme-gallery-head small{display:block}.messenger-theme-gallery-head small{font-size:11px;color:var(--muted);margin-top:3px}.messenger-theme-group{margin-top:12px}.messenger-theme-group h4{font-size:13px;margin:0 0 8px;color:var(--ink)}.messenger-theme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:9px}.messenger-theme-tile{display:grid;gap:6px;text-align:left;padding:7px;border:2px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);font-size:11px;font-weight:750;min-width:0}.messenger-theme-tile.active{border-color:#1456c0;box-shadow:0 0 0 2px #1456c022}.messenger-theme-swatch{height:52px;border-radius:8px;border:1px solid #00000012}.messenger-theme-tile span:last-child{overflow-wrap:anywhere}.messenger-chat-body{background-size:cover;background-position:center;background-attachment:scroll}.messenger-bubble.mine{background:#1456c0;color:#fff}.messenger-bubble.theirs{background:#fff;color:#172033;border:1px solid #dbe2ea}@media(max-width:560px){.messenger-theme-gallery{padding:10px}.messenger-theme-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.messenger-theme-swatch{height:44px}.messenger-theme-tile{padding:6px;font-size:10px}.messenger-theme-gallery-head{align-items:flex-start}.messenger-theme-gallery-head .btn{padding:7px 9px;font-size:11px}}
 </style>
 
 <meta name="description" content="Connect Liberia — your world, connected. Connect with people, share updates, message, and discover businesses across Liberia and beyond.">
@@ -746,20 +749,61 @@ async function renderMessages(){
    if(readError)console.warn('Could not mark messages as read:',readError.message);
   }
   conversationBox.innerHTML='';
-  const themeNames=['Classic Blue','Bomi','Bong','Gbarpolu','Grand Bassa','Grand Cape Mount','Grand Gedeh','Grand Kru','Lofa','Margibi','Maryland','Montserrado','Nimba','River Cess','River Gee','Sinoe'];
-  const themePaint=['linear-gradient(145deg,#eff6ff,#ffffff)','linear-gradient(145deg,#e0f2fe,#f8fafc)','linear-gradient(145deg,#fef3c7,#fff7ed)','linear-gradient(145deg,#dcfce7,#f0fdf4)','linear-gradient(145deg,#ffe4e6,#fff1f2)','linear-gradient(145deg,#e0e7ff,#f5f3ff)','linear-gradient(145deg,#fce7f3,#fff1f2)','linear-gradient(145deg,#ffedd5,#fff7ed)','linear-gradient(145deg,#dbeafe,#eff6ff)','linear-gradient(145deg,#f3e8ff,#faf5ff)','linear-gradient(145deg,#fee2e2,#fff1f2)','linear-gradient(145deg,#dbeafe,#fdf2f8)','linear-gradient(145deg,#ccfbf1,#f0fdfa)','linear-gradient(145deg,#fef9c3,#fffbeb)','linear-gradient(145deg,#fae8ff,#fdf4ff)','linear-gradient(145deg,#cffafe,#ecfeff)'];
-  const head=document.createElement('div');head.className='messenger-chat-head';const title=document.createElement('div');title.className='messenger-chat-person-title';const heading=document.createElement('h3');heading.textContent=person.full_name||person.username||'Member';const sub=document.createElement('small');sub.id='messengerActiveStatus';sub.textContent='🇱🇷 Connect Liberia · Checking online status…';fetchFriendPresence([person.id]).then(pm=>{if(sub.isConnected)sub.textContent='🇱🇷 Connect Liberia · '+(pm.has(person.id)?presenceLabel(pm.get(person.id)):'Status unavailable')});title.append(heading,sub);const chatAvatar=makeMessengerAvatar(person,58);
-  const theme=document.createElement('select');theme.className='messenger-theme-select';theme.setAttribute('aria-label','Choose chat background');theme.title='Choose chat background';themeNames.forEach((name,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=i===0?'🎨 '+name:'🇱🇷 '+name+' County';theme.append(o)});
-  const themeKey='connectlr-chat-theme-'+currentUser.id+'-'+person.id;theme.value=localStorage.getItem(themeKey)||'0';const wallpaperKey='connectlr-chat-wallpaper-'+currentUser.id+'-'+person.id;
-  const wallpaperButton=document.createElement('button');wallpaperButton.type='button';wallpaperButton.className='btn btn-light';wallpaperButton.textContent='🖼 Photo background';
+  const countyThemes=[
+   ['bomi','Bomi','linear-gradient(135deg,#075985 0 34%,#fff 34% 67%,#16a34a 67%)'],
+   ['bong','Bong','linear-gradient(135deg,#f59e0b 0 34%,#fff 34% 67%,#15803d 67%)'],
+   ['gbarpolu','Gbarpolu','linear-gradient(135deg,#166534 0 34%,#fef3c7 34% 67%,#1d4ed8 67%)'],
+   ['grand-bassa','Grand Bassa','linear-gradient(135deg,#1d4ed8 0 34%,#fff 34% 67%,#dc2626 67%)'],
+   ['grand-cape-mount','Grand Cape Mount','linear-gradient(135deg,#0f766e 0 34%,#fef3c7 34% 67%,#7c3aed 67%)'],
+   ['grand-gedeh','Grand Gedeh','linear-gradient(135deg,#7c2d12 0 34%,#fff 34% 67%,#15803d 67%)'],
+   ['grand-kru','Grand Kru','linear-gradient(135deg,#0e7490 0 34%,#fff 34% 67%,#ea580c 67%)'],
+   ['lofa','Lofa','linear-gradient(135deg,#166534 0 34%,#fef9c3 34% 67%,#0e7490 67%)'],
+   ['margibi','Margibi','linear-gradient(135deg,#be123c 0 34%,#fff 34% 67%,#1d4ed8 67%)'],
+   ['maryland','Maryland','linear-gradient(135deg,#7e22ce 0 34%,#fff 34% 67%,#15803d 67%)'],
+   ['montserrado','Montserrado','linear-gradient(135deg,#1e40af 0 34%,#fff 34% 67%,#dc2626 67%)'],
+   ['nimba','Nimba','linear-gradient(135deg,#15803d 0 34%,#fef3c7 34% 67%,#b91c1c 67%)'],
+   ['river-cess','River Cess','linear-gradient(135deg,#0f766e 0 34%,#fff 34% 67%,#a16207 67%)'],
+   ['river-gee','River Gee','linear-gradient(135deg,#4338ca 0 34%,#fff 34% 67%,#15803d 67%)'],
+   ['sinoe','Sinoe','linear-gradient(135deg,#0369a1 0 34%,#fef3c7 34% 67%,#be123c 67%)']
+  ];
+  const internationalThemes=[
+   ['ocean','Ocean Blue','linear-gradient(135deg,#0ea5e9,#1e3a8a)'],['sunset','Sunset Glow','linear-gradient(135deg,#fb7185,#f59e0b)'],
+   ['forest','Forest Calm','linear-gradient(135deg,#14532d,#86efac)'],['flowers','Spring Flowers','linear-gradient(135deg,#f9a8d4,#fef3c7)'],
+   ['aurora','Aurora Lights','linear-gradient(135deg,#312e81,#0f766e,#a855f7)'],['city-lights','City Lights','linear-gradient(135deg,#111827,#475569,#f59e0b)'],
+   ['lavender','Lavender Dream','linear-gradient(135deg,#c4b5fd,#f5d0fe)'],['minimal','Soft Minimal','linear-gradient(135deg,#f8fafc,#cbd5e1)'],
+   ['tropical','Tropical Breeze','linear-gradient(135deg,#14b8a6,#bef264)'],['marble','White Marble','linear-gradient(135deg,#e2e8f0,#94a3b8,#f8fafc)'],
+   ['space','Deep Space','linear-gradient(135deg,#020617,#312e81,#7c3aed)'],['golden-hour','Golden Hour','linear-gradient(135deg,#fbbf24,#f97316,#7c2d12)']
+  ];
+  const allThemes=[['classic-blue','Classic Blue','linear-gradient(145deg,#eff6ff,#ffffff)'],...countyThemes,...internationalThemes];
+  const paintFor=id=>(allThemes.find(t=>t[0]===id)||allThemes[0])[2];
+  const pair=[currentUser.id,person.id].sort(),themePair={user_low:pair[0],user_high:pair[1]};
+  let selectedThemeId='classic-blue';
+  const head=document.createElement('div');head.className='messenger-chat-head';const title=document.createElement('div');title.className='messenger-chat-person-title';const heading=document.createElement('h3');heading.textContent=person.full_name||person.username||'Member';const sub=document.createElement('small');sub.id='messengerActiveStatus';sub.textContent='Connectlr · Checking online status…';fetchFriendPresence([person.id]).then(pm=>{if(sub.isConnected)sub.textContent='Connectlr · '+(pm.has(person.id)?presenceLabel(pm.get(person.id)):'Status unavailable')});title.append(heading,sub);const chatAvatar=makeMessengerAvatar(person,58);
+  const themeButton=document.createElement('button');themeButton.type='button';themeButton.className='btn btn-light messenger-theme-open';themeButton.textContent='🎨 Chat themes';themeButton.setAttribute('aria-expanded','false');
+  const wallpaperKey='connectlr-chat-wallpaper-'+currentUser.id+'-'+person.id;
+  const wallpaperButton=document.createElement('button');wallpaperButton.type='button';wallpaperButton.className='btn btn-light';wallpaperButton.textContent='🖼 My photo';
   const clearWallpaper=document.createElement('button');clearWallpaper.type='button';clearWallpaper.className='btn btn-light';clearWallpaper.textContent='Clear photo';
   const wallpaperInput=document.createElement('input');wallpaperInput.type='file';wallpaperInput.accept='image/jpeg,image/png,image/webp';wallpaperInput.hidden=true;
   wallpaperButton.onclick=()=>wallpaperInput.click();
-  head.append(chatAvatar,title,theme,wallpaperButton,clearWallpaper,wallpaperInput);conversationBox.append(head);
+  head.append(chatAvatar,title,themeButton,wallpaperButton,clearWallpaper,wallpaperInput);conversationBox.append(head);
+  const themeGallery=document.createElement('section');themeGallery.className='messenger-theme-gallery';themeGallery.hidden=true;themeGallery.setAttribute('aria-label','Chat background themes');
+  themeGallery.innerHTML='<div class="messenger-theme-gallery-head"><div><b>Choose your chat background</b><small>Both people in this conversation will see the selected theme.</small></div><button type="button" class="btn btn-light messenger-theme-close">✕ Close</button></div>';
+  const galleryGrid=document.createElement('div');galleryGrid.className='messenger-theme-grid';
+  const addThemeGroup=(label,items,flagGroup=false)=>{const group=document.createElement('div');group.className='messenger-theme-group';const h=document.createElement('h4');h.textContent=label;group.append(h);const grid=document.createElement('div');grid.className='messenger-theme-grid';items.forEach(([id,name,paint])=>{const tile=document.createElement('button');tile.type='button';tile.className='messenger-theme-tile';tile.dataset.themeId=id;const swatch=document.createElement('span');swatch.className='messenger-theme-swatch';swatch.style.background=paint;const caption=document.createElement('span');caption.textContent=(flagGroup?'🇱🇷 ':'')+name;tile.append(swatch,caption);tile.onclick=()=>saveTheme(id);grid.append(tile)});group.append(grid);themeGallery.append(group)};
+  addThemeGroup('🇱🇷 Liberia · 15 county-inspired designs',countyThemes,true);
+  addThemeGroup('🌍 International · Global themes',internationalThemes,false);
+  addThemeGroup('✨ Simple classic',allThemes.slice(0,1),false);
+  conversationBox.append(themeGallery);
   const list=document.createElement('div');list.className='messenger-chat-body';list.style.display='grid';list.style.alignContent='start';list.style.gap='10px';
-  const applyTheme=()=>{const savedPhoto=localStorage.getItem(wallpaperKey);list.style.background=savedPhoto?'linear-gradient(#ffffff35,#ffffff35),url('+savedPhoto+') center/cover fixed':(themePaint[Number(theme.value)]||themePaint[0])};applyTheme();theme.addEventListener('change',()=>{localStorage.setItem(themeKey,theme.value);applyTheme()});
-  wallpaperInput.onchange=()=>{const file=wallpaperInput.files?.[0];if(!file)return;if(!['image/jpeg','image/png','image/webp'].includes(file.type)){toast('Choose a JPG, PNG or WebP photo.');return}if(file.size>8*1024*1024){toast('Choose a photo smaller than 8 MB.');return}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const scale=Math.min(1,1200/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);const photo=canvas.toDataURL('image/jpeg',.68);try{localStorage.setItem(wallpaperKey,photo);applyTheme();toast('Your chat photo background is saved on this device.')}catch(e){toast('This photo is too large for device storage. Choose a smaller photo.')}};img.onerror=()=>toast('Could not open that photo.');img.src=reader.result};reader.readAsDataURL(file)};
-  clearWallpaper.onclick=()=>{localStorage.removeItem(wallpaperKey);wallpaperInput.value='';applyTheme();toast('Photo background cleared.')};
+  const applyTheme=()=>{const savedPhoto=localStorage.getItem(wallpaperKey);list.style.background=savedPhoto?'linear-gradient(#ffffff35,#ffffff35),url('+savedPhoto+') center/cover fixed':paintFor(selectedThemeId);galleryGrid.querySelectorAll('.messenger-theme-tile').forEach(tile=>tile.classList.toggle('active',tile.dataset.themeId===selectedThemeId))}; 
+  async function saveTheme(id){try{const result=await supabaseClient.from('conversation_themes').upsert({...themePair,theme_id:id,updated_by:currentUser.id,updated_at:new Date().toISOString()},{onConflict:'user_low,user_high'});if(result.error)throw result.error;selectedThemeId=id;localStorage.removeItem(wallpaperKey);wallpaperInput.value='';applyTheme();themeGallery.hidden=true;themeButton.setAttribute('aria-expanded','false');toast('Chat theme updated for both people.')}catch(err){toast('Could not save shared theme: '+(err.message||'Please try again.'))}}
+  themeButton.onclick=()=>{themeGallery.hidden=!themeGallery.hidden;themeButton.setAttribute('aria-expanded',String(!themeGallery.hidden))};
+  themeGallery.querySelector('.messenger-theme-close').onclick=()=>{themeGallery.hidden=true;themeButton.setAttribute('aria-expanded','false')};
+  const initialTheme=await supabaseClient.from('conversation_themes').select('theme_id').eq('user_low',pair[0]).eq('user_high',pair[1]).maybeSingle();
+  if(initialTheme.error)console.warn('Shared chat theme could not be loaded:',initialTheme.error.message);else if(initialTheme.data?.theme_id)selectedThemeId=initialTheme.data.theme_id;
+  applyTheme();
+  wallpaperInput.onchange=()=>{const file=wallpaperInput.files?.[0];if(!file)return;if(!['image/jpeg','image/png','image/webp'].includes(file.type)){toast('Choose a JPG, PNG or WebP photo.');return}if(file.size>8*1024*1024){toast('Choose a photo smaller than 8 MB.');return}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const scale=Math.min(1,1200/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);const photo=canvas.toDataURL('image/jpeg',.68);try{localStorage.setItem(wallpaperKey,photo);applyTheme();toast('Your personal photo background is saved on this device only.')}catch(e){toast('This photo is too large for device storage. Choose a smaller photo.')}};img.onerror=()=>toast('Could not open that photo.');img.src=reader.result};reader.readAsDataURL(file)};
+  clearWallpaper.onclick=()=>{localStorage.removeItem(wallpaperKey);wallpaperInput.value='';applyTheme();toast('Personal photo cleared. Shared theme restored.')};
   const messageIds=(data||[]).map(m=>m.id).filter(Boolean),reactionsByMessage=new Map();
   if(messageIds.length){const reactionResult=await supabaseClient.from('message_reactions').select('id,message_id,user_id,reaction').in('message_id',messageIds);if(reactionResult.error)console.warn('Message reactions could not be loaded:',reactionResult.error.message);else (reactionResult.data||[]).forEach(r=>{if(!reactionsByMessage.has(r.message_id))reactionsByMessage.set(r.message_id,[]);reactionsByMessage.get(r.message_id).push(r)})}
   for(const m of (data||[])){
