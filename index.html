@@ -1056,7 +1056,7 @@ async function renderRadioAdmin(){
 }
 async function renderMarketplace(){
  const root=$('featureGrid');
- const categories=['Agriculture & farming','Automobiles & transport','Beauty, hair & fashion','Books & education','Electronics & phones','Food, restaurants & catering','Hotels & accommodation','Hospitals, clinics & pharmacies','Schools & training','Universities & colleges','Legal & professional services','Banking, insurance & finance','GSM & mobile networks','Internet & technology services','Construction & real estate','Water & beverage factories','Soap & manufacturing','Manufacturing & factories','Customs brokers & logistics','Transport, taxis & car rental','Travel & tourism','Security services','Cleaning & maintenance','Home & furniture','Retail, supermarkets & general shops','Wholesale & distributors','Entertainment, music & events','Media & advertising','Churches & religious services','NGOs & community organizations','Other products','Other services'];
+ const categories=['Agriculture & farming','Automobiles & transport','Vehicle dealerships','Beauty, hair & fashion','Books & education','Electronics & phones','Food, restaurants & catering','Hotels & accommodation','Hospitals, clinics & pharmacies','Schools & training','Universities & colleges','Legal & professional services','Professional & accounting services','Banking, insurance & finance','Insurance','GSM & mobile networks','Internet & technology services','Construction & real estate','Building materials & hardware','Water & beverage factories','Soap & manufacturing','Manufacturing & factories','Oil, fuel & energy','Shipping & logistics','Customs brokers & logistics','Mining & mining services','Transport, taxis & car rental','Airline & ticketing','Travel & tourism','Security services','Cleaning & maintenance','Home & furniture','Retail, supermarkets & general shops','Wholesale & distributors','Entertainment, music & events','Media & advertising','Churches & religious services','NGOs & community organizations','Other products','Other services'];
  const categoryOptions=categories.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('');
  const categoryChips=categories.map((c,i)=>'<button type="button" class="market-category-chip'+(i===0?'':'')+'" data-market-category="'+esc(c)+'">'+esc(c)+'</button>').join('');
  root.innerHTML=
@@ -1105,21 +1105,30 @@ async function renderMarketplace(){
   results.querySelectorAll('[data-market-view]').forEach(b=>b.onclick=()=>openListingDetails(b.dataset.marketView));
  }
  const suggestedBusinessNames={
- 'Hotels & accommodation':['Mamba Point Hotel','Royal Grand Hotel','The Farmington Hotel','The Cape Hotel','Libassa Ecolodge','Golden Key Hotel'],
+ 'Hotels & accommodation':['Mamba Point Hotel','Royal Grand Hotel, Inc.','The Farmington Hotel','The Cape Hotel','Libassa Ecolodge','Serenity Spa','Platinum Hotel'],
  'GSM & mobile networks':['Orange Liberia','Lonestar Cell MTN','Telecel Liberia'],
- 'Banking, insurance & finance':['Ecobank Liberia','Liberian Bank for Development & Investment (LBDI)','International Bank Liberia','Bloom Bank Africa (Liberia)','United Bank for Africa (UBA) Liberia'],
- 'Wholesale & distributors':['A-Z Corporation','AJA Trading Corporation','Fouani Brothers Corporation','Monoprix','Stop and Shop Supermarket','Jeety Foods'],
- 'Food, restaurants & catering':['Jeety Foods','Ma Ju’s & The Burger Spot','L’Oven Bakery'],
- 'Customs brokers & logistics':['Africa Global Logistics (AGL) Liberia','APM Terminals Liberia','BIVAC International Liberia','Maersk Liberia','Mediterranean Shipping Company (MSC) Liberia'],
- 'Construction & real estate':['Realty Management Corp. (REMCO)','Real Estate Development (RED), Inc.','Real Estate & Construction Corp. (RESCO)','Atlantic Engineering & Construction Company (AECC)'],
- 'Internet & technology services':['Satellite Connection (SatCon)','Connect Services (Liberia), LLC','Frotcom Liberia Limited'],
- 'Water & beverage factories':['Abundant Rain, Liberia'],
- 'Soap & manufacturing':['Jeety Foods, LLC'],
- 'Manufacturing & factories':['Jeety Foods, LLC','A-Z Corporation'],
- 'Oil, fuel & energy':['Petro Trade, Inc.','Super Petroleum','Petrol-1, Inc.','Aminata Gas','Liberia Petroleum Refining Company (LPRC)'],
- 'Hospitals, clinics & pharmacies':['The Good Life Pharmacy','Abeer Pharmaceuticals'],
+ 'Banking, insurance & finance':['Ecobank Liberia','Liberian Bank for Development & Investment (LBDI)','International Bank Liberia','Bloom Bank Africa (Liberia)','Sapelle International Bank Liberia','United Bank for Africa Liberia','Access Bank Liberia','Guaranty Trust Bank Liberia','Afriland First Bank Liberia'],
+ 'Insurance':['Atlantic Life & General Insurance Company','Activa International Insurance Company','American Underwriter Group International Insurance Company','Medicare Insurance Company','Palm Insurance Company','Saar Insurance Company','Secure Risk Insurance Company','Omega Insurance Company','Blue Cross Insurance Company','Insurance Company of Africa','Sunu Insurance Company','National Insurance Company of Liberia'],
+ 'Wholesale & distributors':['AJA Trading Corporation','Fouani Brothers Corporation','A-Z Corporation','Monoprix','Stop and Shop Supermarket, Inc.','Pee Cee & Sons, Inc.','Fresh Frozen Food','TRH Trading','Orca Deco, Inc.','Capital Trading Center','Jeety Foods, LLC','Right Choice Supermarket, LLC','Eid Brothers','Centerpoint Department Store','Primeway Distribution, LLC'],
+ 'Food, restaurants & catering':['Jeety Foods, LLC','Ma Ju’s & The Burger Spot','L’Oven Bakery'],
+ 'Customs brokers & logistics':['ENAG Consulting, Inc.','Maersk Liberia','Mediterranean Shipping Company (MSC) Liberia','OBT Shipping Liberia, Inc.','OBT Logistics'],
+ 'Construction & real estate':['Realty Management Corp. (REMCO)','Ocean Club, LLC','Real Estate Development (RED), Inc.','Real Estate & Construction Corp. (RESCO)','Pan African Real Estate Corp.','Oceanview Residence','Atlantic Realty & Investment Corp.','Cape Realties','UNICO Corp.','ACA Construction Inc.','Baywa Construction Firm Inc.','City Builders'],
+ 'Building materials & hardware':['City Builders, Inc.','Eagle Electricals, Inc.','International Aluminum Factory (IAF), Inc.','Sethi Brothers Corporation','Jeety Trading Corporation','Gurse ev Steels','Home Depots','Razzouk Brothers Trading Corp.','Home City (Liberia), LLC','Kokopelli Trading Corporation','Naresh Brothers, Inc.','Raj Enterprise','LR & Sons, Inc.','Arun Brothers','Marconi & Company'],
+ 'Internet & technology services':['Satellite Connection (SatCon)','Connect Services (Liberia), LLC','Telecom International Alliance','Frotcom Liberia Limited','VFS Liberia Limited'],
+ 'Water & beverage factories':['Liberia Coca-Cola Bottling Company','National Beverages','G5 Plus Breweries'],
+ 'Soap & manufacturing':['Liberia Soap & Detergents, Inc.','Dura Plast, Inc.','Delta Plastics'],
+ 'Manufacturing & factories':['Liberia Coca-Cola Bottling Company','G5 Plus Breweries','Liberty Investment','Capital Link Corporation','Star Cement Corporation','Sethi Ferro Fabrik','Dura Plast, Inc.','Supreme Liberia, Inc.','Tiba Industrial Group, Inc.','National Beverages','LR Distilleries','Liberia Soap & Detergents, Inc.','Delta Plastics','Liberia Paper Product & Cartoon Factory, Inc.','Star Ready Mix Concrete Corporation, Inc.','Steel Force, LLC','Liberia Food Processing, Inc.'],
+ 'Oil, fuel & energy':['Petro Trade, Inc.','Super Petroleum','Petrol-1, Inc.','Green Energy Solutions','SCE Liberia, LLC','Gharib & Jabbour Group'],
+ 'Shipping & logistics':['Maersk Liberia','Mediterranean Shipping Company (MSC) Liberia','OBT Shipping Liberia, Inc.','OBT Logistics','ERES Liberia, Inc.','Optimum Solutions','Africa Global Logistics (AGL) Liberia','APM Terminals Liberia'],
+ 'Mining & mining services':['CGGC Mining Services (Liberia) Co. Ltd','Sinohydro Bureau 14 Liberia Branch','Jinggang Ocean Investment Liberia Co. Ltd','Bangli PTE, Inc.','China Railway Shanghai Engineering Group (Liberia) Co. Ltd','Huashengtai Mining Company (Liberia), Ltd','Madina Rock Crushers','Kongo Mining Liberia','Bao Chico Resources Liberia Ltd'],
+ 'Agriculture & farming':['Golden Veroleum Liberia (GVL)','Golden SIFCA','Jeety Rubber'],
+ 'Hospitals, clinics & pharmacies':['Clinilab Medical & Diagnostic Center','The Good Life Pharmacy','Abeer Pharmaceuticals'],
  'Universities & colleges':['University of Liberia','Cuttington University','African Methodist Episcopal University'],
- 'Schools & training':['University of Liberia','Cuttington University','African Methodist Episcopal University']
+ 'Schools & training':['University of Liberia','Cuttington University','African Methodist Episcopal University'],
+ 'Vehicle dealerships':['GBK Motors','Africa Motors, Inc.','GBR Motors','Silver Automobiles','Celeritas Trading, Inc.','Phoenix Ventures, Inc.','Tayo Motors, Inc.','Elias Antoune Motors LLC'],
+ 'Automobiles & transport':['GBK Motors','Africa Motors, Inc.','GBR Motors','Silver Automobiles','Celeritas Trading, Inc.','Phoenix Ventures, Inc.','Tayo Motors, Inc.','Elias Antoune Motors LLC'],
+ 'Professional & accounting services':['ENAG Consulting, Inc.'],
+ 'Airline & ticketing':['Sahara International']
 };
 function refreshBusinessNameOptions(){const selected=businessNameFilter.value,cat=category.value;const registered=listings.filter(x=>String(x.listing_type||'').toLowerCase()==='business'&&(!cat||x.category===cat)).map(x=>String(x.title||'').trim()).filter(Boolean);const suggested=cat?(suggestedBusinessNames[cat]||[]):Object.values(suggestedBusinessNames).flat();const names=[...new Set([...registered,...suggested])].sort((a,b)=>a.localeCompare(b));businessNameFilter.innerHTML='<option value="">All business names</option>'+registered.sort((a,b)=>a.localeCompare(b)).map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');if(registered.includes(selected))businessNameFilter.value=selected;const dl=$('mlBusinessNames');if(dl)dl.innerHTML=names.map(n=>'<option value="'+esc(n)+'"></option>').join('')}
  search.addEventListener('input',draw);businessNameFilter.addEventListener('change',draw);category.addEventListener('change',()=>{activeCategory=category.value;refreshBusinessNameOptions();document.querySelectorAll('[data-market-category]').forEach(x=>x.classList.toggle('active',x.dataset.marketCategory===activeCategory));draw()});sort.addEventListener('change',draw);
