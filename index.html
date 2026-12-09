@@ -1104,7 +1104,24 @@ async function renderMarketplace(){
   }).join('');
   results.querySelectorAll('[data-market-view]').forEach(b=>b.onclick=()=>openListingDetails(b.dataset.marketView));
  }
- function refreshBusinessNameOptions(){const selected=businessNameFilter.value,cat=category.value;const names=[...new Set(listings.filter(x=>String(x.listing_type||'').toLowerCase()==='business'&&(!cat||x.category===cat)).map(x=>String(x.title||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));businessNameFilter.innerHTML='<option value="">All business names</option>'+names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');if(names.includes(selected))businessNameFilter.value=selected;const dl=$('mlBusinessNames');if(dl)dl.innerHTML=names.map(n=>'<option value="'+esc(n)+'"></option>').join('')}
+ const suggestedBusinessNames={
+ 'Hotels & accommodation':['Mamba Point Hotel','Royal Grand Hotel','The Farmington Hotel','The Cape Hotel','Libassa Ecolodge','Golden Key Hotel'],
+ 'GSM & mobile networks':['Orange Liberia','Lonestar Cell MTN','Telecel Liberia'],
+ 'Banking, insurance & finance':['Ecobank Liberia','Liberian Bank for Development & Investment (LBDI)','International Bank Liberia','Bloom Bank Africa (Liberia)','United Bank for Africa (UBA) Liberia'],
+ 'Wholesale & distributors':['A-Z Corporation','AJA Trading Corporation','Fouani Brothers Corporation','Monoprix','Stop and Shop Supermarket','Jeety Foods'],
+ 'Food, restaurants & catering':['Jeety Foods','Ma Ju’s & The Burger Spot','L’Oven Bakery'],
+ 'Customs brokers & logistics':['Africa Global Logistics (AGL) Liberia','APM Terminals Liberia','BIVAC International Liberia','Maersk Liberia','Mediterranean Shipping Company (MSC) Liberia'],
+ 'Construction & real estate':['Realty Management Corp. (REMCO)','Real Estate Development (RED), Inc.','Real Estate & Construction Corp. (RESCO)','Atlantic Engineering & Construction Company (AECC)'],
+ 'Internet & technology services':['Satellite Connection (SatCon)','Connect Services (Liberia), LLC','Frotcom Liberia Limited'],
+ 'Water & beverage factories':['Abundant Rain, Liberia'],
+ 'Soap & manufacturing':['Jeety Foods, LLC'],
+ 'Manufacturing & factories':['Jeety Foods, LLC','A-Z Corporation'],
+ 'Oil, fuel & energy':['Petro Trade, Inc.','Super Petroleum','Petrol-1, Inc.','Aminata Gas','Liberia Petroleum Refining Company (LPRC)'],
+ 'Hospitals, clinics & pharmacies':['The Good Life Pharmacy','Abeer Pharmaceuticals'],
+ 'Universities & colleges':['University of Liberia','Cuttington University','African Methodist Episcopal University'],
+ 'Schools & training':['University of Liberia','Cuttington University','African Methodist Episcopal University']
+};
+function refreshBusinessNameOptions(){const selected=businessNameFilter.value,cat=category.value;const registered=listings.filter(x=>String(x.listing_type||'').toLowerCase()==='business'&&(!cat||x.category===cat)).map(x=>String(x.title||'').trim()).filter(Boolean);const suggested=cat?(suggestedBusinessNames[cat]||[]):Object.values(suggestedBusinessNames).flat();const names=[...new Set([...registered,...suggested])].sort((a,b)=>a.localeCompare(b));businessNameFilter.innerHTML='<option value="">All business names</option>'+registered.sort((a,b)=>a.localeCompare(b)).map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');if(registered.includes(selected))businessNameFilter.value=selected;const dl=$('mlBusinessNames');if(dl)dl.innerHTML=names.map(n=>'<option value="'+esc(n)+'"></option>').join('')}
  search.addEventListener('input',draw);businessNameFilter.addEventListener('change',draw);category.addEventListener('change',()=>{activeCategory=category.value;refreshBusinessNameOptions();document.querySelectorAll('[data-market-category]').forEach(x=>x.classList.toggle('active',x.dataset.marketCategory===activeCategory));draw()});sort.addEventListener('change',draw);
  const q=await supabaseClient.from('marketplace_listings').select('*').eq('status','active').order('created_at',{ascending:false}).limit(100);
  if(q.error){results.innerHTML='<div class="feature" style="grid-column:1/-1"><h3>Marketplace could not load</h3><p>'+esc(q.error.message)+'</p></div>';return}
