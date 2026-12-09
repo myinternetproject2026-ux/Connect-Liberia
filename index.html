@@ -186,6 +186,7 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
     <button class="navitem" data-page="saved" onclick="showPage('saved')"><span class="ico">★</span>Saved posts</button>
     <button class="navitem" data-page="watch" onclick="showPage('watch')"><span class="ico">▷</span>Videos & Reels</button>
      <button class="navitem" data-page="audio" onclick="showPage('audio')"><span class="ico">♫</span>Audio & Podcasts</button>
+    <button class="navitem" data-page="music" onclick="showPage('music')"><span class="ico">🎵</span>Music & Artists</button>
     <button class="navitem" data-page="creator" onclick="showPage('creator')"><span class="ico">💰</span>Creator Studio</button>
     <button class="navitem" data-page="marketplace" onclick="showPage('marketplace')"><span class="ico">▣</span>Marketplace</button>
     <button class="navitem" data-page="radio" onclick="showPage('radio')"><span class="ico">♫</span>Radio & Live</button>
@@ -244,7 +245,7 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
    <div class="side-card"><strong>Need help?</strong><p class="muted">Contact Connect Liberia support.</p><p><a href="mailto:myinternetproject2026@gmail.com">myinternetproject2026@gmail.com</a></p><p><a href="tel:+231775553191">+231 (077) 555-3191</a></p></div><div class="side-card"><strong>Connect Liberia</strong><p class="muted">Connecting people, empowering communities and bringing the world closer.</p><small class="muted">© 2026 Connect Liberia</small></div>
   </aside>
  </div>
- <nav class="bottomnav" aria-label="Main mobile navigation"><button data-page="home" aria-label="Home" onclick="showPage('home')"><b>⌂</b>Home</button><button data-page="friends" aria-label="Friends" onclick="showPage('friends')"><b>♧</b>Friends</button><button data-page="messages" aria-label="Messenger" onclick="showPage('messages')"><b>✉</b>Chat</button><button data-page="profile" aria-label="My profile" onclick="showPage('profile')"><b>◉</b>Profile</button><button data-page="watch" aria-label="Videos and Reels" onclick="showPage('watch')"><b>▷</b>Videos</button><button data-page="audio" aria-label="Audio and Podcasts" onclick="showPage('audio')"><b>♫</b>Audio</button><button data-page="marketplace" aria-label="Marketplace" onclick="showPage('marketplace')"><b>▣</b>Market</button><button data-page="creator" aria-label="Creator" onclick="showPage('creator')"><b>🎬</b>Creator</button><button data-page="radio" aria-label="Radio and Live" onclick="showPage('radio')"><b>📻</b>Radio</button><button data-page="events" aria-label="Events" onclick="showPage('events')"><b>▦</b>Events</button><button data-page="jobs" aria-label="Jobs" onclick="showPage('jobs')"><b>▤</b>Jobs</button></nav>
+ <nav class="bottomnav" aria-label="Main mobile navigation"><button data-page="home" aria-label="Home" onclick="showPage('home')"><b>⌂</b>Home</button><button data-page="friends" aria-label="Friends" onclick="showPage('friends')"><b>♧</b>Friends</button><button data-page="messages" aria-label="Messenger" onclick="showPage('messages')"><b>✉</b>Chat</button><button data-page="profile" aria-label="My profile" onclick="showPage('profile')"><b>◉</b>Profile</button><button data-page="watch" aria-label="Videos and Reels" onclick="showPage('watch')"><b>▷</b>Videos</button><button data-page="audio" aria-label="Audio and Podcasts" onclick="showPage('audio')"><b>♫</b>Audio</button><button data-page="music" aria-label="Music and Artists" onclick="showPage('music')"><b>🎵</b>Music</button><button data-page="marketplace" aria-label="Marketplace" onclick="showPage('marketplace')"><b>▣</b>Market</button><button data-page="creator" aria-label="Creator" onclick="showPage('creator')"><b>🎬</b>Creator</button><button data-page="radio" aria-label="Radio and Live" onclick="showPage('radio')"><b>📻</b>Radio</button><button data-page="events" aria-label="Events" onclick="showPage('events')"><b>▦</b>Events</button><button data-page="jobs" aria-label="Jobs" onclick="showPage('jobs')"><b>▤</b>Jobs</button></nav>
 </div>
 <div id="toast" class="toast hidden"></div>
 
@@ -877,7 +878,7 @@ async function renderWatch(){
 async function showPage(page){
  if(presenceViewTimer){clearInterval(presenceViewTimer);presenceViewTimer=null}
  $('homePage').classList.toggle('hidden',page!=='home');$('otherPage').classList.toggle('hidden',page==='home');document.querySelectorAll('.navitem').forEach(n=>n.classList.toggle('active',n.dataset.page===page));document.querySelectorAll('.bottomnav button').forEach(n=>{const active=n.dataset.page===page;n.classList.toggle('active',active);if(active)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current')});const mobileActive=document.querySelector('.bottomnav button.active');if(mobileActive&&window.matchMedia('(max-width:720px)').matches)mobileActive.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});
- const titles={profile:'My profile',friends:'Find people',groups:'Groups & communities',saved:'Saved posts',watch:'Videos & Reels',audio:'Audio & Podcasts',creator:'Creator Studio',marketplace:'Marketplace',radio:'Radio & Live',radioadmin:'Radio approvals',admin:'Administration',events:'Events',jobs:'Jobs',messages:'Messenger',notifications:'Notifications',contact:'Contact & Help'};
+ const titles={profile:'My profile',friends:'Find people',groups:'Groups & communities',saved:'Saved posts',watch:'Videos & Reels',audio:'Audio & Podcasts',music:'Music & Artists',creator:'Creator Studio',marketplace:'Marketplace',radio:'Radio & Live',radioadmin:'Radio approvals',admin:'Administration',events:'Events',jobs:'Jobs',messages:'Messenger',notifications:'Notifications',contact:'Contact & Help'};
  $('otherTitle').textContent=titles[page]||'Connect Liberia';$('otherDescription').textContent='';$('featureGrid').innerHTML='';
  if(page==='profile'){await renderProfile()}
  else if(page==='friends'){await renderFriends()}
@@ -892,6 +893,7 @@ async function showPage(page){
  else if(page==='admin'){if(!isConnectAdmin){toast('Administrator access required.');return}await renderBusinessAdmin()}
  else if(page==='watch'){await renderWatch()}
   else if(page==='audio'){await renderAudio()}
+  else if(page==='music'){await renderMusic()}
  else if(page==='creator'){await renderCreatorStudio()}
  else if(page==='events'){await renderEvents()}
  else if(page==='jobs'){await renderJobs()}
@@ -935,6 +937,86 @@ async function renderJobs(){
  async function loadJobs(){list.textContent='Loading jobs…';const q=await supabaseClient.from('job_listings').select('*').order('created_at',{ascending:false}).limit(100);if(q.error){list.textContent='Could not load jobs: '+q.error.message;return}cached=q.data||[];drawJobs()}
  function drawJobs(){const term=search.value.trim().toLowerCase(),rows=cached.filter(x=>[x.title,x.company_name,x.description,x.category,x.location,x.county,x.country,x.employment_type].join(' ').toLowerCase().includes(term));list.innerHTML='';if(!rows.length){list.innerHTML='<div class="feature"><b>No job listings found.</b><p class="muted">Try another search or share the first free opportunity.</p></div>';return}rows.forEach(job=>{const own=job.employer_id===currentUser.id,closed=job.status==='closed'||(job.closing_date&&job.closing_date<new Date().toISOString().slice(0,10)),card=document.createElement('article');card.className='event-job-card';card.innerHTML='<div class="event-job-card-top"><span class="event-job-tag">'+esc(job.category||'General')+'</span><span class="event-job-tag">'+esc(job.employment_type||'Full-time')+'</span><span class="event-job-tag">'+(closed?'Closed':'Open')+'</span></div><h3>'+esc(job.title)+'</h3><b>'+esc(job.company_name)+'</b><p class="muted">'+esc(job.description)+'</p><div class="event-job-meta">'+(job.location?'<span>📍 '+esc(job.location)+'</span>':'')+(job.county?'<span>'+esc(job.county)+'</span>':'')+'<span>'+esc(job.country||'Liberia')+'</span>'+(job.closing_date?'<span>Apply by '+esc(new Date(job.closing_date+'T00:00:00').toLocaleDateString())+'</span>':'')+'</div>'+(job.salary_min!==null||job.salary_max!==null?'<p class="event-job-salary-display">'+esc(job.salary_currency||'LRD')+' '+(job.salary_min===null?'—':Number(job.salary_min).toLocaleString())+' – '+(job.salary_max===null?'—':Number(job.salary_max).toLocaleString())+'</p>':'')+'<div class="event-job-actions">'+(job.application_email?'<a class="tiny-btn" href="mailto:'+esc(job.application_email)+'?subject='+encodeURIComponent('Application: '+job.title)+'">Email to apply</a>':'')+(job.application_url?'<a class="tiny-btn" href="'+esc(job.application_url)+'" target="_blank" rel="noopener noreferrer">Apply online</a>':'')+(own?'<button class="tiny-btn" data-job-close="'+esc(job.id)+'">'+(closed?'Closed':'Close listing')+'</button><button class="tiny-btn" data-job-delete="'+esc(job.id)+'">Delete</button>':'')+'</div>';list.append(card)});list.querySelectorAll('[data-job-close]').forEach(b=>b.onclick=async()=>{const q=await supabaseClient.from('job_listings').update({status:'closed',updated_at:new Date().toISOString()}).eq('id',b.dataset.jobClose).eq('employer_id',currentUser.id);if(q.error)toast('Could not close listing: '+q.error.message);else{toast('Job listing closed.');await loadJobs()}});list.querySelectorAll('[data-job-delete]').forEach(b=>b.onclick=async()=>{if(!confirm('Permanently delete this job listing?'))return;const q=await supabaseClient.from('job_listings').delete().eq('id',b.dataset.jobDelete).eq('employer_id',currentUser.id);if(q.error)toast('Could not delete job: '+q.error.message);else{toast('Job listing deleted.');await loadJobs()}})}
  search.oninput=drawJobs;$('refreshJobs').onclick=loadJobs;await loadJobs();
+}
+
+
+async function renderMusic(){
+ const root=$('featureGrid');
+ root.innerHTML='<section class="feature" style="grid-column:1/-1;background:linear-gradient(120deg,#102d63,#0038a8,#c8102e);color:#fff;padding:18px"><h2 style="margin:0 0 6px">🎵 Connectlr Music & Artists</h2><p style="margin:0">Discover Liberian music. Play songs online, build your playlist or download songs to your phone for offline listening.</p></section>'+
+ '<section class="feature" style="grid-column:1/-1"><div class="section-head"><div><h3 style="margin:0">🎧 Music library</h3><small class="muted">Browse songs shared by artists</small></div><button class="btn btn-light" id="musicRefresh" type="button">Refresh</button></div><input id="musicSearch" type="search" placeholder="Search artist, song, county or district" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink)"><div id="musicTracks" style="display:grid;gap:12px;margin-top:13px">Loading songs…</div></section>'+
+ '<section class="feature" style="grid-column:1/-1"><div class="section-head"><h3 style="margin:0">▶ My playlist</h3><button class="btn btn-light" id="clearMusicPlaylist" type="button">Clear playlist</button></div><p class="muted">Songs you add here stay in this browser on this phone.</p><div id="musicPlaylist">Your playlist is empty. Add songs from the music library.</div></section>'+
+ '<section class="feature" style="grid-column:1/-1"><h3>＋ Artist upload studio</h3><p class="muted">Artists can upload original songs they own or have permission to distribute. Maximum audio size: 50 MB. Contact details entered here will be visible to listeners.</p>'+
+ '<form id="musicUploadForm" style="display:grid;gap:9px"><input id="musicArtist" required maxlength="120" placeholder="Artist / band name"><input id="musicTitle" required maxlength="160" placeholder="Song name / title"><textarea id="musicLyrics" rows="5" maxlength="12000" placeholder="Song lyrics (optional)"></textarea><textarea id="musicDescription" rows="3" maxlength="2000" placeholder="Song description / story (optional)"></textarea><input id="musicCounty" maxlength="80" placeholder="County (optional)"><input id="musicDistrict" maxlength="100" placeholder="District / town (optional)"><input id="musicPhone" type="tel" maxlength="40" placeholder="Artist contact phone (optional)"><input id="musicEmail" type="email" maxlength="254" placeholder="Artist contact email (optional)"><label style="font-size:13px;font-weight:700">Choose song audio file<input id="musicFile" type="file" accept="audio/mpeg,audio/mp4,audio/aac,audio/ogg,audio/wav,audio/webm,audio/x-m4a" required style="display:block;margin-top:7px"></label><label style="display:flex;gap:8px;align-items:flex-start;font-size:12px"><input id="musicRights" type="checkbox" required style="margin-top:2px">I own this recording or have permission to upload and share it, including the music and lyrics.</label><button class="btn btn-primary" id="musicUploadButton" type="submit">Upload and publish song</button><p id="musicUploadStatus" class="message" aria-live="polite"></p></form></section>';
+ const playlistKey='connectlr_music_playlist_'+(currentUser?.id||'guest');
+ let tracks=[];
+ let playlist=[];
+ try{playlist=JSON.parse(localStorage.getItem(playlistKey)||'[]');if(!Array.isArray(playlist))playlist=[]}catch(_){playlist=[]}
+ const trackBox=$('musicTracks'),playlistBox=$('musicPlaylist'),search=$('musicSearch');
+ function savePlaylist(){localStorage.setItem(playlistKey,JSON.stringify(playlist))}
+ function addToPlaylist(track){if(!playlist.some(x=>x.id===track.id)){playlist.push(track);savePlaylist();drawPlaylist();toast('Added to your playlist.')}else toast('This song is already in your playlist.')}
+ function drawPlaylist(){
+  playlistBox.innerHTML='';
+  if(!playlist.length){playlistBox.textContent='Your playlist is empty. Add songs from the music library.';return}
+  playlist.forEach((track,index)=>{
+   const row=document.createElement('article');row.className='feature';row.style.cssText='display:flex;align-items:center;gap:9px;flex-wrap:wrap';
+   const info=document.createElement('div');info.style.cssText='flex:1;min-width:140px';
+   const title=document.createElement('b');title.textContent=track.song_title;
+   const artist=document.createElement('small');artist.className='muted';artist.style.display='block';artist.textContent=track.artist_name;
+   info.append(title,artist);
+   const play=document.createElement('button');play.className='btn btn-primary';play.type='button';play.textContent='▶ Play';play.onclick=()=>{const audio=document.createElement('audio');audio.controls=true;audio.autoplay=true;audio.src=track.audio_url;audio.style.cssText='width:100%;flex-basis:100%';const old=playlistBox.querySelector('[data-current-player]');if(old)old.remove();audio.dataset.currentPlayer='true';row.append(audio)};
+   const remove=document.createElement('button');remove.className='btn btn-light';remove.type='button';remove.textContent='Remove';remove.onclick=()=>{playlist.splice(index,1);savePlaylist();drawPlaylist()};
+   row.append(info,play,remove);playlistBox.append(row);
+  });
+ }
+ function drawTracks(){
+  const term=(search.value||'').trim().toLowerCase();trackBox.innerHTML='';
+  const shown=tracks.filter(t=>[t.artist_name,t.song_title,t.description,t.county,t.district].join(' ').toLowerCase().includes(term));
+  if(!shown.length){trackBox.textContent=tracks.length?'No songs match your search yet.':'No artists have uploaded songs yet. Be the first to share your music.';return}
+  shown.forEach(track=>{
+   const card=document.createElement('article');card.className='feature';
+   const head=document.createElement('div');head.style.cssText='display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start';
+   const heading=document.createElement('div');const title=document.createElement('b');title.textContent='♫ '+track.song_title;const artist=document.createElement('div');artist.textContent=track.artist_name;artist.className='muted';heading.append(title,artist);head.append(heading);
+   if(track.county||track.district){const location=document.createElement('small');location.className='muted';location.textContent=[track.district,track.county].filter(Boolean).join(', ');head.append(location)}
+   card.append(head);
+   if(track.description){const desc=document.createElement('p');desc.textContent=track.description;card.append(desc)}
+   const audio=document.createElement('audio');audio.controls=true;audio.preload='none';audio.src=track.audio_url;audio.style.cssText='width:100%;margin:10px 0';card.append(audio);
+   const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
+   const add=document.createElement('button');add.className='btn btn-light';add.type='button';add.textContent='＋ Add to playlist';add.onclick=()=>addToPlaylist(track);actions.append(add);
+   const download=document.createElement('a');download.className='btn btn-primary';download.href=track.audio_url;download.download=(track.artist_name+' - '+track.song_title+'.mp3').replace(/[\\/:*?"<>|]/g,'_');download.textContent='⬇ Download song';download.setAttribute('rel','noopener');actions.append(download);
+   const contact=document.createElement('div');contact.style.cssText='display:flex;gap:12px;flex-wrap:wrap;margin-top:9px;font-size:13px';
+   if(track.contact_phone){const a=document.createElement('a');a.href='tel:'+track.contact_phone;a.textContent='☎ '+track.contact_phone;contact.append(a)}
+   if(track.contact_email){const a=document.createElement('a');a.href='mailto:'+track.contact_email;a.textContent='✉ '+track.contact_email;contact.append(a)}
+   if(contact.childNodes.length)card.append(contact);
+   if(track.lyrics){const details=document.createElement('details');details.style.marginTop='10px';const summary=document.createElement('summary');summary.textContent='View song lyrics';const lyrics=document.createElement('p');lyrics.style.whiteSpace='pre-wrap';lyrics.textContent=track.lyrics;details.append(summary,lyrics);card.append(details)}
+   if(currentUser?.id===track.user_id){const del=document.createElement('button');del.className='btn btn-light';del.type='button';del.style.marginTop='10px';del.textContent='Delete my song';del.onclick=async()=>{if(!confirm('Delete this song from Connectlr?'))return;del.disabled=true;const gone=await supabaseClient.from('music_tracks').delete().eq('id',track.id).eq('user_id',currentUser.id);if(gone.error){toast('Could not delete song: '+gone.error.message);del.disabled=false;return}if(track.storage_path)await supabaseClient.storage.from('liberia-connect-media').remove([track.storage_path]);tracks=tracks.filter(x=>x.id!==track.id);playlist=playlist.filter(x=>x.id!==track.id);savePlaylist();drawTracks();drawPlaylist();toast('Song deleted.')};card.append(del)}
+   trackBox.append(card);
+  });
+ }
+ async function loadTracks(){trackBox.textContent='Loading songs…';const result=await supabaseClient.from('music_tracks').select('id,user_id,artist_name,song_title,lyrics,description,contact_phone,contact_email,county,district,audio_url,storage_path,created_at').eq('is_published',true).order('created_at',{ascending:false}).limit(100);if(result.error){trackBox.textContent='Music library is temporarily unavailable: '+result.error.message;return}tracks=result.data||[];drawTracks()}
+ search.oninput=drawTracks;$('musicRefresh').onclick=loadTracks;$('clearMusicPlaylist').onclick=()=>{playlist=[];savePlaylist();drawPlaylist()};
+ const form=$('musicUploadForm'),button=$('musicUploadButton'),status=$('musicUploadStatus');
+ if(!currentUser){form.querySelectorAll('input,textarea,button').forEach(el=>{if(el.id!=='musicRights')el.disabled=true});status.textContent='Sign in to upload songs. Everyone can browse and listen.';status.className='message'}
+ form.onsubmit=async e=>{
+  e.preventDefault();if(!currentUser){status.textContent='Please sign in to upload music.';status.className='message error';return}
+  const file=$('musicFile').files?.[0];if(!file)return;
+  if(file.size>50*1024*1024){status.textContent='Song file must be 50 MB or smaller.';status.className='message error';return}
+  if(!file.type.startsWith('audio/')){status.textContent='Please choose a supported audio file.';status.className='message error';return}
+  if(!$('musicRights').checked){status.textContent='Please confirm you have the rights to share this recording.';status.className='message error';return}
+  button.disabled=true;button.textContent='Uploading song…';status.textContent='';
+  let path=null;
+  try{
+   const ext=(file.name.split('.').pop()||'audio').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8)||'audio';
+   path=currentUser.id+'/music/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
+   const up=await supabaseClient.storage.from('liberia-connect-media').upload(path,file,{upsert:false,contentType:file.type,cacheControl:'3600'});if(up.error)throw up.error;
+   const audioUrl=supabaseClient.storage.from('liberia-connect-media').getPublicUrl(path).data.publicUrl;
+   const payload={user_id:currentUser.id,artist_name:$('musicArtist').value.trim(),song_title:$('musicTitle').value.trim(),lyrics:$('musicLyrics').value.trim()||null,description:$('musicDescription').value.trim()||null,county:$('musicCounty').value.trim()||null,district:$('musicDistrict').value.trim()||null,contact_phone:$('musicPhone').value.trim()||null,contact_email:$('musicEmail').value.trim()||null,audio_url:audioUrl,storage_path:path,is_published:true};
+   const saved=await supabaseClient.from('music_tracks').insert(payload);
+   if(saved.error){await supabaseClient.storage.from('liberia-connect-media').remove([path]);throw saved.error}
+   status.textContent='Your song is now published in Connectlr Music.';status.className='message success';form.reset();await loadTracks();
+  }catch(err){status.textContent='Song upload failed: '+(err.message||'Please try again.');status.className='message error'}
+  finally{button.disabled=false;button.textContent='Upload and publish song'}
+ };
+ drawPlaylist();await loadTracks();
 }
 
 async function renderAudio(){
