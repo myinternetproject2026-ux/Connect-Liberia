@@ -1128,17 +1128,20 @@ async function renderMarketplace(){
  'Vehicle dealerships':['GBK Motors','Africa Motors, Inc.','GBR Motors','Silver Automobiles','Celeritas Trading, Inc.','Phoenix Ventures, Inc.','Tayo Motors, Inc.','Elias Antoune Motors LLC'],
  'Automobiles & transport':['GBK Motors','Africa Motors, Inc.','GBR Motors','Silver Automobiles','Celeritas Trading, Inc.','Phoenix Ventures, Inc.','Tayo Motors, Inc.','Elias Antoune Motors LLC'],
  'Professional & accounting services':['ENAG Consulting, Inc.'],
- 'Airline & ticketing':['Sahara International'],
- "Hotels & accommodation":["Boulevard Lodge & Suites","The Royal Hotel","Ducor Palace Hotel"],
- "Food, restaurants & catering":["Gusto Coffee Shop","The Burger Spot","L’Oven Bakery"],
- "Hospitals, clinics & pharmacies":["Clinilab Medical & Diagnostic Center","The Good Life Pharmacy","Abeer Pharmaceuticals"],
- "Shipping & logistics":["DHL Express Liberia","BIVAC International Liberia Inc. / Bureau Veritas","Africa Global Logistics (AGL) Liberia"],
- "Customs brokers & logistics":["Africa Global Logistics (AGL) Liberia","BIVAC International Liberia Inc. / Bureau Veritas","DHL Express Liberia"],
- "Professional & accounting services":["PwC Liberia","ENAG Consulting, Inc."],
- "Retail, supermarkets & general shops":["Astech Enterprise","Stop and Shop Supermarket, Inc.","Monoprix","Pee Cee & Sons, Inc."],
- "Airline & ticketing":["Sahara International"],
- "Transport, taxis & car rental":["Car rental providers in Liberia","Taxi and private transport operators"]
+ 'Airline & ticketing':['Sahara International']
 };
+const additionalBusinessNameSuggestions={
+ 'Hotels & accommodation':['Boulevard Lodge & Suites','The Royal Hotel','Ducor Palace Hotel'],
+ 'Food, restaurants & catering':['Gusto Coffee Shop','The Burger Spot','L’Oven Bakery'],
+ 'Hospitals, clinics & pharmacies':['Clinilab Medical & Diagnostic Center','The Good Life Pharmacy','Abeer Pharmaceuticals'],
+ 'Shipping & logistics':['DHL Express Liberia','BIVAC International Liberia Inc. / Bureau Veritas','Africa Global Logistics (AGL) Liberia'],
+ 'Customs brokers & logistics':['Africa Global Logistics (AGL) Liberia','BIVAC International Liberia Inc. / Bureau Veritas','DHL Express Liberia'],
+ 'Professional & accounting services':['PwC Liberia','ENAG Consulting, Inc.'],
+ 'Retail, supermarkets & general shops':['Astech Enterprise','Stop and Shop Supermarket, Inc.','Monoprix','Pee Cee & Sons, Inc.'],
+ 'Airline & ticketing':['Sahara International'],
+ 'Transport, taxis & car rental':['Car rental providers in Liberia','Taxi and private transport operators']
+};
+Object.entries(additionalBusinessNameSuggestions).forEach(([category,names])=>{suggestedBusinessNames[category]=[...new Set([...(suggestedBusinessNames[category]||[]),...names])]});
 function refreshBusinessNameOptions(){const selected=businessNameFilter.value,cat=category.value;const registered=listings.filter(x=>String(x.listing_type||'').toLowerCase()==='business'&&(!cat||x.category===cat)).map(x=>String(x.title||'').trim()).filter(Boolean);const suggested=cat?(suggestedBusinessNames[cat]||[]):Object.values(suggestedBusinessNames).flat();const names=[...new Set([...registered,...suggested])].sort((a,b)=>a.localeCompare(b));businessNameFilter.innerHTML='<option value="">All business names</option>'+registered.sort((a,b)=>a.localeCompare(b)).map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');if(registered.includes(selected))businessNameFilter.value=selected;const dl=$('mlBusinessNames');if(dl)dl.innerHTML=names.map(n=>'<option value="'+esc(n)+'"></option>').join('')+'<option value="Other — enter a name"></option>'}
  search.addEventListener('input',draw);businessNameFilter.addEventListener('change',draw);category.addEventListener('change',()=>{activeCategory=category.value;refreshBusinessNameOptions();document.querySelectorAll('[data-market-category]').forEach(x=>x.classList.toggle('active',x.dataset.marketCategory===activeCategory));draw()});sort.addEventListener('change',draw);
  const mlTitleInput=$('mlTitle');if(mlTitleInput)mlTitleInput.addEventListener('change',()=>{if(mlTitleInput.value.trim()==='Other — enter a name'){mlTitleInput.value='';mlTitleInput.placeholder='Type your product or business name';mlTitleInput.focus();toast('Please type the name you want to use.')}});\n const mlCategorySelect=$('mlCategory');if(mlCategorySelect)mlCategorySelect.addEventListener('change',()=>{const dl=$('mlBusinessNames');if(!dl)return;const names=[...(suggestedBusinessNames[mlCategorySelect.value]||[]),...listings.filter(x=>x.category===mlCategorySelect.value&&String(x.listing_type||'').toLowerCase()==='business').map(x=>String(x.title||'').trim()).filter(Boolean)];dl.innerHTML=[...new Set(names)].map(n=>'<option value="'+esc(n)+'"></option>').join('')+'<option value="Other — enter a name"></option>'});
