@@ -32,12 +32,12 @@
  }
  async function handleSignal(p){
   if(!active||p.from===currentUser.id)return;if(p.event!=='end'&&p.event!=='leave'&&p.to!==currentUser.id)return;
+  if(p.event==='end'){await leave(false);return}
+  if(p.event==='leave'){const gone=active.peers.get(p.from);if(gone){gone.pc.close();active.peers.delete(p.from)}document.getElementById('clg-'+p.from)?.remove();setCount();return}
   const entry=await peerFor(p.from,p.name||'Group member'),pc=entry.pc;
   if(p.event==='offer'){await pc.setRemoteDescription(new RTCSessionDescription(p.description));for(const c of entry.pending.splice(0)){try{await pc.addIceCandidate(new RTCIceCandidate(c))}catch(e){}}const answer=await pc.createAnswer();await pc.setLocalDescription(answer);await signal(p.from,'answer',{description:pc.localDescription})}
   else if(p.event==='answer'&&!pc.remoteDescription){await pc.setRemoteDescription(new RTCSessionDescription(p.description));for(const c of entry.pending.splice(0)){try{await pc.addIceCandidate(new RTCIceCandidate(c))}catch(e){}}}
   else if(p.event==='ice'&&p.candidate){if(pc.remoteDescription){try{await pc.addIceCandidate(new RTCIceCandidate(p.candidate))}catch(e){}}else entry.pending.push(p.candidate)}
-  else if(p.event==='leave'){pc.close();active.peers.delete(p.from);document.getElementById('clg-'+p.from)?.remove();setCount()}
-  else if(p.event==='end'){await leave(false)}
  }
  async function start(group,type){
   if(active)return say('You are already in a group call.');
@@ -49,8 +49,7 @@
    let session=existing,host=false;
    if(session&&Date.now()-new Date(session.started_at).getTime()>2*60*60*1000){await supabaseClient.from('group_call_sessions').update({status:'ended',ended_at:new Date().toISOString()}).eq('id',session.id);session=null}
    if(!session){const created=await supabaseClient.from('group_call_sessions').insert({group_id:group.id,created_by:currentUser.id,call_type:type}).select('id,created_by,call_type,started_at').single();if(created.error){const retry=await supabaseClient.from('group_call_sessions').select('id,created_by,call_type,started_at').eq('group_id',group.id).eq('status','active').maybeSingle();if(retry.error||!retry.data)throw created.error;session=retry.data}else{session=created.data;host=true}}
-   type=session.call_type||type;const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:type==='video'});
-   const iceServers=await turnServers();
+   type=session.call_type||type;const iceServers=await turnServers();const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:type==='video'});
    active={group,session,host,type,stream,iceServers,peers:new Map(),channel:null};
    tile(currentUser.id,profile?.full_name||profile?.username||'You',true).querySelector('video').srcObject=stream;
    $('clGroupCamera').style.display=type==='video'?'inline-flex':'none';
@@ -62,6 +61,7 @@
    channel.on('presence',{event:'leave'},({key})=>{if(!active)return;const peer=active.peers.get(key);if(peer){peer.pc.close();active.peers.delete(key);document.getElementById('clg-'+key)?.remove();setCount()}});
    channel.on('broadcast',{event:'signal'},msg=>handleSignal(msg.payload||{}).catch(e=>{console.warn(e);if($('clGroupCallStatus'))$('clGroupCallStatus').textContent='A group connection needs to reconnect.'}));
    await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Group call connection timed out.')),15000);channel.subscribe(status=>{if(status==='SUBSCRIBED'){clearTimeout(timer);resolve()}else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)){clearTimeout(timer);reject(new Error('Could not join secure group call ('+status+').'))}})});
+   const activeCount=Object.values(channel.presenceState()).reduce((n,rows)=>n+(rows?.length||0),0);if(activeCount>=6)throw new Error('Group calls currently support up to 6 people at a time to protect phone connections.');
    await channel.track({user_id:currentUser.id,name:profile?.full_name||profile?.username||'Group member',call_type:type,joined_at:new Date().toISOString()});
    $('clGroupCallStatus').textContent='Connected to group room. Waiting for other members…';setCount();await syncPeers();
   }catch(e){console.error('Group call start:',e);say(e.message||'Could not start group call.');await leave(false);if($('clGroupCallOverlay'))$('clGroupCallOverlay').style.display='none'}
