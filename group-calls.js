@@ -31,7 +31,7 @@
   setCount();
  }
  async function handleSignal(p){
-  if(!active||p.to!==currentUser.id||p.from===currentUser.id)return;
+  if(!active||p.from===currentUser.id)return;if(p.event!=='end'&&p.event!=='leave'&&p.to!==currentUser.id)return;
   const entry=await peerFor(p.from,p.name||'Group member'),pc=entry.pc;
   if(p.event==='offer'){await pc.setRemoteDescription(new RTCSessionDescription(p.description));for(const c of entry.pending.splice(0)){try{await pc.addIceCandidate(new RTCIceCandidate(c))}catch(e){}}const answer=await pc.createAnswer();await pc.setLocalDescription(answer);await signal(p.from,'answer',{description:pc.localDescription})}
   else if(p.event==='answer'&&!pc.remoteDescription){await pc.setRemoteDescription(new RTCSessionDescription(p.description));for(const c of entry.pending.splice(0)){try{await pc.addIceCandidate(new RTCIceCandidate(c))}catch(e){}}}
@@ -49,7 +49,7 @@
    let session=existing,host=false;
    if(session&&Date.now()-new Date(session.started_at).getTime()>2*60*60*1000){await supabaseClient.from('group_call_sessions').update({status:'ended',ended_at:new Date().toISOString()}).eq('id',session.id);session=null}
    if(!session){const created=await supabaseClient.from('group_call_sessions').insert({group_id:group.id,created_by:currentUser.id,call_type:type}).select('id,created_by,call_type,started_at').single();if(created.error){const retry=await supabaseClient.from('group_call_sessions').select('id,created_by,call_type,started_at').eq('group_id',group.id).eq('status','active').maybeSingle();if(retry.error||!retry.data)throw created.error;session=retry.data}else{session=created.data;host=true}}
-   const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:type==='video'});
+   type=session.call_type||type;const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:type==='video'});
    const iceServers=await turnServers();
    active={group,session,host,type,stream,iceServers,peers:new Map(),channel:null};
    tile(currentUser.id,profile?.full_name||profile?.username||'You',true).querySelector('video').srcObject=stream;
