@@ -624,12 +624,12 @@ async function renderSavedPosts(){
 async function renderGroups(){
  const root=$('featureGrid');
  if(!currentUser){root.innerHTML='<div class="feature">Please sign in to use Groups & communities.</div>';return}
- root.innerHTML='<section class="feature" style="grid-column:1/-1"><h3>Groups & communities</h3><p class="muted">Create a community, join public groups and have free group discussions.</p><form id="createGroupForm" style="display:grid;gap:9px"><input class="input" id="newGroupName" maxlength="80" placeholder="Community name" required><textarea class="input" id="newGroupDescription" maxlength="500" placeholder="What is this group about?"></textarea><label style="display:flex;gap:8px;align-items:center"><input id="newGroupPrivate" type="checkbox"> Private group (only you can see it for now)</label><button class="btn btn-primary" type="submit">＋ Create group</button></form></section><section class="feature" style="grid-column:1/-1"><h3>Discover communities</h3><div id="groupsList">Loading groups…</div></section><section class="feature hidden" id="groupRoom" style="grid-column:1/-1"><div id="groupRoomContent"></div></section>';
+ root.innerHTML='<section class="feature" style="grid-column:1/-1"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h3 style="margin:0">👥 Connectlr Groups</h3><p class="muted" style="margin:5px 0 0">Create your own space, bring people together and keep every community connected.</p></div><span class="event-job-tag">Free communities</span></div><form id="createGroupForm" class="market-form-grid" style="margin-top:16px"><div class="field market-span"><label for="newGroupName">Group name</label><input class="input" id="newGroupName" maxlength="80" placeholder="e.g. Johnson Family, New Life Church" required></div><div class="field"><label for="newGroupType">What kind of group is this?</label><select class="input" id="newGroupType" required><option>Family</option><option>Church</option><option>Friends</option><option>Fraternal Organization</option><option>Credit Club</option><option>Business / Organization</option><option>School / Alumni</option><option>Community</option><option>Youth Group</option><option>Sports Team</option><option>Professional Network</option><option>Charity / Volunteer</option><option>Study Group</option><option>Neighborhood</option><option>Cultural Association</option><option>Other</option></select></div><div class="field"><label for="newGroupDescription">Short description</label><input class="input" id="newGroupDescription" maxlength="500" placeholder="Tell people what the group is about"></div><div class="field market-span"><label for="newGroupPurpose">Group purpose / proposal</label><textarea class="input" id="newGroupPurpose" maxlength="1500" rows="3" placeholder="What is the group created to do? What activities, goals or rules should members know?"></textarea></div><div class="field market-span"><label style="display:flex;gap:9px;align-items:center"><input id="newGroupPrivate" type="checkbox"> Make this a private group (only invited or approved members can participate)</label></div><div class="market-span"><button class="btn btn-primary" type="submit">＋ Create my group</button></div></form></section><section class="feature" style="grid-column:1/-1"><div class="section-head"><h3>🌍 Discover groups</h3><small class="muted">Find your community</small></div><div id="groupsList">Loading groups…</div></section><section class="feature hidden" id="groupRoom" style="grid-column:1/-1"><div id="groupRoomContent"></div></section>';
  const list=$('groupsList'),room=$('groupRoom'),roomContent=$('groupRoomContent');
  async function loadGroups(){
   list.textContent='Loading groups…';
   const [g,m]=await Promise.all([
-   supabaseClient.from('groups').select('id,name,description,creator_id,is_private,created_at').or('is_private.eq.false,creator_id.eq.'+currentUser.id).order('created_at',{ascending:false}).limit(60),
+   supabaseClient.from('groups').select('id,name,description,purpose,group_type,creator_id,is_private,created_at').or('is_private.eq.false,creator_id.eq.'+currentUser.id).order('created_at',{ascending:false}).limit(60),
    supabaseClient.from('group_members').select('group_id').eq('user_id',currentUser.id)
   ]);
   if(g.error){list.textContent='Could not load groups: '+g.error.message;return}
@@ -642,8 +642,8 @@ async function renderGroups(){
    const details=document.createElement('div');
    const title=document.createElement('b');title.textContent=group.name;
    const desc=document.createElement('p');desc.className='muted';desc.textContent=group.description||'A Connect Liberia community.';
-   const meta=document.createElement('small');meta.textContent=(group.is_private?'Private':'Public')+' community';
-   details.append(title,desc,meta);
+   const meta=document.createElement('small');meta.className='muted';meta.textContent=group.group_type+' · '+(group.is_private?'Private':'Public')+' group';
+   details.append(title,desc,meta);if(group.purpose){const purpose=document.createElement('p');purpose.style.cssText='font-size:13px;margin:7px 0 0';purpose.textContent='Purpose: '+group.purpose;details.append(purpose)}
    const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:10px';
    const open=document.createElement('button');open.className='btn btn-light';open.type='button';open.textContent=joined.has(group.id)?'Open discussion':'View group';
    open.onclick=()=>openGroup(group,joined.has(group.id));
@@ -664,7 +664,7 @@ async function renderGroups(){
   if(presenceViewTimer){clearInterval(presenceViewTimer);presenceViewTimer=null}
   room.classList.remove('hidden');
   if(!isMember){roomContent.innerHTML='<h3>'+esc(group.name)+'</h3><p class="muted">Join this public group to read and take part in its discussion.</p>';return}
-  roomContent.innerHTML='<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><div><h3>'+esc(group.name)+'</h3><p class="muted">'+esc(group.description||'Community discussion')+'</p></div><button class="btn btn-light" id="refreshGroupChat" type="button">Refresh</button></div><div id="groupChatMessages" style="display:grid;gap:9px;max-height:360px;overflow:auto;padding:8px 0">Loading discussion…</div><form id="groupChatForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><input class="input" id="groupChatInput" maxlength="2000" placeholder="Write a message to the group…" required style="flex:1;min-width:180px"><button class="btn btn-primary" type="submit">Send</button></form>';
+  roomContent.innerHTML='<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><div><small class="event-job-tag">'+esc(group.group_type||'Community')+'</small><h3>'+esc(group.name)+'</h3><p class="muted">'+esc(group.description||'Community discussion')+'</p>'+(group.purpose?'<p><b>Purpose:</b> '+esc(group.purpose)+'</p>':'')+'</div><button class="btn btn-light" id="refreshGroupChat" type="button">Refresh</button></div><div id="groupChatMessages" style="display:grid;gap:9px;max-height:360px;overflow:auto;padding:8px 0">Loading discussion…</div><form id="groupChatForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><input class="input" id="groupChatInput" maxlength="2000" placeholder="Write a message to the group…" required style="flex:1;min-width:180px"><button class="btn btn-primary" type="submit">Send</button></form>';
   const messagesBox=$('groupChatMessages');
   async function loadMessages(silent=false){
    if(!silent)messagesBox.textContent='Loading discussion…';
@@ -684,9 +684,9 @@ async function renderGroups(){
   presenceViewTimer=setInterval(()=>{if(document.visibilityState==='visible'&&document.getElementById('groupChatMessages')===messagesBox)loadMessages(true)},15000);
  }
  $('createGroupForm').onsubmit=async e=>{
-  e.preventDefault();const name=$('newGroupName').value.trim(),description=$('newGroupDescription').value.trim(),is_private=$('newGroupPrivate').checked;
+  e.preventDefault();const name=$('newGroupName').value.trim(),description=$('newGroupDescription').value.trim(),purpose=$('newGroupPurpose').value.trim(),group_type=$('newGroupType').value,is_private=$('newGroupPrivate').checked;
   if(!name)return;const submit=e.submitter;submit.disabled=true;
-  const {data,error}=await supabaseClient.from('groups').insert({name,description,creator_id:currentUser.id,is_private}).select('id,name,description,creator_id,is_private,created_at').single();
+  const {data,error}=await supabaseClient.from('groups').insert({name,description,purpose,group_type,creator_id:currentUser.id,is_private}).select('id,name,description,purpose,group_type,creator_id,is_private,created_at').single();
   if(error){submit.disabled=false;toast('Could not create group: '+error.message);return}
   const membership=await supabaseClient.from('group_members').insert({group_id:data.id,user_id:currentUser.id,role:'admin'});
   submit.disabled=false;
