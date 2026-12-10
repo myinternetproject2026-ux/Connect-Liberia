@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'connectlr-offline-v6';
+const CACHE_VERSION = 'connectlr-offline-v7';
 const SHELL = [
   '/',
   '/index.html',
