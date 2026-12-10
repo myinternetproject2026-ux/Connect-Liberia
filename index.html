@@ -925,8 +925,8 @@ async function renderWatch(){
 }
 async function renderCalls(){
  const root=$('featureGrid');
- if(!currentUser){root.innerHTML='<div class="feature">Please sign in to use Connectlr Internet Calls.</div>';return}
- root.innerHTML='<section class="call-directory-hero"><div style="font-size:12px;font-weight:900;letter-spacing:.7px">CONNECTLR · STAY CLOSE</div><h2>Internet voice & video calls</h2><p>Find Connectlr members and call them over Wi-Fi or mobile internet. Calls do not use ordinary phone airtime.</p><p style="font-size:12px;margin-top:8px">Incoming calls appear with Accept and Decline controls when you are signed in.</p></section><section class="call-directory-layout"><div class="call-directory-card"><div class="section-head"><div><h3 style="margin:0">People to call</h3><small class="muted">Search names, usernames or shared phone numbers</small></div><button class="btn btn-light" id="callDirectoryRefresh" type="button">Refresh</button></div><input class="call-directory-search" id="callDirectorySearch" type="search" placeholder="Search a member or phone number"><div id="callDirectoryList" class="call-directory-list">Loading members…</div></div><div style="display:grid;gap:14px;align-content:start"><div class="call-directory-card call-directory-settings"><h3 style="margin:0 0 5px">My calling number</h3><p class="muted" style="font-size:12px;margin:0">Add your number so people can find it if you choose. A phone number is not required to make Connectlr calls.</p><div class="field"><label for="callMyNumber">Phone number</label><input id="callMyNumber" type="tel" maxlength="25" placeholder="+231 77 000 0000"></div><div class="field"><label for="callNumberVisibility">Who can see this number?</label><select id="callNumberVisibility"><option value="private">Nobody — keep it private</option><option value="friends">Accepted friends only</option><option value="everyone">All signed-in Connectlr members</option></select></div><button class="btn btn-primary btn-block" id="saveCallNumber" type="button">Save number & privacy</button><p class="muted" id="callNumberMessage" style="font-size:12px;margin:8px 0 0">Your number is private until you choose otherwise.</p></div><div class="call-directory-card"><div class="section-head"><h3 style="margin:0">Recent calls</h3><button class="btn btn-light" id="refreshCallHistory" type="button">Refresh</button></div><div id="callHistoryList" class="muted" style="font-size:13px">Loading call history…</div></div></div></section>';
+ if(!currentUser){root.innerHTML='<div class="feature">Please sign in to use Connectlr Internet Phone.</div>';return}
+ root.innerHTML='<section class="call-directory-hero"><div style="font-size:12px;font-weight:900;letter-spacing:.7px">CONNECTLR · STAY CLOSE</div><h2>Connectlr Internet Phone</h2><p>Find members who have chosen to share their phone number and call them over Wi-Fi or mobile internet. Calls do not use ordinary phone airtime.</p><p style="font-size:12px;margin-top:8px">Your number stays private unless you choose an audience. Messenger calling remains separate.</p></section><section class="call-directory-layout"><div class="call-directory-card"><div class="section-head"><div><h3 style="margin:0">Available to call</h3><small class="muted">Only members who shared their number with you appear here.</small></div><button class="btn btn-light" id="callDirectoryRefresh" type="button">Refresh</button></div><input class="call-directory-search" id="callDirectorySearch" type="search" placeholder="Search available members or shared numbers"><div id="callDirectoryList" class="call-directory-list">Checking who is available…</div></div><div style="display:grid;gap:14px;align-content:start"><div class="call-directory-card call-directory-settings"><h3 style="margin:0 0 5px">My calling number</h3><p class="muted" style="font-size:12px;margin:0">To appear in another member's Internet Phone directory, add your number and choose Accepted friends or All signed-in members. Choose Nobody to stay hidden.</p><div class="field"><label for="callMyNumber">Phone number</label><input id="callMyNumber" type="tel" maxlength="25" placeholder="+231 77 000 0000"></div><div class="field"><label for="callNumberVisibility">Who can find and call you?</label><select id="callNumberVisibility"><option value="private">Nobody — keep it private</option><option value="friends">Accepted friends only</option><option value="everyone">All signed-in Connectlr members</option></select></div><button class="btn btn-primary btn-block" id="saveCallNumber" type="button">Save number & privacy</button><p class="muted" id="callNumberMessage" style="font-size:12px;margin:8px 0 0">Your number is private until you choose otherwise.</p></div><div class="call-directory-card"><div class="section-head"><h3 style="margin:0">Recent Internet Phone calls</h3><button class="btn btn-light" id="refreshCallHistory" type="button">Refresh</button></div><div id="callHistoryList" class="muted" style="font-size:13px">Loading call history…</div></div></div></section>';
  const list=$('callDirectoryList'),search=$('callDirectorySearch'),save=$('saveCallNumber'),historyBox=$('callHistoryList');
  const [mine,details]=await Promise.all([
   supabaseClient.from('call_directory').select('phone_number,visibility').eq('user_id',currentUser.id).maybeSingle(),
@@ -936,38 +936,51 @@ async function renderCalls(){
  $('callMyNumber').value=mine.data?.phone_number||details.data?.phone||currentUser.phone||'';
  $('callNumberVisibility').value=mine.data?.visibility||'private';
  $('callNumberMessage').textContent=mine.data?.phone_number?'Your saved number is '+(mine.data.visibility==='private'?'private':mine.data.visibility==='friends'?'visible to accepted friends':'visible to all signed-in members')+'.':'Your number is private until you choose otherwise.';
+ async function canDirectCall(userId){
+  const {data,error}=await supabaseClient.from('call_directory').select('user_id,phone_number,visibility').eq('user_id',userId).maybeSingle();
+  if(error){console.warn('Could not verify Internet Phone sharing:',error.message);toast('Could not verify this member’s calling privacy. Please try again.');return false}
+  if(!data?.phone_number?.trim()||!['friends','everyone'].includes(data.visibility)){
+   toast('This member is no longer sharing a phone number with you.');return false;
+  }
+  return true;
+ }
+ async function placeDirectoryCall(person,type){
+  if(!await canDirectCall(person.id))return;
+  startConnectCall(person,type);
+ }
  save.onclick=async()=>{
-  const number=$('callMyNumber').value.trim().replace(/\s+/g,' ');
+  const number=$('callMyNumber').value.trim().replace(/\\s+/g,' ');
   const visibility=$('callNumberVisibility').value;
-  if(number&&!/^\+?[0-9()\-\s]{7,25}$/.test(number))return toast('Enter a valid phone number, including country code if possible.');
+  if(number&&!/^\\+?[0-9()\\-\\s]{7,25}$/.test(number))return toast('Enter a valid phone number, including country code if possible.');
   save.disabled=true;save.textContent='Saving…';
   try{const result=await supabaseClient.from('call_directory').upsert({user_id:currentUser.id,phone_number:number||null,visibility,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(result.error)throw result.error;
-   $('callNumberMessage').textContent=number?'Saved. '+(visibility==='private'?'Only you can see this number.':visibility==='friends'?'Accepted friends can see this number.':'All signed-in Connectlr members can see this number.'):'Your number was removed from the call directory.';
+   $('callNumberMessage').textContent=number?'Saved. '+(visibility==='private'?'Your number is hidden from everyone else.':visibility==='friends'?'Accepted friends can find and call you.':'All signed-in Connectlr members can find and call you.'):'Your number was removed from the Internet Phone directory.';
    toast('Calling number and privacy saved.');await loadDirectory();
   }catch(e){toast('Could not save your number: '+(e.message||'Please try again.'))}
   finally{save.disabled=false;save.textContent='Save number & privacy'}
  };
  async function loadDirectory(){
-  list.textContent='Loading members…';
-  const {data:people,error}=await supabaseClient.from('profiles').select('id,username,full_name,avatar_url').neq('id',currentUser.id).order('full_name',{ascending:true}).limit(100);
-  if(error){list.textContent='Could not load members: '+error.message;return}
-  if(!people?.length){list.textContent='No other Connectlr members are available yet.';return}
-  const ids=people.map(p=>p.id);
-  const [numbers,blocked]=await Promise.all([
-   supabaseClient.from('call_directory').select('user_id,phone_number,visibility').in('user_id',ids),
+  list.textContent='Checking who is available…';
+  const {data:shared,error}=await supabaseClient.from('call_directory').select('user_id,phone_number,visibility').neq('user_id',currentUser.id).limit(200);
+  if(error){console.warn('Internet Phone directory privacy check:',error.message);list.textContent='Could not verify members’ phone-sharing permissions. No members are shown for your privacy.';return}
+  const available=(shared||[]).filter(x=>x.phone_number?.trim()&&['friends','everyone'].includes(x.visibility));
+  if(!available.length){list.textContent='No members have made their phone number available to you yet.';return}
+  const ids=available.map(x=>x.user_id);
+  const [peopleResult,blocked]=await Promise.all([
+   supabaseClient.from('profiles').select('id,username,full_name,avatar_url').in('id',ids).order('full_name',{ascending:true}).limit(200),
    supabaseClient.from('blocked_users').select('blocked_id').eq('blocker_id',currentUser.id)
   ]);
-  if(numbers.error)console.warn('Some shared phone numbers could not be loaded:',numbers.error.message);
+  if(peopleResult.error){list.textContent='Could not load available members: '+peopleResult.error.message;return}
   if(blocked.error)console.warn('Blocked member list:',blocked.error.message);
-  const numberMap=new Map((numbers.data||[]).map(x=>[x.user_id,x.phone_number]));
+  const numberMap=new Map(available.map(x=>[x.user_id,x.phone_number]));
   const blockedSet=new Set((blocked.data||[]).map(x=>x.blocked_id));
   const term=search.value.trim().toLowerCase();
-  const filtered=people.filter(p=>{
+  const filtered=(peopleResult.data||[]).filter(p=>{
    const number=numberMap.get(p.id)||'';
-   return !term||[p.full_name,p.username,number].some(v=>String(v||'').toLowerCase().includes(term));
+   return number&&(!term||[p.full_name,p.username,number].some(v=>String(v||'').toLowerCase().includes(term)));
   });
   list.innerHTML='';
-  if(!filtered.length){list.textContent='No members match that search. Try a name, username or a number shared with you.';return}
+  if(!filtered.length){list.textContent='No available members match that search.';return}
   filtered.forEach(p=>{
    const row=document.createElement('div');row.className='call-directory-person';
    const main=document.createElement('div');main.className='call-directory-person-main';
@@ -975,15 +988,15 @@ async function renderCalls(){
    const info=document.createElement('div');info.className='call-directory-person-info';
    const name=document.createElement('strong');name.textContent=p.full_name||p.username||'Connectlr member';
    const user=document.createElement('small');user.textContent=p.username?'@'+p.username:'Connectlr member';
-   const number=document.createElement('small');number.textContent=numberMap.get(p.id)||'Phone number private or not added';
+   const number=document.createElement('small');number.textContent=numberMap.get(p.id);
    info.append(name,user,number);main.append(info);row.append(main);
    const actions=document.createElement('div');actions.className='call-directory-actions';
    if(blockedSet.has(p.id)){
     const label=document.createElement('span');label.className='muted';label.textContent='You blocked this member';actions.append(label);
     const unblock=document.createElement('button');unblock.type='button';unblock.className='btn btn-light';unblock.textContent='Unblock';unblock.onclick=async()=>{unblock.disabled=true;const result=await supabaseClient.from('blocked_users').delete().eq('blocker_id',currentUser.id).eq('blocked_id',p.id);if(result.error){toast(result.error.message);unblock.disabled=false;return}toast('Member unblocked.');await loadDirectory()};actions.append(unblock);
    }else{
-    const voice=document.createElement('button');voice.type='button';voice.className='btn btn-primary';voice.textContent='☎ Voice';voice.onclick=()=>startConnectCall(p,'audio');
-    const video=document.createElement('button');video.type='button';video.className='btn btn-light';video.textContent='▣ Video';video.onclick=()=>startConnectCall(p,'video');
+    const voice=document.createElement('button');voice.type='button';voice.className='btn btn-primary';voice.textContent='☎ Voice';voice.onclick=()=>placeDirectoryCall(p,'audio');
+    const video=document.createElement('button');video.type='button';video.className='btn btn-light';video.textContent='▣ Video';video.onclick=()=>placeDirectoryCall(p,'video');
     const block=document.createElement('button');block.type='button';block.className='btn btn-light';block.textContent='Block';block.onclick=async()=>{if(!confirm('Block '+(p.full_name||p.username||'this member')+' from contacting you?'))return;block.disabled=true;const result=await supabaseClient.from('blocked_users').insert({blocker_id:currentUser.id,blocked_id:p.id});if(result.error){toast(result.error.message);block.disabled=false;return}toast('Member blocked.');await loadDirectory()};
     actions.append(voice,video,block);
    }
@@ -991,7 +1004,7 @@ async function renderCalls(){
   });
  }
  async function loadHistory(){
-  historyBox.textContent='Loading call history…';
+  historyBox.textContent='Loading Internet Phone history…';
   const {data:rows,error}=await supabaseClient.from('call_history').select('id,caller_id,receiver_id,call_type,status,started_at,duration_seconds').or('caller_id.eq.'+currentUser.id+',receiver_id.eq.'+currentUser.id).order('started_at',{ascending:false}).limit(20);
   if(error){historyBox.textContent='Could not load call history: '+error.message;return}
   if(!rows?.length){historyBox.textContent='Your recent calls will appear here.';return}
@@ -1007,14 +1020,13 @@ async function renderCalls(){
    const title=document.createElement('b');title.textContent=(call.caller_id===currentUser.id?'Outgoing · ':'Incoming · ')+(names.get(other)||'Connectlr member');
    const meta=document.createElement('small');meta.textContent=(call.call_type==='video'?'Video':'Voice')+' · '+String(call.status||'').replace(/_/g,' ')+' · '+new Date(call.started_at).toLocaleString()+(call.duration_seconds?' · '+call.duration_seconds+' sec':'');
    copy.append(title,meta);row.append(icon,copy);
-   const again=document.createElement('button');again.type='button';again.className='btn btn-light';again.textContent='Call again';again.onclick=()=>{const p=people.data?.find(x=>x.id===other);if(p)startConnectCall(p,call.call_type==='video'?'video':'audio');else toast('This member profile is no longer available.')};row.append(again);historyBox.append(row);
+   const again=document.createElement('button');again.type='button';again.className='btn btn-light';again.textContent='Call again';again.onclick=async()=>{const p=people.data?.find(x=>x.id===other);if(!p){toast('This member profile is no longer available.');return}await placeDirectoryCall(p,call.call_type==='video'?'video':'audio')};row.append(again);historyBox.append(row);
   });
  }
  search.addEventListener('input',()=>loadDirectory());
  $('callDirectoryRefresh').onclick=loadDirectory;$('refreshCallHistory').onclick=loadHistory;
  await Promise.all([loadDirectory(),loadHistory()]);
 }
-
 async function showPage(page){
  if(presenceViewTimer){clearInterval(presenceViewTimer);presenceViewTimer=null}
  $('homePage').classList.toggle('hidden',page!=='home');$('otherPage').classList.toggle('hidden',page==='home');document.querySelectorAll('.navitem').forEach(n=>n.classList.toggle('active',n.dataset.page===page));document.querySelectorAll('.bottomnav button').forEach(n=>{const active=n.dataset.page===page;n.classList.toggle('active',active);if(active)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current')});const mobileActive=document.querySelector('.bottomnav button.active');if(mobileActive&&window.matchMedia('(max-width:720px)').matches)mobileActive.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});
