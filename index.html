@@ -72,6 +72,10 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
 @media(max-width:460px){.market-search-row{grid-template-columns:1fr}.market-search-row #marketSearch{grid-column:auto}.market-results-grid{grid-template-columns:1fr 1fr;gap:10px}.market-card-image,.market-card-placeholder{height:135px}.market-card-content{padding:10px}.market-card-content h3{font-size:14px}.market-card-description{font-size:12px;min-height:48px}.market-card-actions .tiny-btn{display:none}.market-detail-body{padding:15px}}
 
 .story-thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.story-name{position:relative;z-index:1;text-shadow:0 1px 5px #000;overflow-wrap:anywhere}.story-viewer{display:none;position:fixed;inset:0;z-index:120;background:#080d18eF;align-items:center;justify-content:center;padding:16px}.story-viewer.open{display:flex}.story-viewer-panel{position:relative;width:min(430px,100%);max-height:92vh;overflow:auto;background:#111827;color:#fff;border-radius:18px;padding:16px;box-shadow:0 20px 70px #0008}.story-viewer-close{position:absolute;right:12px;top:10px;z-index:2;border:0;border-radius:50%;width:36px;height:36px;background:#ffffff25;color:#fff;font-size:25px}.story-viewer-author{font-weight:800;padding:5px 45px 13px 2px}.story-viewer-image{display:block;width:100%;max-height:68vh;object-fit:contain;border-radius:12px;background:#000}.story-viewer-caption{white-space:pre-wrap;overflow-wrap:anywhere;margin:13px 2px}.story-viewer-time{display:block;color:#cbd5e1;font-size:11px;margin:8px 2px 2px}
+
+/* Connectlr Internet Calls directory */
+.call-directory-hero{grid-column:1/-1;padding:22px;border-radius:18px;background:linear-gradient(125deg,#102d63,#0038a8 65%,#c8102e);color:#fff}.call-directory-hero h2{margin:0 0 5px;font-size:24px}.call-directory-hero p{margin:0;color:#eef4ff}.call-directory-layout{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,.72fr);gap:14px}.call-directory-card{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px}.call-directory-search{width:100%;border:1px solid var(--line);border-radius:12px;padding:13px;background:var(--soft);color:var(--ink);font-size:16px;margin:8px 0 12px}.call-directory-list{display:grid;gap:9px}.call-directory-person{display:flex;align-items:center;gap:10px;padding:11px;border:1px solid var(--line);border-radius:13px;background:var(--card);min-width:0}.call-directory-person-main{display:flex;align-items:center;gap:10px;flex:1;min-width:0}.call-directory-person-info{min-width:0;flex:1}.call-directory-person-info strong,.call-directory-person-info small{display:block;overflow-wrap:anywhere}.call-directory-person-info small{font-size:12px;color:var(--muted);margin-top:3px}.call-directory-actions{display:flex;gap:6px;flex-wrap:wrap}.call-directory-actions button{padding:9px 10px;font-size:12px;white-space:nowrap}.call-directory-settings .field{margin:10px 0}.call-directory-settings input,.call-directory-settings select{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--soft);color:var(--ink)}.call-history-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.call-history-row:last-child{border-bottom:0}.call-history-row .history-copy{flex:1;min-width:0}.call-history-row small{display:block;color:var(--muted);font-size:12px}.call-history-row button{padding:8px 10px;font-size:12px}@media(max-width:760px){.call-directory-layout{grid-template-columns:1fr}.call-directory-person{align-items:flex-start;flex-wrap:wrap}.call-directory-actions{width:100%;padding-left:56px}.call-directory-actions button{flex:1}}
+
 /* Messenger-style private chat and county background themes */
 .messenger-shell{display:grid;grid-template-columns:minmax(220px,290px) minmax(0,1fr);gap:14px;align-items:stretch}.messenger-people,.messenger-chat{border:1px solid var(--line);border-radius:16px;background:var(--card);min-width:0;overflow:hidden}.messenger-people{padding:14px}.messenger-people h3{margin:0 0 10px}.messenger-people-list{display:grid;gap:8px;margin-top:12px;max-height:520px;overflow:auto}.messenger-person{display:flex!important;align-items:center;gap:10px!important;flex-wrap:nowrap!important;padding:10px!important;border:1px solid transparent!important;border-radius:13px!important;background:var(--bg)!important}.messenger-person>button:first-child{flex:1!important;background:transparent!important}.messenger-chat{display:flex;flex-direction:column;min-height:440px}.messenger-chat-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:13px 15px;border-bottom:1px solid var(--line);background:var(--card)}.messenger-chat-head h3{margin:0}.messenger-chat-body{flex:1;min-height:300px;padding:14px;overflow:auto;background:var(--chat-wallpaper,linear-gradient(145deg,#eff6ff,#fff))}.messenger-bubble{max-width:min(82%,480px);padding:10px 13px;border-radius:18px;line-height:1.45;overflow-wrap:anywhere;box-shadow:0 1px 2px #00000012}.messenger-bubble.mine{justify-self:end;background:#0866ff;color:#fff;border-bottom-right-radius:5px}.messenger-bubble.theirs{justify-self:start;background:#fff;color:#172033;border:1px solid #e5e7eb;border-bottom-left-radius:5px}.messenger-compose{display:flex;align-items:center;gap:8px;padding:12px;border-top:1px solid var(--line);background:var(--card)}.messenger-compose input{min-width:0;flex:1;border:1px solid var(--line);border-radius:22px;padding:12px 15px;background:var(--bg);color:var(--ink)}.messenger-love{border:0;background:#fff0f3;color:#d81b60;border-radius:50%;width:42px;height:42px;font-size:20px}.messenger-theme-select{max-width:190px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink)}@media(max-width:700px){.messenger-shell{grid-template-columns:1fr}.messenger-people-list{display:flex;overflow-x:auto;max-height:none;padding-bottom:5px}.messenger-person{min-width:190px}.messenger-chat{min-height:58vh}.messenger-chat-body{min-height:42vh}}
 
@@ -197,6 +201,7 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
     <button class="navitem" data-page="events" onclick="showPage('events')"><span class="ico">▦</span>Events</button>
     <button class="navitem" data-page="jobs" onclick="showPage('jobs')"><span class="ico">▤</span>Jobs</button>
     <button class="navitem" data-page="messages" onclick="showPage('messages')"><span class="ico">✉</span>Messenger</button>
+    <button class="navitem" data-page="calls" onclick="showPage('calls')"><span class="ico">☎</span>Internet Calls</button>
      <button class="navitem" data-page="contact" onclick="showPage('contact')"><span class="ico">☎</span>Contact & Help</button>
    </div>
    <div class="side-card"><div class="side-title">Your shortcuts</div><div class="muted" style="padding:8px 10px">Your groups and saved posts are available from the menu.</div></div>
@@ -248,7 +253,7 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
    <div class="side-card"><strong>Need help?</strong><p class="muted">Contact Connect Liberia support.</p><p><a href="mailto:myinternetproject2026@gmail.com">myinternetproject2026@gmail.com</a></p><p><a href="tel:+231775553191">+231 (077) 555-3191</a></p></div><div class="side-card"><strong>Connect Liberia</strong><p class="muted">Connecting people, empowering communities and bringing the world closer.</p><small class="muted">© 2026 Connect Liberia</small></div>
   </aside>
  </div>
- <nav class="bottomnav" aria-label="Main mobile navigation"><button data-page="home" aria-label="Home" onclick="showPage('home')"><b>⌂</b>Home</button><button data-page="friends" aria-label="Friends" onclick="showPage('friends')"><b>♧</b>Friends</button><button data-page="groups" aria-label="Groups and create group chat" onclick="showPage(&quot;groups&quot;)"><b>👥</b>Groups</button><button data-page="messages" aria-label="Messenger" onclick="showPage('messages')"><b>✉</b>Chat</button><button data-page="profile" aria-label="My profile" onclick="showPage('profile')"><b>◉</b>Profile</button><button data-page="watch" aria-label="Videos and Reels" onclick="showPage('watch')"><b>▷</b>Videos</button><button data-page="audio" aria-label="Audio and Podcasts" onclick="showPage('audio')"><b>♫</b>Audio</button><button data-page="music" aria-label="Music and Artists" onclick="showPage('music')"><b>🎵</b>Music</button><button data-page="marketplace" aria-label="Marketplace" onclick="showPage('marketplace')"><b>▣</b>Market</button><button data-page="creator" aria-label="Creator" onclick="showPage('creator')"><b>🎬</b>Creator</button><button data-page="radio" aria-label="Radio and Live" onclick="showPage('radio')"><b>📻</b>Radio</button><button data-page="events" aria-label="Events" onclick="showPage('events')"><b>▦</b>Events</button><button data-page="jobs" aria-label="Jobs" onclick="showPage('jobs')"><b>▤</b>Jobs</button></nav>
+ <nav class="bottomnav" aria-label="Main mobile navigation"><button data-page="home" aria-label="Home" onclick="showPage('home')"><b>⌂</b>Home</button><button data-page="friends" aria-label="Friends" onclick="showPage('friends')"><b>♧</b>Friends</button><button data-page="groups" aria-label="Groups and create group chat" onclick="showPage(&quot;groups&quot;)"><b>👥</b>Groups</button><button data-page="messages" aria-label="Messenger" onclick="showPage('messages')"><b>✉</b>Chat</button><button data-page="calls" aria-label="Internet calls" onclick="showPage('calls')"><b>☎</b>Calls</button><button data-page="profile" aria-label="My profile" onclick="showPage('profile')"><b>◉</b>Profile</button><button data-page="watch" aria-label="Videos and Reels" onclick="showPage('watch')"><b>▷</b>Videos</button><button data-page="audio" aria-label="Audio and Podcasts" onclick="showPage('audio')"><b>♫</b>Audio</button><button data-page="music" aria-label="Music and Artists" onclick="showPage('music')"><b>🎵</b>Music</button><button data-page="marketplace" aria-label="Marketplace" onclick="showPage('marketplace')"><b>▣</b>Market</button><button data-page="creator" aria-label="Creator" onclick="showPage('creator')"><b>🎬</b>Creator</button><button data-page="radio" aria-label="Radio and Live" onclick="showPage('radio')"><b>📻</b>Radio</button><button data-page="events" aria-label="Events" onclick="showPage('events')"><b>▦</b>Events</button><button data-page="jobs" aria-label="Jobs" onclick="showPage('jobs')"><b>▤</b>Jobs</button></nav>
 </div>
 <div id="toast" class="toast hidden"></div>
 
@@ -918,16 +923,109 @@ async function renderWatch(){
  }
  await loadVideos();
 }
+async function renderCalls(){
+ const root=$('featureGrid');
+ if(!currentUser){root.innerHTML='<div class="feature">Please sign in to use Connectlr Internet Calls.</div>';return}
+ root.innerHTML='<section class="call-directory-hero"><div style="font-size:12px;font-weight:900;letter-spacing:.7px">CONNECTLR · STAY CLOSE</div><h2>Internet voice & video calls</h2><p>Find Connectlr members and call them over Wi-Fi or mobile internet. Calls do not use ordinary phone airtime.</p><p style="font-size:12px;margin-top:8px">Incoming calls appear with Accept and Decline controls when you are signed in.</p></section><section class="call-directory-layout"><div class="call-directory-card"><div class="section-head"><div><h3 style="margin:0">People to call</h3><small class="muted">Search names, usernames or shared phone numbers</small></div><button class="btn btn-light" id="callDirectoryRefresh" type="button">Refresh</button></div><input class="call-directory-search" id="callDirectorySearch" type="search" placeholder="Search a member or phone number"><div id="callDirectoryList" class="call-directory-list">Loading members…</div></div><div style="display:grid;gap:14px;align-content:start"><div class="call-directory-card call-directory-settings"><h3 style="margin:0 0 5px">My calling number</h3><p class="muted" style="font-size:12px;margin:0">Add your number so people can find it if you choose. A phone number is not required to make Connectlr calls.</p><div class="field"><label for="callMyNumber">Phone number</label><input id="callMyNumber" type="tel" maxlength="25" placeholder="+231 77 000 0000"></div><div class="field"><label for="callNumberVisibility">Who can see this number?</label><select id="callNumberVisibility"><option value="private">Nobody — keep it private</option><option value="friends">Accepted friends only</option><option value="everyone">All signed-in Connectlr members</option></select></div><button class="btn btn-primary btn-block" id="saveCallNumber" type="button">Save number & privacy</button><p class="muted" id="callNumberMessage" style="font-size:12px;margin:8px 0 0">Your number is private until you choose otherwise.</p></div><div class="call-directory-card"><div class="section-head"><h3 style="margin:0">Recent calls</h3><button class="btn btn-light" id="refreshCallHistory" type="button">Refresh</button></div><div id="callHistoryList" class="muted" style="font-size:13px">Loading call history…</div></div></div></section>';
+ const list=$('callDirectoryList'),search=$('callDirectorySearch'),save=$('saveCallNumber'),historyBox=$('callHistoryList');
+ const [mine,details]=await Promise.all([
+  supabaseClient.from('call_directory').select('phone_number,visibility').eq('user_id',currentUser.id).maybeSingle(),
+  supabaseClient.from('profile_details').select('phone').eq('user_id',currentUser.id).maybeSingle()
+ ]);
+ if(mine.error)console.warn('Call number settings:',mine.error.message);
+ $('callMyNumber').value=mine.data?.phone_number||details.data?.phone||currentUser.phone||'';
+ $('callNumberVisibility').value=mine.data?.visibility||'private';
+ $('callNumberMessage').textContent=mine.data?.phone_number?'Your saved number is '+(mine.data.visibility==='private'?'private':mine.data.visibility==='friends'?'visible to accepted friends':'visible to all signed-in members')+'.':'Your number is private until you choose otherwise.';
+ save.onclick=async()=>{
+  const number=$('callMyNumber').value.trim().replace(/\s+/g,' ');
+  const visibility=$('callNumberVisibility').value;
+  if(number&&!/^\+?[0-9()\-\s]{7,25}$/.test(number))return toast('Enter a valid phone number, including country code if possible.');
+  save.disabled=true;save.textContent='Saving…';
+  try{const result=await supabaseClient.from('call_directory').upsert({user_id:currentUser.id,phone_number:number||null,visibility,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(result.error)throw result.error;
+   $('callNumberMessage').textContent=number?'Saved. '+(visibility==='private'?'Only you can see this number.':visibility==='friends'?'Accepted friends can see this number.':'All signed-in Connectlr members can see this number.'):'Your number was removed from the call directory.';
+   toast('Calling number and privacy saved.');await loadDirectory();
+  }catch(e){toast('Could not save your number: '+(e.message||'Please try again.'))}
+  finally{save.disabled=false;save.textContent='Save number & privacy'}
+ };
+ async function loadDirectory(){
+  list.textContent='Loading members…';
+  const {data:people,error}=await supabaseClient.from('profiles').select('id,username,full_name,avatar_url').neq('id',currentUser.id).order('full_name',{ascending:true}).limit(100);
+  if(error){list.textContent='Could not load members: '+error.message;return}
+  if(!people?.length){list.textContent='No other Connectlr members are available yet.';return}
+  const ids=people.map(p=>p.id);
+  const [numbers,blocked]=await Promise.all([
+   supabaseClient.from('call_directory').select('user_id,phone_number,visibility').in('user_id',ids),
+   supabaseClient.from('blocked_users').select('blocked_id').eq('blocker_id',currentUser.id)
+  ]);
+  if(numbers.error)console.warn('Some shared phone numbers could not be loaded:',numbers.error.message);
+  if(blocked.error)console.warn('Blocked member list:',blocked.error.message);
+  const numberMap=new Map((numbers.data||[]).map(x=>[x.user_id,x.phone_number]));
+  const blockedSet=new Set((blocked.data||[]).map(x=>x.blocked_id));
+  const term=search.value.trim().toLowerCase();
+  const filtered=people.filter(p=>{
+   const number=numberMap.get(p.id)||'';
+   return !term||[p.full_name,p.username,number].some(v=>String(v||'').toLowerCase().includes(term));
+  });
+  list.innerHTML='';
+  if(!filtered.length){list.textContent='No members match that search. Try a name, username or a number shared with you.';return}
+  filtered.forEach(p=>{
+   const row=document.createElement('div');row.className='call-directory-person';
+   const main=document.createElement('div');main.className='call-directory-person-main';
+   const av=document.createElement('div');av.innerHTML=avatarHTML(p);main.append(av.firstElementChild);
+   const info=document.createElement('div');info.className='call-directory-person-info';
+   const name=document.createElement('strong');name.textContent=p.full_name||p.username||'Connectlr member';
+   const user=document.createElement('small');user.textContent=p.username?'@'+p.username:'Connectlr member';
+   const number=document.createElement('small');number.textContent=numberMap.get(p.id)||'Phone number private or not added';
+   info.append(name,user,number);main.append(info);row.append(main);
+   const actions=document.createElement('div');actions.className='call-directory-actions';
+   if(blockedSet.has(p.id)){
+    const label=document.createElement('span');label.className='muted';label.textContent='You blocked this member';actions.append(label);
+    const unblock=document.createElement('button');unblock.type='button';unblock.className='btn btn-light';unblock.textContent='Unblock';unblock.onclick=async()=>{unblock.disabled=true;const result=await supabaseClient.from('blocked_users').delete().eq('blocker_id',currentUser.id).eq('blocked_id',p.id);if(result.error){toast(result.error.message);unblock.disabled=false;return}toast('Member unblocked.');await loadDirectory()};actions.append(unblock);
+   }else{
+    const voice=document.createElement('button');voice.type='button';voice.className='btn btn-primary';voice.textContent='☎ Voice';voice.onclick=()=>startConnectCall(p,'audio');
+    const video=document.createElement('button');video.type='button';video.className='btn btn-light';video.textContent='▣ Video';video.onclick=()=>startConnectCall(p,'video');
+    const block=document.createElement('button');block.type='button';block.className='btn btn-light';block.textContent='Block';block.onclick=async()=>{if(!confirm('Block '+(p.full_name||p.username||'this member')+' from contacting you?'))return;block.disabled=true;const result=await supabaseClient.from('blocked_users').insert({blocker_id:currentUser.id,blocked_id:p.id});if(result.error){toast(result.error.message);block.disabled=false;return}toast('Member blocked.');await loadDirectory()};
+    actions.append(voice,video,block);
+   }
+   row.append(actions);list.append(row);
+  });
+ }
+ async function loadHistory(){
+  historyBox.textContent='Loading call history…';
+  const {data:rows,error}=await supabaseClient.from('call_history').select('id,caller_id,receiver_id,call_type,status,started_at,duration_seconds').or('caller_id.eq.'+currentUser.id+',receiver_id.eq.'+currentUser.id).order('started_at',{ascending:false}).limit(20);
+  if(error){historyBox.textContent='Could not load call history: '+error.message;return}
+  if(!rows?.length){historyBox.textContent='Your recent calls will appear here.';return}
+  const ids=[...new Set(rows.map(x=>x.caller_id===currentUser.id?x.receiver_id:x.caller_id))];
+  const people=await supabaseClient.from('profiles').select('id,full_name,username').in('id',ids);
+  const names=new Map((people.data||[]).map(p=>[p.id,p.full_name||p.username||'Connectlr member']));
+  historyBox.innerHTML='';
+  rows.forEach(call=>{
+   const other=call.caller_id===currentUser.id?call.receiver_id:call.caller_id;
+   const row=document.createElement('div');row.className='call-history-row';
+   const icon=document.createElement('span');icon.textContent=call.call_type==='video'?'▣':'☎';icon.style.fontSize='21px';
+   const copy=document.createElement('div');copy.className='history-copy';
+   const title=document.createElement('b');title.textContent=(call.caller_id===currentUser.id?'Outgoing · ':'Incoming · ')+(names.get(other)||'Connectlr member');
+   const meta=document.createElement('small');meta.textContent=(call.call_type==='video'?'Video':'Voice')+' · '+String(call.status||'').replace(/_/g,' ')+' · '+new Date(call.started_at).toLocaleString()+(call.duration_seconds?' · '+call.duration_seconds+' sec':'');
+   copy.append(title,meta);row.append(icon,copy);
+   const again=document.createElement('button');again.type='button';again.className='btn btn-light';again.textContent='Call again';again.onclick=()=>{const p=people.data?.find(x=>x.id===other);if(p)startConnectCall(p,call.call_type==='video'?'video':'audio');else toast('This member profile is no longer available.')};row.append(again);historyBox.append(row);
+  });
+ }
+ search.addEventListener('input',()=>loadDirectory());
+ $('callDirectoryRefresh').onclick=loadDirectory;$('refreshCallHistory').onclick=loadHistory;
+ await Promise.all([loadDirectory(),loadHistory()]);
+}
+
 async function showPage(page){
  if(presenceViewTimer){clearInterval(presenceViewTimer);presenceViewTimer=null}
  $('homePage').classList.toggle('hidden',page!=='home');$('otherPage').classList.toggle('hidden',page==='home');document.querySelectorAll('.navitem').forEach(n=>n.classList.toggle('active',n.dataset.page===page));document.querySelectorAll('.bottomnav button').forEach(n=>{const active=n.dataset.page===page;n.classList.toggle('active',active);if(active)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current')});const mobileActive=document.querySelector('.bottomnav button.active');if(mobileActive&&window.matchMedia('(max-width:720px)').matches)mobileActive.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});
- const titles={profile:'My profile',friends:'Find people',groups:'Groups & communities',saved:'Saved posts',watch:'Videos & Reels',audio:'Audio & Podcasts',music:'Music & Artists',creator:'Creator Studio',marketplace:'Marketplace',radio:'Radio & Live',radioadmin:'Radio approvals',admin:'Administration',events:'Events',jobs:'Jobs',messages:'Messenger',notifications:'Notifications',contact:'Contact & Help'};
+ const titles={profile:'My profile',friends:'Find people',groups:'Groups & communities',saved:'Saved posts',watch:'Videos & Reels',audio:'Audio & Podcasts',music:'Music & Artists',creator:'Creator Studio',marketplace:'Marketplace',radio:'Radio & Live',radioadmin:'Radio approvals',admin:'Administration',events:'Events',jobs:'Jobs',messages:'Messenger',calls:'Connectlr Internet Calls',notifications:'Notifications',contact:'Contact & Help'};
  $('otherTitle').textContent=titles[page]||'Connect Liberia';$('otherDescription').textContent='';$('featureGrid').innerHTML='';
  if(page==='profile'){await renderProfile()}
  else if(page==='friends'){await renderFriends()}
  else if(page==='groups'){await renderGroups()}
  else if(page==='saved'){await renderSavedPosts()}
  else if(page==='messages'){await renderMessages()}
+ else if(page==='calls'){await renderCalls()}
  else if(page==='notifications'){await renderNotifications()}
  else if(page==='contact'){renderContact()}
  else if(page==='marketplace'){await renderMarketplace()}
