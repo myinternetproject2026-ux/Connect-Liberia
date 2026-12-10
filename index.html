@@ -518,8 +518,14 @@ async function showPublicProfile(userId){
   else{
    $('publicFollowBtn').onclick=async()=>{const b=$('publicFollowBtn');b.disabled=true;if(followState.data){const x=await supabaseClient.from('followers').delete().eq('follower_id',currentUser.id).eq('following_id',p.id);if(x.error){toast(x.error.message);b.disabled=false;return}b.textContent='Follow'}else{const x=await supabaseClient.from('followers').insert({follower_id:currentUser.id,following_id:p.id});if(x.error){toast(x.error.message);b.disabled=false;return}b.textContent='Unfollow'}};
    $('publicMessageBtn').onclick=async()=>{pendingMessageUser={id:p.id,username:p.username,full_name:p.full_name};await showPage('messages')};
-   $('publicVoiceCallBtn').onclick=()=>startConnectCall(p,'audio');
-   $('publicVideoCallBtn').onclick=()=>startConnectCall(p,'video');
+   const callPublicProfileIfShared=async type=>{
+    const {data,error}=await supabaseClient.from('call_directory').select('phone_number,visibility').eq('user_id',p.id).maybeSingle();
+    if(error){toast('Could not verify this member’s calling privacy. Please try again.');return}
+    if(!data?.phone_number?.trim()||!['friends','everyone'].includes(data.visibility)){toast('This member has not made their phone number available to you for Internet Phone calls.');return}
+    startConnectCall(p,type);
+   };
+   $('publicVoiceCallBtn').onclick=()=>callPublicProfileIfShared('audio');
+   $('publicVideoCallBtn').onclick=()=>callPublicProfileIfShared('video');
    $('publicFriendBtn').onclick=async()=>{const b=$('publicFriendBtn');b.disabled=true;if(fr?.status==='accepted'){if(!confirm('Unfriend '+(p.full_name||p.username||'this member')+'?')){b.disabled=false;return}const x=await supabaseClient.from('friend_requests').delete().eq('id',fr.id).eq('status','accepted');if(x.error){toast('Could not unfriend: '+x.error.message);b.disabled=false;return}toast('You are no longer friends.');await showPublicProfile(p.id);return}if(fr?.status==='pending'&&fr.sender_id===currentUser.id){toast('Your friend request is waiting for a response.');b.disabled=false;return}if(fr?.status==='pending'&&fr.receiver_id===currentUser.id){const x=await supabaseClient.from('friend_requests').update({status:'accepted',updated_at:new Date().toISOString()}).eq('id',fr.id).eq('status','pending');if(x.error){toast('Could not accept request: '+x.error.message);b.disabled=false;return}toast('You are now friends.');await showPublicProfile(p.id);return}const x=await supabaseClient.from('friend_requests').insert({sender_id:currentUser.id,receiver_id:p.id,status:'pending'});if(x.error){toast(x.error.message);b.disabled=false;return}toast('Friend request sent.');await showPublicProfile(p.id)};
   }
   const postBox=$('publicProfilePosts');
