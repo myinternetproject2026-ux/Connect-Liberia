@@ -1563,6 +1563,44 @@ updateAuth();
 </script>
 
 <script>
+/* Standalone fallback for the phone/email selector. Keeps this control working even if other page handlers fail. */
+(function(){
+  function applyAuthChoice(method){
+    if(method!=='phone'&&method!=='email')return;
+    const selector=document.getElementById('authMethod');
+    const field=document.getElementById('authIdentifier');
+    const label=document.getElementById('authIdentifierLabel');
+    const help=document.getElementById('authMethodHelp');
+    if(!selector||!field||!label||!help)return;
+    selector.value=method;
+    window.connectlrAuthMethod=method;
+    const phone=method==='phone';
+    label.textContent=phone?'Your phone number (include country code)':'Your email address';
+    field.type=phone?'tel':'email';
+    field.setAttribute('inputmode',phone?'tel':'email');
+    field.setAttribute('autocomplete',phone?'tel':'username');
+    field.placeholder=phone?'Example: +231770123456':'Example: name@example.com';
+    help.textContent=phone?'Enter your phone number with country code and password. No SMS code is needed.':'Enter your email address and password. Email verification is required when you sign up.';
+    document.querySelectorAll('[data-auth-method]').forEach(function(button){
+      const active=button.getAttribute('data-auth-method')===method;
+      button.classList.toggle('active',active);
+      button.setAttribute('aria-pressed',String(active));
+    });
+    const forgot=document.getElementById('forgotRow');
+    if(forgot)forgot.classList.toggle('hidden',phone||window.authMode==='recovery');
+  }
+  document.addEventListener('pointerdown',function(event){
+    const button=event.target.closest&&event.target.closest('[data-auth-method]');
+    if(button)applyAuthChoice(button.getAttribute('data-auth-method'));
+  },true);
+  document.addEventListener('click',function(event){
+    const button=event.target.closest&&event.target.closest('[data-auth-method]');
+    if(button){event.preventDefault();applyAuthChoice(button.getAttribute('data-auth-method'));}
+  },true);
+  document.addEventListener('DOMContentLoaded',function(){applyAuthChoice('phone')});
+  applyAuthChoice('phone');
+})();
+
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
