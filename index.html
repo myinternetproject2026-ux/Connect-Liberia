@@ -949,9 +949,9 @@ async function renderCalls(){
   startConnectCall(person,type);
  }
  save.onclick=async()=>{
-  const number=$('callMyNumber').value.trim().replace(/\\s+/g,' ');
+  const number=$('callMyNumber').value.trim().replace(/\s+/g,' ');
   const visibility=$('callNumberVisibility').value;
-  if(number&&!/^\\+?[0-9()\\-\\s]{7,25}$/.test(number))return toast('Enter a valid phone number, including country code if possible.');
+  if(number&&!/^\+?[0-9()\-\s]{7,25}$/.test(number))return toast('Enter a valid phone number, including country code if possible.');
   save.disabled=true;save.textContent='Saving…';
   try{const result=await supabaseClient.from('call_directory').upsert({user_id:currentUser.id,phone_number:number||null,visibility,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(result.error)throw result.error;
    $('callNumberMessage').textContent=number?'Saved. '+(visibility==='private'?'Your number is hidden from everyone else.':visibility==='friends'?'Accepted friends can find and call you.':'All signed-in Connectlr members can find and call you.'):'Your number was removed from the Internet Phone directory.';
