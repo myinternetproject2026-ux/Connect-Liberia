@@ -88,7 +88,7 @@
     };
     return pc;
   }
-  async function startConnectCall(person,type) {
+  async function startConnectCall(person,type,callSource='messenger') {
     if(active){notify('Please finish your current call first.');return;}
     const personName=person.full_name||person.username||'Member';
     showCall(personName, 'Preparing your '+(type==='video'?'camera and microphone':'microphone')+'…', false, type);
@@ -101,7 +101,7 @@
     try{
       media=await navigator.mediaDevices.getUserMedia({audio:true,video:type==='video'});
       setStatus('Starting secure call…');
-      const {data:row,error}=await supabaseClient.from('call_history').insert({caller_id:currentUser.id,receiver_id:person.id,call_type:type==='video'?'video':'voice',status:'initiated'}).select().single();
+      const {data:row,error}=await supabaseClient.from('call_history').insert({caller_id:currentUser.id,receiver_id:person.id,call_type:type==='video'?'video':'voice',call_source:callSource==='phone'?'phone':'messenger',status:'initiated'}).select().single();
       if(error)throw error;
       callRow=row;
       active={id:row.id,type,person,role:'caller',localStream:media,pc:null,channel:null,startedAt:null};
@@ -126,7 +126,7 @@
     const {data:caller}=await supabaseClient.from('profiles').select('id,username,full_name').eq('id',row.caller_id).maybeSingle();
     if(active){return;}
     active={id:row.id,type:row.call_type==='video'?'video':'audio',person:caller||{full_name:'Connect Liberia member'},role:'receiver',row,channel:null,pc:null,localStream:null,startedAt:null};
-    showCall((caller?.full_name||caller?.username||'Connect Liberia member')+' is calling',active.type==='video'?'Incoming video call':'Incoming voice call',true,active.type);
+    showCall((row.call_source==='phone'?'Connectlr Phone · ':'Messenger · ')+(caller?.full_name||caller?.username||'Connectlr member')+' is calling',active.type==='video'?'Incoming video call':'Incoming voice call',true,active.type);
     active.incomingTimer=setTimeout(()=>{if(active?.id===row.id&&!active.startedAt)finishCall('missed',true)},45000);
   }
   async function acceptIncoming() {
