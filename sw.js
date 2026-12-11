@@ -1,11 +1,12 @@
-const CACHE_VERSION = 'connectlr-offline-v7';
+const CACHE_VERSION = 'connectlr-offline-v8';
 const SHELL = [
   '/',
   '/index.html',
   '/offline.html',
   '/manifest.webmanifest',
   '/app-icon.svg',
-  '/calls.js'
+  '/calls.js',
+  '/phone.js'
 ];
 
 self.addEventListener('install', event => {
