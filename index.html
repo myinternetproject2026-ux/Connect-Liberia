@@ -257,6 +257,13 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
 @media(max-width:560px){#authView .auth-brand .brand-mark{width:76px!important;height:76px!important;min-width:76px;font-size:42px!important;border-radius:20px!important}#authView .auth-brand h1{font-size:41px!important}}
 @media(max-height:760px) and (max-width:720px){#authView .auth-brand .brand-mark{width:66px!important;height:66px!important;min-width:66px;font-size:36px!important}#authView .auth-brand h1{font-size:36px!important}}
 
+
+/* Reliable touch and click handling for sign-in method buttons */
+#authView .auth-method-choices{position:relative;z-index:5;pointer-events:auto}
+#authView .auth-method-choice{position:relative;z-index:6;display:flex!important;width:100%;min-height:54px;pointer-events:auto!important;touch-action:manipulation;cursor:pointer}
+#authView .auth-method-choice *{pointer-events:none}
+#authView .auth-method-choice:active{transform:scale(.99)}
+
 </style>
 
 <meta name="description" content="Connectlr — your world, connected. Connect with people, share updates, message, and discover businesses across Liberia and beyond.">
@@ -278,7 +285,7 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
  <section class="card auth-card">
   <div class="auth-brand"><div class="brand-mark" aria-label="Connectlr C symbol">C</div><h1>Connect<span style="color:var(--green2)">lr</span></h1><p>Your people. Your stories. Your world.</p></div>
   <form id="authForm">
-   <div class="field"><label>Choose your sign-up or log-in method</label><div class="auth-method-choices" role="group" aria-label="Choose phone or email"><button type="button" class="auth-method-choice phone-choice active" data-auth-method="phone" aria-pressed="true"><span class="auth-method-icon">📱</span><span><b>Use Phone Number</b><small>Phone number + password</small></span></button><button type="button" class="auth-method-choice email-choice" data-auth-method="email" aria-pressed="false"><span class="auth-method-icon">✉️</span><span><b>Use Email</b><small>Email address + password</small></span></button></div>   <select id="authMethod" autocomplete="off" class="hidden" aria-hidden="true" tabindex="-1"><option value="phone" selected>Phone number + password</option><option value="email">Email address + password</option></select><small class="muted" id="authMethodHelp">Choose Email or Phone Number, then enter your details below.</small></div>
+   <div class="field"><label>Choose your sign-up or log-in method</label><div class="auth-method-choices" role="group" aria-label="Choose phone or email"><button type="button" class="auth-method-choice phone-choice active" data-auth-method="phone" aria-pressed="true" onclick="window.selectAuthMethod&&window.selectAuthMethod(\'phone\');return false"><span class="auth-method-icon">📱</span><span><b>Use Phone Number</b><small>Phone number + password</small></span></button><button type="button" class="auth-method-choice email-choice" data-auth-method="email" aria-pressed="false" onclick="window.selectAuthMethod&&window.selectAuthMethod(\'email\');return false"><span class="auth-method-icon">✉️</span><span><b>Use Email</b><small>Email address + password</small></span></button></div>   <select id="authMethod" autocomplete="off" class="hidden" aria-hidden="true" tabindex="-1"><option value="phone" selected>Phone number + password</option><option value="email">Email address + password</option></select><small class="muted" id="authMethodHelp">Choose Email or Phone Number, then enter your details below.</small></div>
    <div class="field"><label id="authIdentifierLabel" for="authIdentifier">Your phone number (include country code)</label><input id="authIdentifier" type="tel" inputmode="tel" autocomplete="tel" placeholder="Example: +231770123456" required></div>
    <div class="field" id="authPasswordField"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required></div>
    <label class="remember-login"><input id="rememberLogin" type="checkbox" checked> <span><b>Remember me on this device</b><small>Keep me signed in when I return.</small></span></label>
