@@ -1,4 +1,4 @@
-name: Build Connect Liberia Android APK
+name: Build Connectlr Android APK
 on:
   workflow_dispatch:
   push:
@@ -23,13 +23,19 @@ jobs:
       - run: node scripts/patch-mobile-permissions.mjs
       - run: npx cap sync android
       - run: cd android && ./gradlew assembleDebug
+      - name: Verify APK package and signature
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner" verify --verbose "$APK"
+          "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/aapt" dump badging "$APK" | grep -F "package: name='com.connectliberia.app'"
+          cp "$APK" connectlr.apk
+          sha256sum connectlr.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: connect-liberia-android-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: connectlr-android-apk
+          path: connectlr.apk
           if-no-files-found: error
-      - name: Prepare public download
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk connectlr.apk
       - name: Publish latest Android APK
         uses: softprops/action-gh-release@v2
         with:
