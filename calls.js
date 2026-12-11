@@ -216,7 +216,7 @@
   async function pollIncomingCalls(){
     if(!supabaseClient||!currentUser||active||document.visibilityState==='hidden')return;
     const cutoff=new Date(Date.now()-2*60*1000).toISOString();
-    const {data,error}=await supabaseClient.from('call_history').select('id,caller_id,receiver_id,call_type,status,started_at').eq('receiver_id',currentUser.id).eq('status','initiated').gte('started_at',cutoff).order('started_at',{ascending:false}).limit(5);
+    const {data,error}=await supabaseClient.from('call_history').select('id,caller_id,receiver_id,call_type,call_source,status,started_at').eq('receiver_id',currentUser.id).eq('status','initiated').gte('started_at',cutoff).order('started_at',{ascending:false}).limit(5);
     if(error){console.warn('Incoming call check:',error.message);return;}
     for(const row of (data||[])){if(!active)await handleIncoming(row);}
   }
