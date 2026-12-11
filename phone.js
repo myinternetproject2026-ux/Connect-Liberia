@@ -150,10 +150,50 @@
     async function dial(){
       const target=normalized(input.value);
       if(!target){toast('Enter a phone number first.');return;}
-      const matches=contacts.filter(person=>normalized(person.phone_number)===target);
-      if(matches.length===1){startConnectCall(matches[0],'audio','phone');return;}
-      if(matches.length>1){toast('More than one Connectlr account uses this number. Please choose the person in Contacts.');setTab('contacts');return;}
-      toast('This number is not available as a shared Connectlr contact. Calling ordinary MTN or Orange numbers is not connected yet; that requires an operator agreement.');
+      hint.textContent='Finding the Connectlr account…';
+      const button=document.getElementById('phoneCallButton');
+      button.disabled=true;
+      try{
+        // Query the privacy-filtered directory directly so dialing a public number
+        // does not depend on the contact list being loaded or its display limit.
+        const {data:rows,error}=await supabaseClient.from('call_directory')
+          .select('user_id,phone_number,visibility')
+          .neq('user_id',currentUser.id)
+          .limit(1000);
+        if(error)throw error;
+        const matches=(rows||[]).filter(row=>row.phone_number&&normalized(row.phone_number)===target);
+        const unique=[...new Map(matches.map(row=>[row.user_id,row])).values()];
+        if(unique.length===0){
+          hint.textContent='No public Connectlr account was found for this number.';
+          toast('No Connectlr account with this shared number was found. Ordinary MTN/Orange calls need a separate operator connection.');
+          return;
+        }
+        if(unique.length>1){
+          hint.textContent='More than one account matches this number.';
+          toast('More than one Connectlr account uses this number. Please choose the person in Contacts.');
+          setTab('contacts');return;
+        }
+        const personId=unique[0].user_id;
+        const [personResult,blockedResult]=await Promise.all([
+          supabaseClient.from('profiles').select('id,username,full_name,avatar_url').eq('id',personId).maybeSingle(),
+          supabaseClient.from('blocked_users').select('blocked_id').eq('blocker_id',currentUser.id)
+        ]);
+        if(personResult.error)throw personResult.error;
+        if(blockedResult.error)throw blockedResult.error;
+        if((blockedResult.data||[]).some(row=>row.blocked_id===personId)){
+          toast('You have blocked this member. Unblock them before calling.');return;
+        }
+        if(!personResult.data){toast('The Connectlr account could not be found.');return;}
+        const person={...personResult.data,phone_number:unique[0].phone_number};
+        hint.textContent='Calling '+(person.full_name||person.username||'Connectlr member')+'…';
+        startConnectCall(person,'audio','phone');
+      }catch(error){
+        console.warn('Connectlr Phone number lookup failed:',error);
+        hint.textContent='Could not look up this number.';
+        toast('Could not look up this number. Please try again.');
+      }finally{
+        button.disabled=false;
+      }
     }
     document.getElementById('phoneCallButton').onclick=dial;
     input.addEventListener('keydown',event=>{if(event.key==='Enter')dial();});
