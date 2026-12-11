@@ -1,28 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <clipPath id="round"><rect width="512" height="512" rx="92"/></clipPath>
-    <linearGradient id="blue" x2="0" y2="1"><stop stop-color="#0754c8"/><stop offset="1" stop-color="#001d68"/></linearGradient>
-    <linearGradient id="red" x2="0" y2="1"><stop stop-color="#f52b3b"/><stop offset="1" stop-color="#b90020"/></linearGradient>
+    <clipPath id="round"><rect width="512" height="512" rx="112"/></clipPath>
+    <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0754c8"/><stop offset="1" stop-color="#001b62"/></linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff3448"/><stop offset="1" stop-color="#c90025"/></linearGradient>
   </defs>
   <g clip-path="url(#round)">
     <rect width="512" height="512" fill="#fff"/>
-    <g opacity=".98">
-      <rect y="0" width="512" height="43" fill="#c8102e"/><rect y="43" width="512" height="43" fill="#fff"/>
-      <rect y="86" width="512" height="43" fill="#c8102e"/><rect y="129" width="512" height="43" fill="#fff"/>
-      <rect y="172" width="512" height="43" fill="#c8102e"/><rect y="215" width="512" height="43" fill="#fff"/>
-      <rect y="258" width="512" height="43" fill="#c8102e"/><rect y="301" width="512" height="43" fill="#fff"/>
-      <rect width="218" height="215" fill="#0038a8"/>
-      <path d="m109 30 20 58h61l-49 36 19 59-51-36-51 36 19-59-49-36h61z" fill="#fff"/>
-    </g>
-    <path d="M0 335 Q256 282 512 335 V512 H0Z" fill="url(#blue)"/>
-    <path d="M0 335 Q256 282 512 335" fill="none" stroke="#fff" stroke-width="9"/>
-    <g fill="#fff" stroke="#0038a8" stroke-width="5">
-      <circle cx="151" cy="286" r="24"/><circle cx="256" cy="270" r="29"/><circle cx="361" cy="286" r="24"/>
-      <path d="M108 335q4-42 43-42t43 42z"/><path d="M205 335q4-48 51-48t51 48z"/><path d="M318 335q4-42 43-42t43 42z"/>
-    </g>
-    <path d="M181 235q75-72 150 0M204 251q52-48 104 0" fill="none" stroke="#0038a8" stroke-width="13" stroke-linecap="round"/>
-    <text x="256" y="411" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="67" font-weight="800" letter-spacing="-3" fill="#fff">Connect<tspan fill="#ff2638">LR</tspan></text>
-    <path d="M85 429 Q256 450 427 429" fill="none" stroke="#ef233c" stroke-width="8" stroke-linecap="round"/>
-    <text x="256" y="472" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" letter-spacing="1.5" fill="#fff">LIBERIA CONNECTS HERE</text>
+    <path d="M0 0h512v105H0z" fill="#c8102e"/>
+    <path d="M0 105h512v50H0z" fill="#fff"/>
+    <path d="M0 155h512v74H0z" fill="#c8102e"/>
+    <path d="M0 229h512v50H0z" fill="#fff"/>
+    <path d="M0 279h512v233H0z" fill="url(#blue)"/>
+    <path d="M0 0h190v190H0z" fill="#0038a8"/>
+    <path d="m95 31 18 52h55l-44 32 17 53-46-33-46 33 17-53-44-32h55z" fill="#fff"/>
+    <circle cx="275" cy="275" r="184" fill="#fff" opacity=".97"/>
+    <path d="M351 177a125 125 0 1 0 0 196" fill="none" stroke="url(#red)" stroke-width="72" stroke-linecap="round"/>
+    <path d="M352 177a125 125 0 0 0-98-49" fill="none" stroke="#0038a8" stroke-width="16" stroke-linecap="round"/>
+    <path d="M352 373a125 125 0 0 0 0-196" fill="none" stroke="#0038a8" stroke-width="16" stroke-linecap="round"/>
+    <path d="M0 432q256-70 512 0v80H0z" fill="#0038a8"/>
+    <path d="M0 432q256-70 512 0" fill="none" stroke="#fff" stroke-width="9"/>
   </g>
 </svg>
