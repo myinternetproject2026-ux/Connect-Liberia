@@ -137,6 +137,19 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
 
 /* Connectlr Opinion Polls */
 .opinion-poll-form{display:grid;gap:10px}.opinion-poll-form input,.opinion-poll-form textarea,.opinion-poll-form select{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--soft);color:var(--ink);font:inherit}.opinion-poll-option-editor{display:flex;gap:8px;align-items:center}.opinion-poll-option-editor input{flex:1;min-width:0}.opinion-poll-option-editor button{flex:none}.opinion-poll-card{border:1px solid var(--line);border-radius:15px;padding:15px;background:var(--card);min-width:0}.opinion-poll-card h3{margin:8px 0;font-size:18px;overflow-wrap:anywhere}.opinion-poll-meta{display:flex;gap:7px;flex-wrap:wrap;color:var(--muted);font-size:12px}.opinion-poll-answer{display:flex;gap:9px;align-items:center;padding:9px;border:1px solid var(--line);border-radius:10px;margin:7px 0;cursor:pointer}.opinion-poll-answer input{accent-color:#0038a8}.opinion-poll-result{margin:10px 0}.opinion-poll-result-head{display:flex;justify-content:space-between;gap:10px;font-size:13px}.opinion-poll-bar{height:10px;border-radius:20px;background:var(--soft);overflow:hidden;margin-top:5px}.opinion-poll-bar span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#0038a8,#c8102e)}.opinion-poll-status{font-size:11px;font-weight:800;border-radius:20px;padding:5px 9px;background:#eaf0fb;color:#173c80}.opinion-poll-empty{padding:18px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}@media(max-width:560px){.opinion-poll-card{padding:12px}.opinion-poll-card h3{font-size:16px}}
+
+/* Make the Android app download easy to notice on the sign-in screen */
+.connectlr-download-card{margin-top:18px!important;padding:22px 20px 18px!important;text-align:center;border:2px solid #c8102e!important;border-top:7px solid #c8102e!important;background:linear-gradient(145deg,#fff 0%,#f0f5ff 100%);box-shadow:0 8px 25px #0038a826!important;position:relative;overflow:hidden}
+.connectlr-download-badge{display:inline-block;background:#0038a8;color:#fff;border-radius:30px;padding:7px 13px;font-size:11px;font-weight:900;letter-spacing:.7px}
+.connectlr-download-symbol{display:grid;place-items:center;width:54px;height:54px;margin:13px auto 7px;border-radius:17px;background:#0038a8;color:#fff;border:4px solid #c8102e;font-size:31px;font-weight:950;box-shadow:0 4px 12px #0038a833}
+.connectlr-download-card h2{margin:5px 0 7px;font-size:22px;line-height:1.2;color:#172033}
+.connectlr-download-copy{max-width:390px;margin:0 auto 16px;color:#4d5b70;font-size:14px}
+.connectlr-download-button{display:flex;align-items:center;justify-content:center;min-height:58px;width:100%;padding:14px 16px;border-radius:12px;background:#c8102e;color:#fff!important;font-size:16px;font-weight:950;letter-spacing:.25px;text-align:center;box-shadow:0 5px 0 #8f0b20,0 8px 17px #c8102e35;transition:transform .15s ease,background .15s ease}
+.connectlr-download-button:hover{background:#a90d27;transform:translateY(-1px)}
+.connectlr-download-button:focus-visible{outline:3px solid #0038a8;outline-offset:4px}
+.connectlr-download-platform{margin:11px 0 4px;color:#0038a8;font-size:12px;font-weight:850}
+.connectlr-download-help{max-width:420px;margin:8px auto 0;color:#657184;font-size:11px;line-height:1.5}
+@media(max-width:560px){.connectlr-download-card{margin-top:14px!important;padding:19px 15px 16px!important}.connectlr-download-card h2{font-size:20px}.connectlr-download-button{min-height:60px;font-size:15px}}
 </style>
 
 <meta name="description" content="Connectlr — your world, connected. Connect with people, share updates, message, and discover businesses across Liberia and beyond.">
@@ -173,11 +186,14 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
   <p class="fineprint" style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px">Need help? <a href="mailto:myinternetproject2026@gmail.com">Email support</a> · <svg role="img" aria-label="Flag of Liberia" width="30" height="19" viewBox="0 0 30 19" style="display:inline-block;vertical-align:middle;flex:none;border:1px solid #ddd;border-radius:2px"><rect width="30" height="19" fill="#fff"/><path fill="#bf0a30" d="M0 0h30v1.73H0zm0 3.46h30v1.73H0zm0 6.92h30v1.73H0zm0 3.46h30v1.73H0zm0 3.46h30V19H0z"/><rect width="11" height="10.4" fill="#002868"/><path fill="#fff" d="m5.5 1.6 1.05 2.55 2.75.15-2.12 1.75.72 2.65L5.5 7.2 3.1 8.7l.72-2.65L1.7 4.3l2.75-.15z"/></svg> <a href="tel:+231775553191">Call +231 (077) 555-3191</a></p>
  </section>
 
-  <section class="card connectlr-download-card" style="margin-top:14px;text-align:center;padding:20px;border-top:4px solid #c8102e">
-   <h2 style="margin:0 0 7px;font-size:19px">Get the Connectlr Android App</h2>
-   <p style="margin:0 0 14px;color:var(--muted);font-size:13px">Install Connectlr on your Android phone for quick access to your community.</p>
-   <a class="btn btn-primary btn-block" style="display:block;text-align:center" href="https://github.com/myinternetproject2026-ux/Connect-Liberia/releases/download/android-latest/connectlr.apk">⬇ Download Connectlr App (Android)</a>
-   <p class="fineprint" style="margin-bottom:0">After downloading, open the file and follow Android's installation instructions. If asked, allow your browser to install apps from this source.</p>
+  <section class="card connectlr-download-card" aria-labelledby="connectlr-download-title">
+   <div class="connectlr-download-badge">📲 ANDROID APP AVAILABLE</div>
+   <div class="connectlr-download-symbol" aria-hidden="true">C</div>
+   <h2 id="connectlr-download-title">Get the Connectlr Android App</h2>
+   <p class="connectlr-download-copy">Take Connectlr with you. Install the app on your Android phone for quick, easy access to your community.</p>
+   <a class="connectlr-download-button" href="https://github.com/myinternetproject2026-ux/Connect-Liberia/releases/download/android-latest/connectlr.apk">⬇ &nbsp; DOWNLOAD CONNECTLR APP</a>
+   <p class="connectlr-download-platform">For Android phones</p>
+   <p class="connectlr-download-help">After downloading, open the APK file and follow Android's installation instructions. If asked, allow your browser to install apps from this source.</p>
   </section>
 </div>
 
