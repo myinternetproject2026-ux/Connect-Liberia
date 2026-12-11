@@ -205,7 +205,7 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
     <button class="navitem" data-page="polls" onclick="showPage('polls')"><span class="ico">📊</span>Opinion Polls</button>
     <button class="navitem" data-page="jobs" onclick="showPage('jobs')"><span class="ico">▤</span>Jobs</button>
     <button class="navitem" data-page="messages" onclick="showPage('messages')"><span class="ico">✉</span>Messenger</button>
-    <button class="navitem" data-page="calls" onclick="showPage('calls')"><span class="ico">☎</span>Internet Calls</button>
+    <button class="navitem" data-page="calls" onclick="showPage('calls')"><span class="ico">☎</span>Phone</button>
      <button class="navitem" data-page="contact" onclick="showPage('contact')"><span class="ico">☎</span>Contact & Help</button>
    </div>
    <div class="side-card"><div class="side-title">Your shortcuts</div><div class="muted" style="padding:8px 10px">Your groups and saved posts are available from the menu.</div></div>
@@ -257,7 +257,7 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
    <div class="side-card"><strong>Need help?</strong><p class="muted">Contact Connect Liberia support.</p><p><a href="mailto:myinternetproject2026@gmail.com">myinternetproject2026@gmail.com</a></p><p><a href="tel:+231775553191">+231 (077) 555-3191</a></p></div><div class="side-card"><strong>Connect Liberia</strong><p class="muted">Connecting people, empowering communities and bringing the world closer.</p><small class="muted">© 2026 Connect Liberia</small></div>
   </aside>
  </div>
- <nav class="bottomnav" aria-label="Main mobile navigation"><button data-page="home" aria-label="Home" onclick="showPage('home')"><b>⌂</b>Home</button><button data-page="friends" aria-label="Friends" onclick="showPage('friends')"><b>♧</b>Friends</button><button data-page="groups" aria-label="Groups and create group chat" onclick="showPage(&quot;groups&quot;)"><b>👥</b>Groups</button><button data-page="messages" aria-label="Messenger" onclick="showPage('messages')"><b>✉</b>Chat</button><button data-page="calls" aria-label="Internet calls" onclick="showPage('calls')"><b>☎</b>Calls</button><button data-page="profile" aria-label="My profile" onclick="showPage('profile')"><b>◉</b>Profile</button><button data-page="watch" aria-label="Videos and Reels" onclick="showPage('watch')"><b>▷</b>Videos</button><button data-page="audio" aria-label="Audio and Podcasts" onclick="showPage('audio')"><b>♫</b>Audio</button><button data-page="music" aria-label="Music and Artists" onclick="showPage('music')"><b>🎵</b>Music</button><button data-page="marketplace" aria-label="Marketplace" onclick="showPage('marketplace')"><b>▣</b>Market</button><button data-page="creator" aria-label="Creator" onclick="showPage('creator')"><b>🎬</b>Creator</button><button data-page="radio" aria-label="Radio and Live" onclick="showPage('radio')"><b>📻</b>Radio</button><button data-page="events" aria-label="Events" onclick="showPage('events')"><b>▦</b>Events</button><button data-page="polls" aria-label="Opinion Polls" onclick="showPage('polls')"><b>📊</b>Polls</button><button data-page="jobs" aria-label="Jobs" onclick="showPage('jobs')"><b>▤</b>Jobs</button></nav>
+ <nav class="bottomnav" aria-label="Main mobile navigation"><button data-page="home" aria-label="Home" onclick="showPage('home')"><b>⌂</b>Home</button><button data-page="friends" aria-label="Friends" onclick="showPage('friends')"><b>♧</b>Friends</button><button data-page="groups" aria-label="Groups and create group chat" onclick="showPage(&quot;groups&quot;)"><b>👥</b>Groups</button><button data-page="messages" aria-label="Messenger" onclick="showPage('messages')"><b>✉</b>Chat</button><button data-page="calls" aria-label="Phone" onclick="showPage('calls')"><b>☎</b>Phone</button><button data-page="profile" aria-label="My profile" onclick="showPage('profile')"><b>◉</b>Profile</button><button data-page="watch" aria-label="Videos and Reels" onclick="showPage('watch')"><b>▷</b>Videos</button><button data-page="audio" aria-label="Audio and Podcasts" onclick="showPage('audio')"><b>♫</b>Audio</button><button data-page="music" aria-label="Music and Artists" onclick="showPage('music')"><b>🎵</b>Music</button><button data-page="marketplace" aria-label="Marketplace" onclick="showPage('marketplace')"><b>▣</b>Market</button><button data-page="creator" aria-label="Creator" onclick="showPage('creator')"><b>🎬</b>Creator</button><button data-page="radio" aria-label="Radio and Live" onclick="showPage('radio')"><b>📻</b>Radio</button><button data-page="events" aria-label="Events" onclick="showPage('events')"><b>▦</b>Events</button><button data-page="polls" aria-label="Opinion Polls" onclick="showPage('polls')"><b>📊</b>Polls</button><button data-page="jobs" aria-label="Jobs" onclick="showPage('jobs')"><b>▤</b>Jobs</button></nav>
 </div>
 <div id="toast" class="toast hidden"></div>
 
@@ -1040,7 +1040,7 @@ async function renderCalls(){
 async function showPage(page){
  if(presenceViewTimer){clearInterval(presenceViewTimer);presenceViewTimer=null}
  $('homePage').classList.toggle('hidden',page!=='home');$('otherPage').classList.toggle('hidden',page==='home');document.querySelectorAll('.navitem').forEach(n=>n.classList.toggle('active',n.dataset.page===page));document.querySelectorAll('.bottomnav button').forEach(n=>{const active=n.dataset.page===page;n.classList.toggle('active',active);if(active)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current')});const mobileActive=document.querySelector('.bottomnav button.active');if(mobileActive&&window.matchMedia('(max-width:720px)').matches)mobileActive.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});
- const titles={profile:'My profile',friends:'Find people',groups:'Groups & communities',saved:'Saved posts',watch:'Videos & Reels',audio:'Audio & Podcasts',music:'Music & Artists',creator:'Creator Studio',marketplace:'Marketplace',radio:'Radio & Live',radioadmin:'Radio approvals',admin:'Administration',events:'Events',jobs:'Jobs',messages:'Messenger',calls:'Connectlr Internet Calls',polls:'Opinion Polls',notifications:'Notifications',contact:'Contact & Help'};
+ const titles={profile:'My profile',friends:'Find people',groups:'Groups & communities',saved:'Saved posts',watch:'Videos & Reels',audio:'Audio & Podcasts',music:'Music & Artists',creator:'Creator Studio',marketplace:'Marketplace',radio:'Radio & Live',radioadmin:'Radio approvals',admin:'Administration',events:'Events',jobs:'Jobs',messages:'Messenger',calls:'Connectlr Phone',polls:'Opinion Polls',notifications:'Notifications',contact:'Contact & Help'};
  $('otherTitle').textContent=titles[page]||'Connect Liberia';$('otherDescription').textContent='';$('featureGrid').innerHTML='';
  if(page==='profile'){await renderProfile()}
  else if(page==='friends'){await renderFriends()}
@@ -1607,7 +1607,8 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 </script>
 
 <script src="/creator-studio.js"></script>
-<script src="/calls.js?v=8"></script>
+<script src="/calls.js?v=9"></script>
+<script src="/phone.js?v=1"></script>
 <script src="/group-calls.js?v=2"></script>
 <script>
 /* ConnectLR offline tools entry point and connection notice. */
