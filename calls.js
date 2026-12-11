@@ -32,6 +32,10 @@
   }
   function setStatus(s) { if ($c('clCallStatus')) $c('clCallStatus').textContent=s; }
 
+  function mediaConstraints(type){
+    const lowData=!!(currentUser&&localStorage.getItem('connectlr-messenger-low-data-'+currentUser.id)==='on');
+    return {audio:true,video:type==='video'?{width:{ideal:lowData?320:1280},height:{ideal:lowData?240:720},frameRate:{ideal:lowData?12:24}}:false};
+  }
   async function getTurnServers() {
     const {data,error} = await supabaseClient.functions.invoke('turn-credentials',{body:{}});
     if (error) throw new Error('Could not obtain secure call connection settings. '+error.message);
@@ -99,7 +103,7 @@
     }
     let media=null, callRow=null;
     try{
-      media=await navigator.mediaDevices.getUserMedia({audio:true,video:type==='video'});
+      media=await navigator.mediaDevices.getUserMedia(mediaConstraints(type));
       setStatus('Starting secure call…');
       const {data:row,error}=await supabaseClient.from('call_history').insert({caller_id:currentUser.id,receiver_id:person.id,call_type:type==='video'?'video':'voice',call_source:callSource==='phone'?'phone':'messenger',status:'initiated'}).select().single();
       if(error)throw error;
@@ -135,7 +139,7 @@
       $c('clAccept').disabled=true;$c('clReject').disabled=true;
       setStatus('Preparing your '+(active.type==='video'?'camera and microphone':'microphone')+'…');
       clearTimeout(active.incomingTimer);
-      active.localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:active.type==='video'});
+      active.localStream=await navigator.mediaDevices.getUserMedia(mediaConstraints(active.type));
       $c('clLocalVideo').srcObject=active.localStream;
       active.channel=await subscribeCallChannel(active.id);
       $c('clIncomingActions').style.display='none';$c('clCallVideos').style.display='grid';$c('clCallButtons').style.display='flex';
