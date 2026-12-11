@@ -1,7 +1,7 @@
 {
-  "name": "Connect Liberia",
-  "short_name": "Connect Liberia",
-  "description": "Your world, connected.",
+  "name": "Connectlr",
+  "short_name": "Connectlr",
+  "description": "Connect with your people, share stories, and discover Liberia.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
