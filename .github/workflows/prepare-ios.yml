@@ -2,7 +2,7 @@ name: Prepare Connect Liberia iOS project
 on:
   workflow_dispatch:
   push:
-    paths: ['index.html','calls.js','package.json','capacitor.config.ts','scripts/**','mobile-assets/**','app-icon.svg','.github/workflows/prepare-ios.yml']
+    paths: ['index.html','calls.js','phone.js','package.json','capacitor.config.ts','scripts/**','mobile-assets/**','app-icon.svg','.github/workflows/prepare-ios.yml']
 jobs:
   prepare:
     runs-on: macos-latest
