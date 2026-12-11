@@ -704,13 +704,19 @@ async function renderMessages(){
  const root=$('featureGrid');
  if(!currentUser){root.innerHTML='<div class="feature">Please sign in to use Messenger.</div>';return}
  if(messageChannel){await supabaseClient.removeChannel(messageChannel);messageChannel=null}
- root.innerHTML='<section class="messenger-hub" style="grid-column:1/-1"><div><h3>💬 Connectlr Communication Centre</h3><p class="muted">Messages, voice calls and video calls together in one place.</p></div><div class="messenger-hub-actions"><button type="button" class="btn btn-primary" id="messengerTabMessages">✉ Messages</button><button type="button" class="btn btn-light" onclick="showPage(&quot;groups&quot;)">👥 Create group chat</button><button type="button" class="btn btn-light" id="messengerTabAudio">☎ Voice call</button><button type="button" class="btn btn-light" id="messengerTabVideo">▣ Video call</button><button type="button" class="btn btn-light" id="messengerSoundToggle" aria-pressed="true">🔊 Reaction sounds: On</button></div></section><section class="messenger-shell" style="grid-column:1/-1"><aside class="messenger-people"><h3>💬 Your people</h3><p class="muted" style="font-size:12px;margin:0 0 10px">Choose a member, then message or start a free audio/video call.</p><input id="messageSearch" class="input" placeholder="Search people" aria-label="Find a member"><div id="messagePeople" class="messenger-people-list"></div></aside><section class="messenger-chat"><div id="messageConversation" style="display:flex;flex:1;flex-direction:column"><div class="messenger-chat-body" style="display:grid;place-items:center;text-align:center;color:#526071"><div><div style="font-size:42px">💙❤️</div><b>Your messages</b><p>Choose a person to start chatting.</p><span>🇱🇷 Liberia, connected with love</span></div></div></div></section></section>'; 
+ root.innerHTML='<section class="messenger-hub" style="grid-column:1/-1"><div><h3>💬 Connectlr Communication Centre</h3><p class="muted">Messages, voice calls and video calls together in one place.</p></div><div class="messenger-hub-actions"><button type="button" class="btn btn-primary" id="messengerTabMessages">✉ Messages</button><button type="button" class="btn btn-light" onclick="showPage(&quot;groups&quot;)">👥 Create group chat</button><button type="button" class="btn btn-light" id="messengerTabAudio">☎ Voice call</button><button type="button" class="btn btn-light" id="messengerTabVideo">▣ Video call</button><button type="button" class="btn btn-light" id="messengerSoundToggle" aria-pressed="true">🔊 Reaction sounds: On</button><button type="button" class="btn btn-light" id="messengerLowDataToggle" aria-pressed="false">📶 Low-data video: Off</button></div></section><section class="messenger-call-history" style="grid-column:1/-1;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:13px"><div class="section-head"><div><b>Recent Messenger calls</b><small class="muted" style="display:block">Messenger voice and video history only</small></div><button type="button" class="btn btn-light" id="messengerRefreshCalls">Refresh</button></div><div id="messengerCallHistory" class="muted" style="font-size:13px">Loading Messenger calls…</div></section><section class="messenger-shell" style="grid-column:1/-1"><aside class="messenger-people"><h3>💬 Your people</h3><p class="muted" style="font-size:12px;margin:0 0 10px">Choose a member, then message or start a free audio/video call.</p><input id="messageSearch" class="input" placeholder="Search people" aria-label="Find a member"><div id="messagePeople" class="messenger-people-list"></div></aside><section class="messenger-chat"><div id="messageConversation" style="display:flex;flex:1;flex-direction:column"><div class="messenger-chat-body" style="display:grid;place-items:center;text-align:center;color:#526071"><div><div style="font-size:42px">💙❤️</div><b>Your messages</b><p>Choose a person to start chatting.</p><span>🇱🇷 Liberia, connected with love</span></div></div></div></section></section>'; 
  const soundToggle=$('messengerSoundToggle');
  const soundKey='connectlr-reaction-sounds-'+currentUser.id;
  const soundEnabled=()=>localStorage.getItem(soundKey)!=='off';
  const updateSoundToggle=()=>{soundToggle.textContent=soundEnabled()?'🔊 Reaction sounds: On':'🔇 Reaction sounds: Off';soundToggle.setAttribute('aria-pressed',String(soundEnabled()))};
  updateSoundToggle();
  soundToggle.onclick=()=>{localStorage.setItem(soundKey,soundEnabled()?'off':'on');updateSoundToggle()};
+ const lowDataToggle=$('messengerLowDataToggle');
+ const lowDataKey='connectlr-messenger-low-data-'+currentUser.id;
+ const lowDataEnabled=()=>localStorage.getItem(lowDataKey)==='on';
+ const updateLowDataToggle=()=>{lowDataToggle.textContent=lowDataEnabled()?'📶 Low-data video: On':'📶 Low-data video: Off';lowDataToggle.setAttribute('aria-pressed',String(lowDataEnabled()))};
+ updateLowDataToggle();
+ lowDataToggle.onclick=()=>{localStorage.setItem(lowDataKey,lowDataEnabled()?'off':'on');updateLowDataToggle();toast(lowDataEnabled()?'Low-data video is on. Video calls use a lower resolution and frame rate.':'Standard video quality is on.')};
  $('messengerTabMessages').onclick=()=>{peopleBox.scrollIntoView({behavior:'smooth',block:'nearest'});search.focus()};
  $('messengerTabAudio').onclick=()=>activeMessageUser?startConnectCall(activeMessageUser,'audio'):toast('Choose a member first, then start a voice call.');
  $('messengerTabVideo').onclick=()=>activeMessageUser?startConnectCall(activeMessageUser,'video'):toast('Choose a member first, then start a video call.');
@@ -725,6 +731,31 @@ async function renderMessages(){
   }catch(e){console.warn('Reaction sound unavailable:',e)}
  }
  const peopleBox=$('messagePeople'), conversationBox=$('messageConversation'), search=$('messageSearch');
+ async function loadMessengerCallHistory(){
+  const box=$('messengerCallHistory');if(!box)return;
+  box.textContent='Loading Messenger calls…';
+  const result=await supabaseClient.from('call_history').select('id,caller_id,receiver_id,call_type,status,started_at,duration_seconds').eq('call_source','messenger').or('caller_id.eq.'+currentUser.id+',receiver_id.eq.'+currentUser.id).order('started_at',{ascending:false}).limit(12);
+  if(result.error){box.textContent='Could not load Messenger call history.';console.warn('Messenger call history:',result.error.message);return;}
+  const rows=result.data||[];
+  if(!rows.length){box.textContent='Your Messenger voice and video calls will appear here.';return;}
+  const ids=[...new Set(rows.map(call=>call.caller_id===currentUser.id?call.receiver_id:call.caller_id))];
+  const profiles=await supabaseClient.from('profiles').select('id,full_name,username').in('id',ids);
+  const names=new Map((profiles.data||[]).map(person=>[person.id,person.full_name||person.username||'Connectlr member']));
+  box.innerHTML='';
+  rows.forEach(call=>{
+   const other=call.caller_id===currentUser.id?call.receiver_id:call.caller_id;
+   const row=document.createElement('div');row.className='call-history-row';
+   const icon=document.createElement('span');icon.textContent=call.call_type==='video'?'▣':'☎';icon.style.fontSize='21px';
+   const copy=document.createElement('div');copy.className='history-copy';
+   const title=document.createElement('b');title.textContent=(call.caller_id===currentUser.id?'Outgoing · ':'Incoming · ')+(names.get(other)||'Connectlr member');
+   const meta=document.createElement('small');meta.textContent=(call.call_type==='video'?'Video':'Voice')+' · '+String(call.status||'').replace(/_/g,' ')+' · '+new Date(call.started_at).toLocaleString()+(call.duration_seconds?' · '+call.duration_seconds+' sec':'');
+   copy.append(title,meta);row.append(icon,copy);
+   const again=document.createElement('button');again.type='button';again.className='btn btn-light';again.textContent='Call again';
+   again.onclick=()=>startConnectCall({id:other,full_name:names.get(other)||'Connectlr member'},call.call_type==='video'?'video':'audio');
+   row.append(again);box.append(row);
+  });
+ }
+ $('messengerRefreshCalls').onclick=loadMessengerCallHistory;
  function makeMessengerAvatar(person,size=54){
   const avatar=document.createElement('div');avatar.className='messenger-profile-avatar';avatar.style.width=size+'px';avatar.style.height=size+'px';avatar.style.flex='0 0 '+size+'px';
   const initials=(person.full_name||person.username||'M').trim().split(/\\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'M';
@@ -881,7 +912,7 @@ async function renderMessages(){
   conversationBox.append(form);list.scrollTop=list.scrollHeight;
  }
  let timer;search.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(loadPeople,250)});
- await loadPeople();
+ await Promise.all([loadPeople(),loadMessengerCallHistory()]);
  if(pendingMessageUser){const person=pendingMessageUser;pendingMessageUser=null;await openConversation(person)}
  presenceViewTimer=setInterval(async()=>{await loadPeople();if(activeMessageUser){const pm=await fetchFriendPresence([activeMessageUser.id]);const status=$('messengerActiveStatus');if(status)status.innerHTML='🇱🇷 Connect Liberia · '+(pm.has(activeMessageUser.id)?presenceLabel(pm.get(activeMessageUser.id)):'<span class="muted">Status unavailable</span>')}},10000);
  messageChannel=supabaseClient.channel('connect-liberia-messages-'+currentUser.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},payload=>{const m=payload.new;if(activeMessageUser&&m&&(m.sender_id===activeMessageUser.id||m.receiver_id===activeMessageUser.id)){clearTimeout(messageRefreshTimer);messageRefreshTimer=setTimeout(loadConversation,250)}}).on('postgres_changes',{event:'*',schema:'public',table:'message_reactions'},payload=>{const r=payload.new||payload.old;if(activeMessageUser&&r?.message_id){clearTimeout(messageRefreshTimer);messageRefreshTimer=setTimeout(loadConversation,250)}}).subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')toast('Messenger live updates are temporarily unavailable. Refresh the conversation to see new messages.')});
