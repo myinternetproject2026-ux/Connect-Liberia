@@ -2,7 +2,7 @@ name: Build Connect Liberia Android APK
 on:
   workflow_dispatch:
   push:
-    paths: ['index.html','calls.js','creator-studio.js','group-calls.js','manifest.webmanifest','sw.js','offline.html','assets/**','package.json','capacitor.config.ts','scripts/**','mobile-assets/**','app-icon.svg','.github/workflows/build-android.yml']
+    paths: ['index.html','calls.js','phone.js','creator-studio.js','group-calls.js','manifest.webmanifest','sw.js','offline.html','assets/**','package.json','capacitor.config.ts','scripts/**','mobile-assets/**','app-icon.svg','.github/workflows/build-android.yml']
 jobs:
   build:
     runs-on: ubuntu-latest
