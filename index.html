@@ -171,6 +171,53 @@ body.dark{--ink:#eef2f6;--muted:#a6b0bf;--line:#303a48;--bg:#111821;--card:#1b25
 @media(max-width:390px){.auth-wrap{padding:5px;margin:5px auto}.auth-card{padding:12px}.auth-method-choice{padding:7px 5px}.auth-method-icon{font-size:16px}}
 @media(max-height:760px) and (max-width:720px){.auth-wrap{margin:3px auto;padding:4px}.connectlr-download-card{padding:7px 10px!important;margin-bottom:7px!important}.connectlr-download-card h2{font-size:17px;margin-bottom:5px}.connectlr-download-button{min-height:38px;padding:7px 10px;font-size:13px}.auth-card{padding:10px}.auth-brand{margin-bottom:6px}.auth-brand .brand-mark{width:34px;height:34px;font-size:18px}.auth-brand h1{font-size:20px;margin:3px 0 0}.auth-method-choices{margin:4px 0}.auth-card .field{margin:5px 0}.auth-card .field input{padding:8px 10px}.auth-card .remember-login{margin:6px 0}.auth-card .fineprint{margin-top:5px}}
 
+
+/* Phone-first sign-in: keep the download and login panels visible together. */
+@media(max-width:560px){
+  #authView{width:100%;max-width:440px;min-height:100svh;margin:0 auto;padding:6px 8px 10px;display:flex;flex-direction:column;justify-content:center;gap:7px}
+  #authView .connectlr-download-card{width:100%;margin:0!important;padding:7px 10px!important;border-radius:11px}
+  #authView .connectlr-download-card h2{font-size:17px;line-height:1.1;margin:0 0 5px}
+  #authView .connectlr-download-button{min-height:38px;padding:7px 10px;font-size:14px;border-radius:8px}
+  #authView .auth-card{width:100%;padding:10px 12px;border-radius:11px}
+  #authView .auth-brand{margin-bottom:6px}
+  #authView .auth-brand .brand-mark{width:32px;height:32px;font-size:18px;border-radius:10px}
+  #authView .auth-brand h1{font-size:20px;line-height:1.1;margin:3px 0 1px}
+  #authView .auth-brand p{font-size:11px;line-height:1.2}
+  #authView .auth-card form .field{margin:5px 0}
+  #authView .auth-card .field label{font-size:11px;margin-bottom:3px}
+  #authView .auth-method-choices{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0}
+  #authView .auth-method-choice{min-width:0;padding:6px 5px;gap:4px;border-radius:8px}
+  #authView .auth-method-choice b{font-size:11px;line-height:1.15}
+  #authView .auth-method-choice small{font-size:9px;line-height:1.15}
+  #authView .auth-method-icon{font-size:16px}
+  #authView #authMethodHelp{font-size:10px;line-height:1.2;display:block}
+  #authView .auth-card .field input{min-height:36px;padding:7px 9px;font-size:14px}
+  #authView .auth-card .remember-login{margin:5px 0 7px;gap:6px;font-size:11px;line-height:1.2}
+  #authView .auth-card .remember-login input{width:16px;height:16px}
+  #authView .auth-card .remember-login small{font-size:10px}
+  #authView #authSubmit{min-height:38px;padding:8px 12px;font-size:14px;background:#1877f2;color:#fff}
+  #authView #authSubmit:hover{background:#145fc2}
+  #authView .auth-card .auth-switch{margin:6px 0 0;font-size:11px;line-height:1.25}
+  #authView .auth-card #forgotRow{margin:4px 0 0!important;font-size:11px}
+  #authView .auth-card .fineprint{font-size:9px;line-height:1.2;margin-top:5px}
+  #authView .auth-card #authMessage{margin:3px 0 0;min-height:0;font-size:11px}
+}
+@media(max-width:560px) and (max-height:700px){
+  #authView{justify-content:flex-start;padding-top:4px}
+  #authView .connectlr-download-card{padding:5px 8px!important}
+  #authView .connectlr-download-card h2{font-size:15px;margin-bottom:3px}
+  #authView .connectlr-download-button{min-height:34px;font-size:12px}
+  #authView .auth-card{padding:8px 10px}
+  #authView .auth-brand{margin-bottom:4px}
+  #authView .auth-brand .brand-mark{width:28px;height:28px;font-size:16px}
+  #authView .auth-brand h1{font-size:18px}
+  #authView .auth-method-choices{margin:3px 0}
+  #authView .auth-card .field{margin:4px 0}
+  #authView .auth-card .field input{min-height:33px;padding:6px 8px}
+  #authView .auth-card .remember-login{margin:4px 0}
+  #authView .auth-card .fineprint{font-size:8.5px;margin-top:4px}
+}
+
 </style>
 
 <meta name="description" content="Connectlr — your world, connected. Connect with people, share updates, message, and discover businesses across Liberia and beyond.">
