@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 const config: CapacitorConfig = {
   appId: 'com.connectliberia.app',
-  appName: 'ConnectLR',
+  appName: 'Connectlr',
   webDir: 'www',
   plugins: {
     SplashScreen: {
